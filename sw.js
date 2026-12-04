@@ -1,18 +1,27 @@
-const CACHE = 'star-soccer-v6';
-const ASSETS = ['./','./index.html','./manifest.webmanifest','./logo.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
+// VORTEX 사커 서비스워커: 인터넷이 되면 항상 새 파일을 받고(업데이트 바로 반영), 안 되면 저장해 둔 파일로 열어요.
+const CACHE = 'vortex-v3';
+const CORE = ['./', 'index.html', 'game.html', 'player.js', 'logo.png', 'icon-192.png', 'manifest.webmanifest'];
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
+
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  // 내 사이트 파일 + three.js(CDN)만 저장. Firebase 통신은 건드리지 않음
+  const mine = url.origin === location.origin;
+  const lib = url.hostname === 'cdnjs.cloudflare.com' || url.hostname === 'fonts.gstatic.com' || url.hostname === 'fonts.googleapis.com';
+  if (!mine && !lib) return;
   e.respondWith(
-    fetch(e.request).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy)).catch(()=>{});
+    fetch(req).then(res => {
+      if (res && (res.ok || res.type === 'opaque')) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+    }).catch(() => caches.match(req, { ignoreSearch: true }))
   );
 });
