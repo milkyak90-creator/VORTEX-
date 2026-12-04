@@ -1,6 +1,6 @@
 // VORTEX 사커 서비스워커: 인터넷이 되면 항상 새 파일을 받고(업데이트 바로 반영), 안 되면 저장해 둔 파일로 열어요.
-const CACHE = 'vortex-v3';
-const CORE = ['./', 'index.html', 'game.html', 'player.js', 'logo.png', 'icon-192.png', 'manifest.webmanifest'];
+const CACHE = 'vortex-v15';
+const CORE = ['./', 'index.html', 'game.html', 'player.js', 'vxecon.js', 'logo.png', 'icons/vx-192.png', 'icons/vx-512.png', 'manifest.webmanifest', 'privacy.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));

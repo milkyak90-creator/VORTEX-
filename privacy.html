@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VORTEX 사커 개인정보처리방침</title>
+<style>
+body{margin:0;background:#070d1c;color:#dbe6ff;font:16px/1.75 'Noto Sans KR',system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:26px;color:#fff;margin:0 0 4px}h2{font-size:19px;color:#ffd23a;margin:28px 0 6px}
+p,li{color:#c4d3f2}small{color:#8fa6d6}table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{border:1px solid #24345a;padding:8px;text-align:left;vertical-align:top}th{background:#0f1d3a;color:#fff}
+.fill{background:#3a2a00;color:#ffd23a;padding:0 4px;border-radius:4px}
+</style></head><body><main>
+<h1>VORTEX 사커 개인정보처리방침</h1>
+<small>시행일: 2026년 12월 4일</small>
+
+<p>VORTEX 사커(이하 "게임")는 이용자의 개인정보를 소중히 다루며, 「개인정보 보호법」 등 관련 법령을 지킵니다. 이 방침은 게임이 어떤 정보를 왜 쓰고, 얼마나 보관하는지 알려 드립니다.</p>
+
+<h2>1. 처리하는 정보와 목적</h2>
+<table>
+<tr><th>정보</th><th>목적</th><th>보관 기간</th></tr>
+<tr><td>익명 사용자 식별값 (Firebase 익명 로그인 UID)</td><td>온라인 경기 방 입장, 부정 이용 방지</td><td>앱을 지우거나 계정이 삭제될 때까지</td></tr>
+<tr><td>닉네임, 선수 꾸미기 설정</td><td>온라인 경기에서 다른 플레이어에게 내 선수를 보여 주기</td><td>경기 중에만 다른 플레이어에게 전달</td></tr>
+<tr><td>경기 기록, 코인·아이템, 미션·출석, 랭킹 점수, 칭호</td><td>게임 진행 저장</td><td>이용자의 기기 안에 저장 (로그인하면 아래 클라우드에도 저장)</td></tr>
+<tr><td>Google 계정 기본 정보 (로그인 기능을 켠 경우에만: 계정 식별값, 이메일)</td><td>여러 기기에서 기록 이어하기 (클라우드 저장)</td><td>회원 탈퇴 또는 삭제 요청 시까지</td></tr>
+<tr><td>접속 정보 (IP 주소, 네트워크 연결 정보)</td><td>온라인 경기 연결 (아래 3번 참고)</td><td>경기 연결 중에만 사용, 연결 신호는 짧은 시간 뒤 자동 삭제</td></tr>
+</table>
+<p>게임은 이름, 전화번호, 주소, 위치 정보, 연락처를 수집하지 않습니다. 광고 식별자도 쓰지 않습니다.</p>
+
+<h2>2. 처리를 맡기는 곳 (위탁) 및 국외 이전</h2>
+<p>게임은 Google LLC의 <b>Firebase</b>(인증, Cloud Firestore)를 사용합니다. 온라인 경기 연결 신호와 클라우드 저장 데이터가 Google의 서버(국외 포함)에 저장·처리될 수 있습니다. 연결 신호는 몇 분 뒤 자동으로 지워집니다.</p>
+<p>게임 파일은 GitHub Pages(GitHub, Inc.)에서 제공되며, 그림 라이브러리(three.js)는 cdnjs(Cloudflare)에서 받아옵니다. 이 과정에서 각 서비스가 접속 기록(IP 주소 등)을 남길 수 있습니다.</p>
+
+<h2>3. 온라인 경기와 IP 주소</h2>
+<p>온라인 경기는 플레이어끼리 직접 연결(WebRTC, P2P)해서 진행합니다. 그래서 같은 경기의 다른 플레이어 기기에 내 IP 주소가 전달될 수 있습니다. 연결을 돕기 위해 Google·Cloudflare의 STUN 서버를 사용합니다.</p>
+
+<h2>4. 결제</h2>
+<p>다이아 등 유료 상품이 열리면 결제는 <b>Google Play 결제</b>로만 처리됩니다. 게임은 카드 번호 같은 결제 정보를 받거나 저장하지 않으며, 구매 확인에 필요한 주문 정보만 Google로부터 받습니다.</p>
+
+<h2>5. 이용자의 권리</h2>
+<ul>
+<li>기기 안의 기록은 앱 데이터를 지우거나 앱을 삭제하면 모두 지워집니다.</li>
+<li>클라우드에 저장된 기록이나 계정 정보의 열람·정정·삭제를 원하면 아래 연락처로 요청해 주세요. 확인 후 지체 없이 처리합니다.</li>
+</ul>
+
+<h2>6. 아동의 개인정보</h2>
+<p>게임은 만 14세 미만 아동의 개인정보를 일부러 수집하지 않습니다. 만 14세 미만이 로그인 기능을 쓰려면 법정대리인의 동의가 필요합니다.</p>
+
+<h2>7. 안전 조치</h2>
+<p>데이터는 암호화된 연결(HTTPS)로 주고받고, Firebase 보안 규칙으로 본인 데이터만 읽고 쓸 수 있게 막아 둡니다.</p>
+
+<h2>8. 문의처 (개인정보 보호책임자)</h2>
+<p>개발자: <span class="fill">이름 또는 팀 이름</span><br>이메일: <span class="fill">연락받을 이메일 주소</span></p>
+
+<h2>9. 변경</h2>
+<p>이 방침이 바뀌면 이 페이지에 시행일과 함께 알립니다.</p>
+</main></body></html>

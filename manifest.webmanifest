@@ -1,16 +1,20 @@
 {
+  "id": "./",
   "name": "VORTEX 사커",
   "short_name": "VORTEX",
-  "description": "STAR SOCCER 3D 5v5 축구 게임",
+  "description": "친구와 온라인으로 즐기는 3D 축구 게임 · 3대3 · 5대5 · 랭킹전",
+  "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "orientation": "landscape",
-  "background_color": "#000000",
+  "background_color": "#070d1c",
   "theme_color": "#070d1c",
+  "categories": ["games", "sports"],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {"src": "icons/vx-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/vx-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/vx-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
