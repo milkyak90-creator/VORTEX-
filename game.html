@@ -2178,7 +2178,7 @@ function penShow(done){
     t=1-t;setTimeout(step,750);};
   setTimeout(step,900);
 }
-function pushEv(kind,team,text){evN++;ev=[evN,kind,team,text];showEv(ev);}
+function pushEv(kind,team,text){if(net.predicting)return;evN++;ev=[evN,kind,team,text];showEv(ev);}
 function showEv(e){
   const [,kind,team,text]=e;
   if(kind==='goal'){celeb={team:team,name:String(text||'').trim(),t0:time};celeb.sc=players.find(q=>q.team===team&&q.nm===celeb.name)||null;if(celeb.sc&&celeb.sc===me()){celeb.st=celebPick;showCelebUI();}else celeb.st=Math.floor(Math.random()*3);$('gcName').textContent=text;$('gcSide').style.background=team===0?'#a8283f':'#2f56d6';$('goalCard').classList.add('show');sCheer();sWhistle(1);goalLog.push({team:team,name:String(text||'').trim(),min:curMin()});goalFx(team);}
@@ -3608,7 +3608,7 @@ function doSwipe(dx,dy,power,spin,chip){
     if(gnd&&Math.abs(spin)>0.15&&Math.abs(dx)>8)spin=(dx<0?-1:1)*Math.max(Math.abs(spin),0.6);   // 깔아감아차기: 손을 왼쪽으로 그으면 무조건 왼쪽으로, 오른쪽이면 오른쪽으로 꺾임 (슛 하는 사람 기준)
     if(tut)tutNote(pl.kind,spin);
     p.ang=p.faceAng=a;if(p.throwIn)p.throwAnim=0.4;else if(air)p.headAnim=0.45;else if(!incoming){p.kickAnim=KA;p.kickType=chip?3:spin>0.15?1:spin<-0.15?2:0;}
-    if(isClient){net.inp.k++;net.inp.kp=r2(power);net.inp.ka=r2(a);net.inp.kt='w';net.inp.ks=r2(spin);net.inp.kc=gnd?2:lobC?3:chip?1:0;sendInput(true);}
+    if(isClient){net.inp.k++;net.inp.kp=r2(power);net.inp.ka=r2(a);net.inp.kt='w';net.inp.ks=r2(spin);net.inp.kc=gnd?2:lobC?3:chip?1:0;sendInput(true);predictKick(p,()=>swipeKick(p,a,power,spin,gnd?'g':lobC?'l':chip));}
     else swipeKick(p,a,power,spin,gnd?'g':lobC?'l':chip);
     if(clr)showLabel('걷어내기!');else if(koWait)showLabel('킥오프 패스!');else if(p.role==='GK'&&iOwn()&&!p.throwIn&&!air&&!gnd&&power>=0.45)showLabel('롱킥!');else if(gnd)showLabel(Math.abs(spin)>0.15?'감아 땅슛!':shotAim(p,a)===null&&passTargetIn(p,a)?'땅볼 패스!':'땅슛!');else if(incoming&&pl.kind==='shot')showLabel('원터치 슛!');else if(pl.kind==='chip')showLabel('칩슛!');else if(air)showLabel('헤딩!');else if(pl.kind==='through')showLabel('스루패스!');else if(pl.kind==='pass')showLabel(lobS?'띄운 패스!':pl.long?'롱패스':'패스');else if(pl.kind==='cross')showLabel('크로스!');else showPower(power,spin);if(power>0.75||Math.abs(spin)>0.2)camShake=Math.max(camShake,0.2+power*0.25);
   }else{
@@ -3700,7 +3700,7 @@ function releaseShoot(){
   if(!input.charging)return;input.charging=false;
   const p=me(),pw=clamp(input.chargeT/0.9,0.2,1);input.chargeT=0;
   if(!p||state!=='play'||!iOwn())return;
-  if(isClient){net.inp.k++;net.inp.kp=r2(pw);net.inp.ka=r2(p.ang);net.inp.kt='s';p.kickAnim=KA;sendInput(true);}
+  if(isClient){net.inp.k++;net.inp.kp=r2(pw);net.inp.ka=r2(p.ang);net.inp.kt='s';p.kickAnim=KA;sendInput(true);predictKick(p,()=>shootAction(p,pw));}
   else shootAction(p,pw);
   showPower(pw);
 }
@@ -3768,7 +3768,7 @@ function passReqFx(){
 function pressPass(){
   const p=me();if(!p||state!=='play'||(koWait&&!iOwn()))return;
   if(!iOwn())passReqFx();
-  if(isClient){net.inp.p++;if(iOwn())p.kickAnim=KA;sendInput(true);}
+  if(isClient){net.inp.p++;if(iOwn()){p.kickAnim=KA;predictKick(p,()=>passAction(p));}sendInput(true);}
   else if(ball.owner===p)passAction(p);else requestPass(p);
 }
 
@@ -3840,11 +3840,23 @@ function snapshot(){
   }
   const b=ball.pos,v=ball.vel;
   return {p:pa,b:[r2(b.x),r2(b.y),r2(b.z),r2(v.x),r2(v.y),r2(v.z)],o:ball.owner?ball.owner.id:-1,
-    s:state,lb:lobbyInfo,en:[ENV.ph,ENV.rain],kw:koWait?1:0,kt:koTeam,gh:gkHold,h:half,fk:firstKick,c:Math.round(clockT*10)/10,sc:score.slice(),rs:rsCount,sl:slotPeer.slice(),nm:players.map(p=>p.nm),ev:ev,m:matchNo,sx:state==='end'?statPack():undefined};
+    s:state,kw:koWait?1:0,kt:koTeam,gh:gkHold,h:half,c:Math.round(clockT*10)/10,rs:rsCount,ev:ev,ht:Math.round(time*1000)/1000};
 }
+function snapMeta(){return {lb:lobbyInfo,en:[ENV.ph,ENV.rain],fk:firstKick,sc:score.slice(),sl:slotPeer.slice(),nm:players.map(p=>p.nm),m:matchNo,sx:state==='end'?statPack():undefined};}
 function publishHost(){
-  if(!net.nr||time-net.lastPub<0.05)return;net.lastPub=time;
+  if(!net.nr||time-net.lastPub<0.033)return;net.lastPub=time;   // 위치는 1초에 30번 (작게)
   net.nr.presence({st:snapshot()}).catch(()=>{});
+  const mt=snapMeta(),mj=JSON.stringify(mt);   // 이름·자리·점수 등은 바뀔 때만 (2초마다 한 번은 다시)
+  if(mj!==net.metaJ||time-(net.metaT||0)>2){net.metaJ=mj;net.metaT=time;net.nr.presence({sm:mt}).catch(()=>{});}
+}
+// 온라인 손님: 내가 공을 찼을 때 호스트 결과를 기다리지 않고 내 폰에서 먼저 같은 킥을 계산해 날려 보임
+function predictKick(p,fn){
+  const s=net.lastSnap;if(!s||s.o!==mySlot||p.throwIn||p.handBall||koWait||state!=='play')return;
+  const own=ball.owner;ball.owner=p;net.predicting=true;
+  try{fn();}catch(e){console.warn('킥 예측',e);}
+  net.predicting=false;
+  if(ball.owner===p){ball.owner=own;return;}   // 실제로 차지 않았으면 그대로
+  ball.owner=null;net.pred={t:time,rs:s.rs};
 }
 function sendInput(force){
   const p=me();if(!net.nr||!p)return;
@@ -3867,10 +3879,28 @@ function becomeHost(){
     toast('호스트가 바뀌었어요',1400);
   }else enterLobby();
 }
+// 보간 버퍼: 호스트 시간(ht) 기준으로 받은 스냅샷을 모아 두고, 0.1초 전 시점을 두 스냅샷 사이로 부드럽게 그림
+const NET_DELAY=0.1;
+function netBufPush(s){
+  if(typeof s.ht!=='number')return;
+  const B=net.buf||(net.buf=[]);
+  if(B.length&&(s.rs!==B[B.length-1].rs||s.ht<=B[B.length-1].ht-1))B.length=0;   // 리셋(킥오프·재시작) · 호스트가 바뀜
+  if(B.length&&s.ht<=B[B.length-1].ht)return;
+  B.push({ht:s.ht,p:s.p,b:s.b,o:s.o,rs:s.rs});if(B.length>20)B.shift();
+  const off=time-s.ht;   // 도착 시각 - 호스트 시각: 가장 빨리 온 값을 기준으로 (늦게 온 패킷의 흔들림 무시)
+  net.off=(net.off==null||Math.abs(off-net.off)>1.5)?off:Math.min(off,net.off+0.004);
+}
+function netInterp(){
+  const B=net.buf;if(!B||B.length<2||net.off==null)return null;
+  const t=time-net.off-NET_DELAY;
+  if(t<=B[0].ht)return {A:B[0],B:B[0],u:0,ex:0};
+  for(let i=B.length-1;i>0;i--)if(B[i-1].ht<=t){const A=B[i-1],C=B[i];if(t<=C.ht)return {A,B:C,u:(t-A.ht)/Math.max(1e-3,C.ht-A.ht),ex:0};break;}
+  const L=B[B.length-1];return {A:L,B:L,u:0,ex:Math.min(0.15,t-L.ht)};   // 스냅샷이 늦으면 최대 0.15초만 앞질러 그림
+}
 function applySnapshot(s,dt){
   if(!s||!Array.isArray(s.p)||s.p.length<NP*6)return;
   const fresh=s!==net.lastSnap;
-  if(fresh){net.lastSnap=s;net.snapT=time;
+  if(fresh){net.lastSnap=s;net.snapT=time;netBufPush(s);
     if(Array.isArray(s.lb))lobbyInfo=[+s.lb[0]||0,+s.lb[1]||0];
     if(Array.isArray(s.en)){ENV.ph=clamp(+s.en[0]||0,0,2);ENV.rain=s.en[1]?1:0;}
     score=Array.isArray(s.sc)?s.sc.slice(0,2).map(n=>+n||0):score;clockT=+s.c||0;half=s.h===2?2:1;koWait=!!s.kw;koTeam=s.kt|0;gkHold=typeof s.gh==='number'?s.gh:-1;
@@ -3882,9 +3912,13 @@ function applySnapshot(s,dt){
     if(s.m!==net.lastMatch){net.lastMatch=s.m;goalLog.length=0;HLS.length=0;HLP.pend=null;$('endBox').classList.add('hidden');}
     const nv=s.b;const dv=H2(nv[3]-ball.vel.x,nv[5]-ball.vel.z);if(dv>7&&s.o<0)sKick(0.5);
   }
-  const age=Math.min(0.25,time-net.snapT);
+  const age=Math.min(0.25,time-net.snapT),IP=netInterp();
   for(let i=0;i<NP;i++){
-    const p=players[i],o=i*6,x=s.p[o],z=s.p[o+1],a=s.p[o+2],sp=s.p[o+3],f=s.p[o+4],jy=+s.p[o+5]||0;
+    const p=players[i],o=i*6,f=s.p[o+4];let x=s.p[o],z=s.p[o+1],a=s.p[o+2],sp=s.p[o+3],jy=+s.p[o+5]||0;
+    if(IP&&i!==mySlot){const P=IP.A.p,Q=IP.B.p,u=IP.u;
+      if(H2(Q[o]-P[o],Q[o+1]-P[o+1])>6){x=Q[o];z=Q[o+1];a=Q[o+2];sp=Q[o+3];jy=+Q[o+5]||0;}   // 순간이동(재시작 등)은 바로
+      else{x=P[o]+(Q[o]-P[o])*u;z=P[o+1]+(Q[o+1]-P[o+1])*u;a=P[o+2]+wrapA(Q[o+2]-P[o+2])*u;sp=P[o+3]+(Q[o+3]-P[o+3])*u;jy=(+P[o+5]||0)+((+Q[o+5]||0)-(+P[o+5]||0))*u;}
+      if(IP.ex>0&&!(f&6)){x+=Math.sin(a)*sp*IP.ex;z+=Math.cos(a)*sp*IP.ex;}}
     if(i===mySlot){
       if(s.rs!==net.lastRs){p.pos.set(x,0,z);p.vel.set(0,0,0);p.ang=p.faceAng=a;}
       if((f&16)&&!(p.pf&16))p.stun=0.6;
@@ -3896,8 +3930,8 @@ function applySnapshot(s,dt){
       if((f&8192)&&!(p.pf&8192)){p.catchT=0.5;p.catchType=(f>>14)&3;p.catchSide=f&65536?1:-1;}
       p.pf=f;continue;
     }
-    const k=1-Math.exp(-14*dt);
-    const fx=Math.sin(a)*sp*age*(f&6?0:1),fz=Math.cos(a)*sp*age*(f&6?0:1);
+    const k=IP?1-Math.exp(-30*dt):1-Math.exp(-14*dt);   // 보간 중엔 살짝만 다듬음
+    const fx=IP?0:Math.sin(a)*sp*age*(f&6?0:1),fz=IP?0:Math.cos(a)*sp*age*(f&6?0:1);
     if(fresh&&H2(x-p.pos.x,z-p.pos.z)>6){p.pos.set(x,0,z);}
     p.pos.x+=(x+fx-p.pos.x)*k;p.pos.z+=(z+fz-p.pos.z)*k;p.ang+=wrapA(a-p.ang)*k;p.spd=sp;p.y=(p.y||0)+(jy-(p.y||0))*Math.min(1,k*1.6);
     p.vel.set(Math.sin(a)*sp,0,Math.cos(a)*sp);
@@ -3911,14 +3945,22 @@ function applySnapshot(s,dt){
   }
   net.lastRs=s.rs;
   // ball
-  const mine=s.o===mySlot&&mySlot>=0;
-  if(mine){
+  const mine=s.o===mySlot&&mySlot>=0,pred=net.pred&&time-net.pred.t<0.7&&s.rs===net.pred.rs;
+  if(pred){   // 내가 찬 공: 호스트 결과를 기다리지 않고 내 폰에서 먼저 날려 보이고, 호스트 공 위치로 천천히 맞춤
+    if(ball.pend)pendStep(dt);else{const n=Math.min(3,Math.max(1,Math.ceil(dt/0.0175)));for(let i=0;i<n;i++)ballPhysics(dt/n,false);}
+    if(s.o!==mySlot&&time-net.pred.t>0.12){const b=s.b,ag=Math.min(0.2,age),tx=b[0]+b[3]*ag,tz=b[2]+b[5]*ag,ty=Math.max(BR,b[1]+b[4]*ag-0.5*G*ag*ag);
+      if(s.o>=0||H2(tx-ball.pos.x,tz-ball.pos.z)>4){net.pred=null;}   // 호스트에서 다르게 처리됨(뺏김·막힘): 바로 호스트 쪽으로
+      else{const k=1-Math.exp(-5*dt);ball.pos.x+=(tx-ball.pos.x)*k;ball.pos.y+=(ty-ball.pos.y)*k;ball.pos.z+=(tz-ball.pos.z)*k;}}
+  }else if(mine){
     const o=me(),f=0.6+0.08*Math.sin(o.phase*0.5),k=1-Math.exp(-22*dt);
     if(o.throwIn){ball.pos.set(o.pos.x+Math.sin(o.ang)*0.05,2.25,o.pos.z+Math.cos(o.ang)*0.05);ball.vel.set(0,0,0);}
     else if(o.handBall){ball.pos.set(o.pos.x+Math.sin(o.ang)*0.32,1.15+(o.y||0),o.pos.z+Math.cos(o.ang)*0.32);ball.vel.set(0,0,0);}
     else{const off=carryBallOffset(o,f);ball.pos.x+=(o.pos.x+off.x-ball.pos.x)*k;ball.pos.z+=(o.pos.z+off.z-ball.pos.z)*k;ball.pos.y=BR;ball.vel.copy(o.vel);}
   }else{
     const b=s.b;let tx=b[0]+b[3]*age,ty=Math.max(BR,b[1]+b[4]*age-0.5*G*age*age),tz=b[2]+b[5]*age;
+    if(IP&&s.o<0){const P=IP.A.b,Q=IP.B.b,u=IP.u,e=IP.ex;   // 굴러가는 공도 두 스냅샷 사이로
+      if(H2(Q[0]-P[0],Q[2]-P[2])>8){tx=Q[0];ty=Q[1];tz=Q[2];}
+      else{tx=P[0]+(Q[0]-P[0])*u+Q[3]*e;tz=P[2]+(Q[2]-P[2])*u+Q[5]*e;ty=Math.max(BR,P[1]+(Q[1]-P[1])*u+Q[4]*e-0.5*G*e*e);}}
     if(s.o>=0){const o=players[s.o];if(o.throwIn){tx=o.pos.x;tz=o.pos.z;ty=2.25;}else if(o.handBall){tx=o.pos.x+Math.sin(o.ang)*0.32;tz=o.pos.z+Math.cos(o.ang)*0.32;ty=1.15;}else{const off=carryBallOffset(o,0.6);tx=o.pos.x+off.x;tz=o.pos.z+off.z;ty=BR;}}
     const k=1-Math.exp(-20*dt);
     if(H2(tx-ball.pos.x,tz-ball.pos.z)>5){ball.pos.set(tx,ty,tz);}
@@ -3934,7 +3976,8 @@ function clientStep(dt){
     sendInput(false);
   }
   for(const q of players)if(q!==p){q.kickAnim-=dt;}
-  if(net.hostPeer)applySnapshot(peerPresence(net.hostPeer)&&peerPresence(net.hostPeer).st,dt);
+  if(net.hostPeer){const pr=peerPresence(net.hostPeer);
+    if(pr&&pr.st){if(pr.st!==net.rawSt||pr.sm!==net.rawSm){net.rawSt=pr.st;net.rawSm=pr.sm;net.merged=Object.assign({},pr.sm||{},pr.st);}applySnapshot(net.merged,dt);}}
 }
 function netTick(dt){
   if(!net.nr)return;
@@ -3946,7 +3989,15 @@ function netTick(dt){
   const list=candidates();
   const waiting=time-net.joinT<1.6&&!list.some(c=>!c.isMe&&c.pr&&c.pr.st);
   if(waiting){net.status='매치 찾는 중…';return 'wait';}
-  const host=list[0];
+  if(time-(net.pgT||0)>3){net.pgT=time;let sum=0,n=0;   // 3초마다: 다른 사람들과의 평균 핑을 공유
+    for(const c of list)if(!c.isMe){const r=net.nr.ping&&net.nr.ping(c.peer);if(typeof r==='number'&&isFinite(r)){sum+=r;n++;}}
+    const pg=n?Math.round(sum/n):null;if(pg!==null&&Math.abs(pg-(net.myPg||0))>=5){net.myPg=pg;net.nr.presence({pg}).catch(()=>{});}}
+  let host=list[0];
+  if(host.pr&&host.pr.ho){const t=list.find(c=>c.peer===host.pr.ho);if(t)host=t;}   // 처음 호스트가 다른 사람에게 넘겼으면 그 사람
+  if(list[0].isMe&&host.isMe&&state==='lobby'&&list.length>=3&&net.myPg!=null&&time-(net.hoT||0)>8){   // 내가 호스트인데 나보다 핑이 40ms 넘게 좋은 사람이 있으면 넘김
+    let best=null;for(const c of list)if(!c.isMe&&c.pr&&typeof c.pr.pg==='number'&&(!best||c.pr.pg<best.pr.pg))best=c;
+    if(best&&net.myPg-best.pr.pg>40){net.hoT=time;net.nr.presence({ho:best.peer}).catch(()=>{});host=best;}
+  }
   if(host.isMe){
     net.hostPeer=myPeer;if(!isHost){ball.owner=null;becomeHost();}
     hostAssignSlots(list);
