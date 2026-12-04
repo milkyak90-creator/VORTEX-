@@ -1,0 +1,68 @@
+rules_version = '2';
+// VORTEX 사커 Firestore 보안 규칙
+// Firebase 콘솔 > Firestore Database > 규칙 탭에 통째로 붙여 넣고 [게시]를 누르세요.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myPeer(id) { return id.matches(request.auth.uid + '_[a-z0-9]{1,12}'); }
+
+    // 온라인 방: 접속한 사람 목록 (자기 문서만 만들고 고칠 수 있음, 입장 시간은 서버 시간만 허용)
+    match /vortexRooms/{room}/peers/{peerId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && myPeer(peerId)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.joinedAt == request.time
+        && request.resource.data.hb == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'joinedAt', 'hb', 'expireAt']);
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.joinedAt == resource.data.joinedAt
+        && request.resource.data.hb == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'joinedAt', 'hb', 'expireAt']);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // 온라인 방: WebRTC 연결 신호 (보낸 사람 이름을 속일 수 없음)
+    match /vortexRooms/{room}/signals/{sid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && myPeer(request.resource.data.from)
+        && request.resource.data.sdp is string && request.resource.data.sdp.size() < 20000;
+      allow delete: if signedIn()
+        && (resource.data.to.matches(request.auth.uid + '_.*') || resource.data.from.matches(request.auth.uid + '_.*'));
+    }
+
+    // 닉네임 (한 번 정하면 못 바꿈)
+    match /nicknames/{key} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // 경쟁전 순위표: vxRank/{시즌_시점}/p/{uid} — 누구나 읽고, 자기 점수만 올림
+    // 조작 막기(간단): 한 번에 ±45점까지만 바뀌고, 1분에 한 번만 고칠 수 있음, 처음 등록은 3000점 이하
+    match /vxRank/{board}/p/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nm','pt','t','d','n','w','at'])
+        && request.resource.data.nm is string && request.resource.data.nm.size() <= 10
+        && request.resource.data.pt is int && request.resource.data.pt >= 0 && request.resource.data.pt <= 3000
+        && request.resource.data.at == request.time;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nm','pt','t','d','n','w','at'])
+        && request.resource.data.nm is string && request.resource.data.nm.size() <= 10
+        && request.resource.data.pt is int && request.resource.data.pt >= 0
+        && request.resource.data.pt - resource.data.pt <= 45 && resource.data.pt - request.resource.data.pt <= 45
+        && request.resource.data.at == request.time
+        && request.time > resource.data.at + duration.value(60, 's');
+      allow delete: if false;
+    }
+
+    // 내 정보 · 클라우드 저장 (리그 · 기록) — 본인만
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      match /saves/{doc} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+  }
+}
