@@ -4067,7 +4067,7 @@ function hostAssignSlots(list){
 function setMySlot(s){
   if(s===mySlot)return;
   mySlot=s;applyKit();
-  if(s>=0){camDefault=sOf(s<TS?0:1)>0?0:Math.PI;camYaw=camDefault;toast((s<TS?'RED ':'BLUE ')+POSK[s%TS]+'로 뛰어요',1800);}
+  if(s>=0){camDefault=sOf(s<TS?0:1)>0?0:Math.PI;camYaw=camDefault;toast((s<TS?'RED ':'BLUE ')+slotLab(s)[1]+'로 뛰어요',1800);}
   else if(mode==='online')toast('관전 중 · 👕 버튼으로 포지션 선택',2200);
   if(!$('picker').classList.contains('hidden'))renderPicker();
 }
@@ -4259,7 +4259,7 @@ function updateNetPanel(list){
   const pg=!isHost&&net.nr&&net.nr.ping&&net.hostPeer?net.nr.ping(net.hostPeer):null,rn=net.nr&&net.nr.room?net.nr.room():'';
   let h=`<span class="d" style="background:${net.nr&&net.nr.connected()?'#2ecc71':'#e67e22'}"></span>온라인 · ${humans}/${NF}명${pg!==null?' · 핑 '+pg+'ms':isHost?' · 내가 호스트':''}`;
   if(rn)h+=`<br><small style="opacity:.7">방: ${escapeHtml(rn.replace(/^ss\d+-/,''))}</small>`;
-  for(let i=0;i<NF;i++)if(slotPeer[i])h+=`<br><span class="${i<TS?'r':'b'}">●</span> ${POSN[i%TS]} ${escapeHtml(players[i].nm)}${i===mySlot?' (나)':''}${slotPeer[i]===net.hostPeer?' ★':''}`;
+  for(let i=0;i<NF;i++)if(slotPeer[i])h+=`<br><span class="${i<TS?'r':'b'}">●</span> ${players[i].rl||POSN[i%TS]} ${escapeHtml(players[i].nm)}${i===mySlot?' (나)':''}${slotPeer[i]===net.hostPeer?' ★':''}`;
   if(list.length>humans)h+=`<br>관전 ${list.length-humans}명`;
   $('net').innerHTML=h;
 }
@@ -4567,7 +4567,7 @@ function luCards(team,imgs){
     const nm=String(p.nm||'').replace(/^봇\s*/,'');
     // 경기장 좌표: 가로 x(-HW..HW) · 세로 z(-HL..0, 골키퍼가 위쪽 먼 곳)
     const fx=(p.bx/HW)*0.5+0.5,fz=(p.bz+HL)/HL;
-    return {j,fx:Math.max(0.06,Math.min(0.94,fx)),fz:Math.max(0.05,Math.min(0.97,fz)),c,num,nm,pos:POSN[k],me:p.id===mySlot,img:imgs[k]||'',hr:honorOf(p)};});
+    return {j,fx:Math.max(0.06,Math.min(0.94,fx)),fz:Math.max(0.05,Math.min(0.97,fz)),c,num,nm,pos:p.rl||POSN[k],me:p.id===mySlot,img:imgs[k]||'',hr:honorOf(p)};});
 }
 function luBuild(team){
   const el=$('lineup'),kd=KITD[team],c=VXH.hex(kd.c),c2=VXH.hex(kd.c2!=null?kd.c2:0xffffff),light=VXH.lum(kd.c)>0.65;
