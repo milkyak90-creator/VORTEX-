@@ -209,6 +209,11 @@ img.ttb{width:24px;height:24px;vertical-align:middle;margin:-4px 4px -2px 0}
 .adX{position:absolute;right:10px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font:900 15px sans-serif}
 .adArt{font:900 34px Oswald,sans-serif;letter-spacing:2px;margin:6px 0 4px;text-shadow:0 0 18px currentColor}.adBx h3{margin:4px 0 6px;font-size:22px}.adBx p{margin:0 0 14px;color:#b7c6e8;font-size:14px}
 .adGo{padding:10px 26px;border:0;border-radius:12px;background:linear-gradient(#ffb03a,#ff7a1a);color:#1a0d00;font:900 16px 'Noto Sans KR',sans-serif}
+.wpop{animation:wpop .6s ease-out}@keyframes wpop{0%{transform:scale(1)}30%{transform:scale(1.35);filter:brightness(1.6)}100%{transform:scale(1)}}
+.wfly{position:fixed;z-index:80;transform:translateX(-50%);font:900 18px 'Oswald','Noto Sans KR',sans-serif;text-shadow:0 2px 4px #000;pointer-events:none;animation:wfly 1.25s ease-out forwards}
+@keyframes wfly{0%{opacity:0;transform:translate(-50%,6px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,28px) scale(1)}}
+.wcoin{position:fixed;z-index:79;font-size:22px;pointer-events:none;opacity:0;animation:wcoin .9s cubic-bezier(.5,-.3,.7,1) forwards}
+@keyframes wcoin{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1;transform:translate(0,-20px) scale(1.2)}100%{opacity:.9;transform:translate(var(--dx),var(--dy)) scale(.6)}}
 #setOv{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(2,6,16,.72)}
 .setBx{width:min(420px,86vw);padding:18px 18px 14px;border-radius:18px;background:linear-gradient(#17315a,#0f1d3a);box-shadow:0 0 0 2px rgba(120,160,255,.25) inset,0 10px 40px rgba(0,0,0,.6)}
 .setBx h3{margin:0 0 12px;font-size:22px;color:#fff;text-align:center}
@@ -648,7 +653,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=57"></script>
-<script src="vxecon.js?v=84"></script>
+<script src="vxecon.js?v=85"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=65"></script>
 <script>
@@ -1667,6 +1672,25 @@ function adHouse(done,rw){let o=document.getElementById('adOv');if(!o){o=documen
       :'<div class="adArt" style="color:#7fd8ff">NO ADS</div><h3>광고 없이 플레이</h3><p>₩'+VXE.ADFREE_KRW+' 한 번 결제로 경기 후 광고 영구 제거</p><button class="adGo" data-ad="shop">상점에서 보기</button>')+'</div>';
   o.style.display='flex';let t=rw?8:5;if(rw)o.querySelector('.adTag').textContent='광고 · 끝까지 보면 보상';const x=document.getElementById('adX');const iv=setInterval(()=>{t--;if(t<=0){clearInterval(iv);x.disabled=false;x.textContent='✕';}else x.textContent=t;},1000);
   o.onclick=e=>{if(e.target.closest('#adX')&&!x.disabled){o.style.display='none';done&&done();return;}const g=e.target.closest('[data-ad]');if(g&&!x.disabled){o.style.display='none';done&&done();if(g.dataset.ad==='pass')document.getElementById('passBtn').click();else if(window.openShop)openShop();else document.getElementById('shopBtn').click();}};}
+/* ===== 코인·다이아가 들어오면: 소리 + 숫자가 올라가는 모션 + 떠오르는 +N ===== */
+const WFX={c:null,d:null};
+function walWatch(){let w;try{w=VXE.wallet();}catch(e){return;}if(WFX.c==null){WFX.c=w.c;WFX.d=w.d;return;}
+  const dc=w.c-WFX.c,dd=w.d-WFX.d,oc=WFX.c,od=WFX.d;WFX.c=w.c;WFX.d=w.d;if(dc<=0&&dd<=0)return;
+  setTimeout(()=>walFx(dc>0?dc:0,dd>0?dd:0,oc,od,w),30);}
+function walFx(dc,dd,oc,od,w){try{VXE.sfx('coin',0.85);if(dd>0)setTimeout(()=>VXE.sfx('reward',0.55),140);}catch(e){}
+  for(const id of ['wal','shWal','dyWal','psWal']){const el=document.getElementById(id);if(!el||!el.offsetParent)continue;const sp=el.querySelectorAll('span');
+    [[0,dc,oc,w.c,'#ffd23a','🪙'],[1,dd,od,w.d,'#7fd8ff','💎']].forEach(([i,dv,from,to,col,ic])=>{const s=sp[i];if(!s||dv<=0)return;
+      s.classList.remove('wpop');void s.offsetWidth;s.classList.add('wpop');const t0=performance.now(),D=750;
+      (function step(now){const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);s.textContent=ic+' '+fmtN(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(step);})(t0);
+      const r=s.getBoundingClientRect(),f=document.createElement('div');f.className='wfly';f.textContent='+'+fmtN(dv);f.style.cssText='left:'+(r.left+r.width/2)+'px;top:'+(r.bottom+2)+'px;color:'+col;document.body.appendChild(f);setTimeout(()=>f.remove(),1300);
+      for(let n=0;n<Math.min(6,2+Math.floor(Math.log10(dv+1)*2));n++){const c=document.createElement('div');c.className='wcoin';c.textContent=ic;const sx=innerWidth/2+(Math.random()-.5)*120,sy=innerHeight/2+(Math.random()-.5)*80;
+        c.style.cssText='left:'+sx+'px;top:'+sy+'px;--dx:'+(r.left+r.width/2-sx)+'px;--dy:'+(r.top+r.height/2-sy)+'px;animation-delay:'+(n*70)+'ms';document.body.appendChild(c);setTimeout(()=>c.remove(),1100+n*70);}});}}
+VXE.onChange(walWatch);setTimeout(walWatch,500);
+/* ===== 레벨업 보상 ===== */
+function lvCheck(){let L;try{L=VXE.lvClaim();}catch(e){return;}if(!L.length)return;const last=L[L.length-1],c=L.reduce((a,x)=>a+x.c,0),d=L.reduce((a,x)=>a+x.d,0),its=L.filter(x=>x.it).map(x=>x.n),dupc=L.reduce((a,x)=>a+x.dup,0);
+  try{VXE.sfx('attend',0.9);}catch(e){}
+  setTimeout(()=>vxAsk('<div style="font:900 34px Oswald,sans-serif;color:#ffd23a;text-shadow:0 0 16px rgba(255,210,58,.6)">LEVEL UP!</div><b style="font-size:20px">Lv '+last.lv+(L.length>1?' <small style="font-size:13px;color:#9db3de">('+L.length+'레벨 상승)</small>':'')+'</b><br><span style="font-size:17px">🪙 '+fmtN(c+dupc)+(d?' · 💎 '+d:'')+'</span>'+(its.length?'<br><span style="color:#ffd23a">'+its.join(' · ')+' 획득</span>':'')+'<br><small style="font-size:12px;color:#9db3de">5레벨마다 다이아 · 10·25·40·60레벨은 발판</small>','확인',null,()=>{}),400);}
+VXE.onChange(()=>{clearTimeout(lvCheck.t);lvCheck.t=setTimeout(lvCheck,300);});setTimeout(lvCheck,1500);
 /* 설정 창: 소리 · 개인정보처리방침 · 계정 */
 function openSet(){let o=document.getElementById('setOv');if(!o){o=document.createElement('div');o.id='setOv';document.body.appendChild(o);
     o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-sx]'))o.style.display='none';});}
