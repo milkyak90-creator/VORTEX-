@@ -612,9 +612,9 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=64"></script>
+<script src="vxecon.js?v=65"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="vxnet.js?v=62"></script>
+<script src="vxnet.js?v=63"></script>
 <script>
 /* ★ 온라인 서버는 Supabase 예요. 주소와 키는 vxnet.js 맨 위(VX_SUPA)에 넣어요 */
 /* 로그인 화면: false면 숨기고 익명 계정으로 온라인을 해요. 출시 때 true로 바꾸세요 (Supabase에서 Email 로그인을 켜고 Confirm email은 꺼 두세요) */
@@ -691,14 +691,14 @@ $('cards').onclick=e=>{const b=e.target.closest('.cd');if(!b)return;const m=MODE
 (function(){try{const sn=localStorage.getItem('ss_nick');if(sn)$('nm').textContent=sn;}catch(e){}})();
 function dest(m){if(m.k==='shoot')return 'prac';if(m.k==='gk')return 'gk';if(m.k==='tut')return 'tut';return (m.tab===1||m.rk)?'online':'solo';}
 let ifr=null,kitHex='2f56d6';
-function closeGame(){if(ifr){try{window.VXN&&VXN.rkClose&&VXN.rkClose();}catch(e){}try{window.vxProfPush&&vxProfPush();}catch(e){}try{if(localStorage.getItem('vx_afk_kick')){localStorage.removeItem('vx_afk_kick');if(!localStorage.getItem('vx_rk_quit'))setTimeout(()=>vxAsk('<b style="color:#ff7a7a">잠수로 경기에서 나왔어요</b><br><small style="font-size:13px;color:#9db3de">경기 중 60초 동안 움직이지 않으면 자동으로 나가져요</small>','확인',null,()=>{}),500);}}catch(e){}}   // 경기 화면이 있을 때만 (launch 때 부르는 건 무시)
+function closeGame(){if(ifr){try{if(window.__rkKeep)window.__rkKeep=false;else window.VXN&&VXN.rkClose&&VXN.rkClose();}catch(e){}try{window.vxProfPush&&vxProfPush();}catch(e){}try{if(localStorage.getItem('vx_afk_kick')){localStorage.removeItem('vx_afk_kick');if(!localStorage.getItem('vx_rk_quit'))setTimeout(()=>vxAsk('<b style="color:#ff7a7a">잠수로 경기에서 나왔어요</b><br><small style="font-size:13px;color:#9db3de">경기 중 60초 동안 움직이지 않으면 자동으로 나가져요</small>','확인',null,()=>{}),500);}}catch(e){}}   // 경기 화면이 있을 때만 (launch 때 부르는 건 무시)
   try{window.vxFrState&&vxFrState('lobby');}catch(e){}if(ifr){try{rkLeaveCheck(true);}catch(e){}try{ifr.contentWindow.__vxLeave&&ifr.contentWindow.__vxLeave();}catch(e){}ifr.remove();ifr=null;try{localStorage.setItem('vx_last','null');}catch(e){}}window.__pause=false;wakeOff();renderCareer();setTimeout(lbgm,300);}
 function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   closeGame();
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
-  ifr.src='game.html?v=81';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
+  ifr.src='game.html?v=82';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
   wakeOn();
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||!ifr||e.source!==ifr.contentWindow)return;if(e.data&&e.data.starLobby)closeGame();});
@@ -753,6 +753,8 @@ async function rkMatch(){if(rkBusy)return;rkBusy=true;
   let code=view==='fp'?'rkf-random':'rk-random';
   try{if(window.VXN&&VXN.ok()){const T=rkParty&&rkParty.tiers&&rkParty.tiers.length>1?rkParty.tiers:null;code=await VXN.rkFind({tier:T?Math.round(T.reduce((a,b)=>a+b,0)/T.length):VXE.rkTier(rkv()),tiers:T,v:view,sz:cur.n===3?3:5,range:1});}}catch(e){console.warn('경쟁전 매칭',e);}
   rkBusy=false;kickoff(code);}
+// 경쟁전: 혼자 기다리는 중에 범위 안에서 먼저 기다린 방이 보이면 그 방으로 옮김 (게임 화면이 불러요)
+window.vxRkSwitch=async(code,t0)=>{if(!ifr||!/^rkf?-[a-z0-9]+-random$/.test(code))return;try{await VXN.rkMove(code,t0);}catch(e){}window.__rkKeep=true;toast('비슷한 티어의 상대를 찾았어요!',1600);kickoff(code);};
 $('frBtn').onclick=openRoom;
 function updFr(){$('frBtn').style.display=dest(cur)==='online'&&!cur.rk?'flex':'none';$('go').querySelectorAll('span')[1].textContent=dest(cur)==='online'?(cur.rk?'경쟁전':'빠른 매칭'):'킥오프';}
 // ===== 방 코드 창 (온라인) =====

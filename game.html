@@ -1594,7 +1594,7 @@ async function join(roomName){
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=64"></script>
+<script src="vxecon.js?v=65"></script>
 <script>
 (function(){
 'use strict';
@@ -4373,6 +4373,8 @@ function mmTick(){   // ① 매칭 화면 (양 팀 카드 · 경과 시간 · �
   if(!net.mmT0)net.mmT0=performance.now();el.style.display='flex';
   if(myWant!==null&&myWant>=0&&mySlot!==myWant&&net.pickAt&&performance.now()-net.pickAt>3500){myWant=null;net.pickAt=0;autoPick();}   // 자리가 겹쳐 안 됐으면 다른 자리로
   const pos=(lobbyInfo[5]|0)===2,n=lobbyInfo[1]|0;el.classList.toggle('pos',pos);
+  if(net.ranked&&!pos&&n<=1&&performance.now()-(net.rkPk||0)>4000){net.rkPk=performance.now();   // 혼자 기다리는 중: 대기열 다시 확인
+    try{const P=parent!==window?parent:null,b=P&&P.VXN&&P.VXN.rkPeek&&P.VXN.rkPeek();const cur=(net.code||'');if(b&&b.room&&b.room!==cur&&P.vxRkSwitch)P.vxRkSwitch(b.room,b.t0);}catch(e){}}
   if(pos){const r=lobbyInfo[4]|0;$('mmC').textContent='0:'+String(r).padStart(2,'0');}
   else{const sec=Math.floor((performance.now()-net.mmT0)/1000);$('mmC').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
   const ttl=pos?'포지션을 고르고 준비 완료!':net.ranked?'경쟁전 '+TS+'대'+TS+' 매칭 중…':net.code==='random'?'일반전 '+TS+'대'+TS+' 매칭 중…':'친구 경기 · 사람 모으는 중…';

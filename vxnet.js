@@ -103,13 +103,21 @@ const VXN={
     const R=o.range==null?1:o.range;let best=null;const st=ch.presenceState()||{},rt={};
     for(const k in st){const a=st[k],p=a&&a[a.length-1];if(p&&typeof p.room==='string')(rt[p.room]=rt[p.room]||[]).push(...(Array.isArray(p.ts)?p.ts.map(t=>t|0):[p.tier|0]));}   // 방마다 들어간 사람들 티어
     for(const k in st){if(k===u.id)continue;const a=st[k],p=a&&a[a.length-1];if(!p||typeof p.room!=='string')continue;
-      if((rt[p.room]||[p.tier|0]).some(t=>ts.some(m=>Math.abs(t-m)>R)))continue;   // 방 안 모든 사람이 우리 모두와 ±R 안if(Date.now()-(+p.t0||0)>10*60000)continue;
+      if((rt[p.room]||[p.tier|0]).some(t=>ts.some(m=>Math.abs(t-m)>R)))continue;   // 방 안 모든 사람이 우리 모두와 ±R 안
       if(+p.t0>mine.t0||(+p.t0===mine.t0&&k>u.id))continue;   // 나보다 먼저 기다린 사람만
       if(!best||(+p.t0)<(+best.t0))best=p;}
     const room=best?best.room:mine.room;
     if(best){try{await ch.track(Object.assign({},mine,{room,t0:+best.t0}));}catch(e){}}   // 그 방으로 옮김 (다른 사람도 여기로 모이게)
-    VXN._rkq=ch;return room;},
-  rkClose:async()=>{const ch=VXN._rkq;VXN._rkq=null;if(!ch)return;try{await ch.untrack();}catch(e){}try{await client().removeChannel(ch);}catch(e){}},
+    VXN._rkq=ch;VXN._rkMine=Object.assign({},mine,{room,t0:best?+best.t0:mine.t0,uid:u.id,R});return room;},
+  // 기다리는 동안 다시 확인: 범위 안에서 나보다 '먼저'(t0, 아이디 순서)인 방이 있으면 그 방 코드를 알려 줌 (양쪽이 같은 기준이라 한쪽만 옮겨요)
+  rkPeek:()=>{const ch=VXN._rkq,M=VXN._rkMine;if(!ch||!M)return null;const st=ch.presenceState()||{},rt={},R=M.R==null?1:M.R;
+    for(const k in st){const a=st[k],p=a&&a[a.length-1];if(p&&typeof p.room==='string')(rt[p.room]=rt[p.room]||[]).push(...(Array.isArray(p.ts)?p.ts.map(t=>t|0):[p.tier|0]));}
+    let best=null;for(const k in st){if(k===M.uid)continue;const a=st[k],p=a&&a[a.length-1];if(!p||typeof p.room!=='string'||p.room===M.room)continue;
+      if((rt[p.room]||[]).some(t=>M.ts.some(m=>Math.abs(t-m)>R)))continue;
+      const before=(+p.t0<M.t0)||(+p.t0===M.t0&&k<M.uid);if(!before)continue;if(!best||(+p.t0)<(+best.t0))best=p;}
+    return best?{room:best.room,t0:+best.t0}:null;},
+  rkMove:async(room,t0)=>{const ch=VXN._rkq,M=VXN._rkMine;if(!ch||!M)return;M.room=room;M.t0=t0;try{await ch.track({tier:M.tier,ts:M.ts,room,t0});}catch(e){}},
+  rkClose:async()=>{const ch=VXN._rkq;VXN._rkq=null;VXN._rkMine=null;if(!ch)return;try{await ch.untrack();}catch(e){}try{await client().removeChannel(ch);}catch(e){}},
   // ---------- 연결 확인 (어디서 막혔는지)
   diag:async()=>{
     const c=client();

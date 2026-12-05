@@ -305,7 +305,7 @@ function titleSel(v){   // -1 = 자동(가장 높은 것) · 0 = 안 달기 · 1
 function honor(v){   // 라인업 카드용: 트로피(온라인 MVP + 시즌 트로피) · 칭호 · 랭킹 티어
   const c=J('vx_career')||{},e=titlesEarned(c),sel=titleSel();
   const tt=sel===-1?titleBest(c):(sel>0&&e[sel]?sel:0);
-  const R=rank(v),on=R.n>0||R.pt>0;return {tr:Math.min(999,(c.omvp|0)+seasonTrophies()),tt,rk:on?R.tier:-1,rd:on?divOf(R.pt|0):-1,rp:R.pt|0};}
+  const R=rank(v),on=(R.n>0||R.pt>0)&&!placing(R);return {tr:Math.min(999,(c.omvp|0)+seasonTrophies()),tt,rk:on?R.tier:-1,rd:on?divOf(R.pt|0):-1,rp:R.pt|0,pl:placing(R)?1:0};}   // 배치고사 중엔 티어 대신 '배치고사'
 
 /* ---------- 경기 보상 ---------- */
 function matchReward(st){   // st {res, g, a, mvp, online, ranked}
