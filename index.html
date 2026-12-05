@@ -1607,7 +1607,8 @@ function ptCheck(){if(!PT)return ptRender();const me=VXN.uid();
   if(PT.lead!==me){const L=ON[PT.lead];if(!L||L.party!==PT.id){if(!ptGone)ptGone=Date.now();else if(Date.now()-ptGone>4000){PT=null;ptGone=0;ptSet();toast('파티가 해산됐어요');return;}}else ptGone=0;}
   else if(ptMembers().length<2&&ptCheck.solo&&Date.now()-ptCheck.solo>60000){PT=null;ptSet();return;}
   if(PT&&PT.lead===me&&ptMembers().length<2){if(!ptCheck.solo)ptCheck.solo=Date.now();}else ptCheck.solo=0;
-  ptMode();ptRender();}
+  ptMode();ptRender();
+  if(PT&&PT.lead!==me){const L=ON[PT.lead],g=L&&L.pgo;if(g&&g.pid===PT.id&&L.st==='game'&&g.at>ptLastGo&&Date.now()-g.at<5*60000&&myReady)ptFollow(g);}}   // 파티장이 경기에 들어가 있으면 따라가기 (준비 완료한 파티원)
 const TN=['유스','루키','세미프로','프로','스타','슈퍼스타','월드클래스','레전드','마에스트로','볼텍스'];
 let goLbl=false;
 function ptRender(){const el=$('ptyBar');if(!el)return;const M=ptMembers(),me=window.VXN&&VXN.uid();
@@ -1634,9 +1635,14 @@ window.vxParty={
     if(m.rk){const T=M.map(x=>(x.tr&&x.tr[rkv()])|0);if(Math.max(...T)-Math.min(...T)>2)return {err:'파티원끼리 티어 차이가 2단계를 넘어서 경쟁전을 할 수 없어요'};return {tiers:T};}
     return {tiers:[]};},
   go(code,m){const M=ptMembers(),me=VXN.uid();if(!PT||PT.lead!==me||M.length<2||!onl)return;
-    for(const x of M)if(x.uid!==me)onl.invite(x.uid,{t:'pgo',pid:PT.id,code,rk:m.rk?1:0,n:m.n,v:view});},
+    const g={t:'pgo',pid:PT.id,code,rk:m.rk?1:0,n:m.n,v:view,at:Date.now()};
+    onl.set({pgo:g});   // 접속 표시에도 남겨 둠: 알림을 놓쳐도 파티원이 따라 들어올 수 있게
+    const send=()=>{for(const x of ptMembers())if(x.uid!==me)onl.invite(x.uid,g);};send();setTimeout(send,2500);setTimeout(send,7000);},
   id:()=>PT&&ptMembers().length>1?PT.id:'',member:()=>!!(PT&&ptMembers().length>1&&PT.lead!==VXN.uid())};
-function ptFollow(p){if(typeof ifr!=='undefined'&&ifr)closeGame();
+let ptLastGo=0;
+function ptFollow(p){if(!p||!p.code)return;if(p.at&&p.at<=ptLastGo)return;ptLastGo=p.at||Date.now();
+  if(typeof ifr!=='undefined'&&ifr&&String(ifr.name||'').includes(';rc='+p.code+';'))return;   // 이미 같은 경기
+  if(typeof ifr!=='undefined'&&ifr)closeGame();
   if((p.v==='fp'||p.v==='tp')&&p.v!==view){view=p.v;try{localStorage.setItem('ss_view',view);}catch(e){}try{renderView();}catch(e){}}
   const n=(p.n|0)===3?3:5;cur=MODES.find(x=>(p.rk?x.rk:(x.tab===1&&!x.rk))&&x.n===n)||cur;upd();
   if(p.rk){const G=VXE.rkGate();if(!G.ok){toast('경쟁전 벌점·레벨 때문에 파티 경기에 못 들어가요',3000);return;}}
@@ -1730,7 +1736,7 @@ $('frdV').addEventListener('click',async e=>{const pf=e.target.closest('[data-pf
   }catch(err){toast('처리하지 못했어요 · 잠시 뒤 다시');}
   load();});
 // 경기 중/로비 표시
-window.vxFrState=st=>{if(onl)onl.set({st,nick:myNick()});};
+window.vxFrState=st=>{if(onl)onl.set(st==='lobby'?{st,nick:myNick(),pgo:null}:{st,nick:myNick()});};
 // 시작할 때: 접속 표시 켜고 목록 불러오기 · 1분마다 새로고침
 (window.vortexAuthReady||Promise.resolve()).then(u=>{if(!u)return;load();setTimeout(goOnline,800);setInterval(load,60000);setTimeout(profPush,4000);setInterval(profPush,120000);});
 })();
