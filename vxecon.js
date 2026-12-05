@@ -232,15 +232,18 @@ function rank(v){
 /* 배치고사: 시즌 첫 5판. 끝나면 이긴 판 수로 시작 점수가 정해져요 (지난 시즌 점수 절반 + 보너스) */
 const PLN=5,PLB=[0,120,280,480,720,1000];
 const placing=R=>(R.pl|0)<PLN;
-/* 탈주: 경쟁전 중에 나가면 점수 크게 잃고 5분 동안 경쟁전 금지 · 경쟁전은 선수 레벨 5부터 */
-const RK_LV=5,LEAVE_BAN=5*60*1000;
+/* 탈주: 경쟁전 중에 나가면 패배 처리 · 1·2번째는 경고, 3번째 3분, 4번째부터 5분 금지 (5판 끝까지 하면 다시 3분부터) · 경쟁전은 선수 레벨 5부터 */
+const RK_LV=5,LEAVE_FORGIVE=5;
 function rkBan(){const b=J('vx_rk_ban');return b&&b.u>Date.now()?b.u-Date.now():0;}
 function rkGate(){const b=rkBan();if(b)return {ok:false,why:'ban',ms:b};const lv=accLevel().lv;if(!FREE&&lv<RK_LV)return {ok:false,why:'lv',lv,need:RK_LV};return {ok:true};}
 function rankLeave(v){const R=rank(v);let d;
   if(placing(R)){R.pl=(R.pl|0)+1;R.plh=(Array.isArray(R.plh)?R.plh:[]).concat('l').slice(-PLN);d=0;if(!placing(R)){R.pt=Math.max(R.pt|0,0)+PLB[R.plw|0];R.best=Math.max(R.best|0,tierOf(R.pt));}}
   else{d=-(30+TIERS[tierOf(R.pt|0)].l);R.pt=Math.max(0,(R.pt|0)+d);}
-  R.n=(R.n|0)+1;delete R.tier;S(RK(v),R);S('vx_rk_ban',{u:Date.now()+LEAVE_BAN});
-  histAdd({m:'rk',sz:0,v,s:[0,3],r:'l',g:0,a:0,rt:0,mvp:0,c:0,rd:d,rn:'탈주',lv:1});changed();return d;}
+  R.n=(R.n|0)+1;delete R.tier;S(RK(v),R);
+  // 탈주 횟수: 1·2번째는 경고만 · 3번째 3분 · 4번째부터 5분 · 끝까지 한 경기가 쌓이면(5판) 다시 3분부터
+  const L=J('vx_rk_lv')||{c:0,ok:0};if((L.c|0)>=3&&(L.ok|0)>=LEAVE_FORGIVE)L.c=2;L.c=(L.c|0)+1;L.ok=0;S('vx_rk_lv',L);
+  const ban=L.c<=2?0:L.c===3?3*60000:5*60000;if(ban)S('vx_rk_ban',{u:Date.now()+ban});
+  histAdd({m:'rk',sz:0,v,s:[0,3],r:'l',g:0,a:0,rt:0,mvp:0,c:0,rd:d,rn:'탈주',lv:1});changed();return {d,c:L.c,ban};}
 /* 티어 달성 보상: 처음 그 티어에 오르면 전용 아이템을 줘요 (상점에서 못 사요) */
 function rankUnlock(t){const out=[],o=ownList();for(const it of ITEMS)if(it.ex==='rank'&&(it.rt|0)<=t&&!o.includes(it.k)){o.push(it.k);out.push(it.k);}if(out.length){S('vx_own',o);changed();}return out;}
 function claimSeason(v){const R=rank(v),c=R.rwPend|0;if(!c)return 0;R.rwPend=0;delete R.tier;S(RK(v),R);add(c,0);return c;}
@@ -256,6 +259,7 @@ function pointsVs(pt,opp,mine){
 const PROMO_GAP=40,PROMO_BONUS=[0,150,200,300,400,500,700,900,1200,1600];
 function promo(v){const pt=rank(v).pt|0,t=tierOf(pt);if(t>=TIERS.length-1)return null;const nx=TIERS[t+1].p;return pt>=nx-PROMO_GAP?{to:t+1,name:TIERS[t+1].n,need:nx-pt,bonus:PROMO_BONUS[t+1]}:null;}
 function rankRecord(res,o,v){   // res 'w'|'d'|'l', o {mvp, aiOnly, opp(상대 팀 평균 점수), mine(우리 팀 평균 점수)}, v 'fp'|'tp'
+  {const L=J('vx_rk_lv');if(L){L.ok=(L.ok|0)+1;S('vx_rk_lv',L);}}   // 끝까지 한 경기 수 (탈주 벌점 줄이기)
   const pr0=promo(v);
   const R=rank(v);
   if(placing(R)){R.pl=(R.pl|0)+1;if(res==='w')R.plw=(R.plw|0)+1;R.plh=(Array.isArray(R.plh)?R.plh:[]).concat(res).slice(-PLN);R.n=(R.n|0)+1;if(res==='w')R.w=(R.w|0)+1;let done=false,before=R.pt|0;
