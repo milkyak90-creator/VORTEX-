@@ -89,6 +89,7 @@ const VXN={
     const topic='vx-rkq-'+o.v+o.sz;
     for(const x of (c.getChannels?c.getChannels():[]))if(x.topic==='realtime:'+topic){try{await c.removeChannel(x);}catch(e){}}
     const ch=c.channel(topic,{config:{presence:{key:u.id}}});
+    ch.on('presence',{event:'sync'},()=>{});   // presence 받기 켜기 (리스너가 있어야 목록이 와요)
     const pre=o.v==='fp'?'rkf-':'rk-',id=Math.random().toString(36).slice(2,7).replace(/[^a-z0-9]/g,'x').padEnd(5,'x');
     const ts=Array.isArray(o.tiers)&&o.tiers.length?o.tiers.map(t=>t|0):[o.tier|0];   // 파티면 파티원 모두의 티어
     const mine={tier:o.tier|0,ts,room:pre+id+'-random',t0:Date.now()};
