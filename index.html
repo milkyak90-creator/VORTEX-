@@ -648,7 +648,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=57"></script>
-<script src="vxecon.js?v=83"></script>
+<script src="vxecon.js?v=84"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=65"></script>
 <script>
@@ -848,6 +848,14 @@ function padSet(kind){kind=kind||'basic';if(PAD.k===kind&&PAD.g)return;PAD.k=kin
     for(let i=0;i<70;i++)life.push(Math.random());PAD.tick=(t,dt)=>{b.rotation.z=t*.8;for(let i=0;i<70;i++){life[i]+=dt*.6;if(life[i]>1)life[i]-=1;const a=i*2.4,r=.75+Math.sin(i)*.12;A.setXYZ(i,Math.cos(a)*r*(1-life[i]*.3),life[i]*1.1,Math.sin(a)*r*(1-life[i]*.3));}A.needsUpdate=true;P.material.opacity=.9;};}
   else if(kind==='galaxy'){const d=disc(1.15,0xffffff,.85,swirl());ring(1.15,.012,0xc78bff,.8);const P=pts(50,0xffffff,.05),A=P.geometry.attributes.position;for(let i=0;i<50;i++){const a=Math.random()*6.28,r=.2+Math.random()*.95;A.setXYZ(i,Math.cos(a)*r,.02+Math.random()*.25,Math.sin(a)*r);}
     PAD.tick=t=>{d.rotation.z=t*.35;P.rotation.y=-t*.2;P.material.opacity=.5+Math.sin(t*3)*.4;};}
+  else if(kind==='rk6'){const a=ring(.8,.024,0x2a6aff,1),b=ring(1.02,.014,0xffd23a,1);disc(1.02,0x3a7aff,.22);const st=[];for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.07),new THREE.MeshBasicMaterial({color:0xffd23a}));g.add(m);st.push(m);}
+    PAD.tick=t=>{b.rotation.z=t*.5;a.scale.setScalar(1+Math.sin(t*3)*.025);st.forEach((m,i)=>{const q=t*.7+i*Math.PI/2;m.position.set(Math.cos(q)*1.02,.06+Math.sin(t*3+i)*.03,Math.sin(q)*1.02);m.rotation.y=t*3;});};}
+  else if(kind==='rk8'){ring(.8,.026,0xc39bff,1);const b=ring(1.05,.012,0xffffff,.8),c=ring(.6,.01,0xc39bff,.7);const d=disc(1.05,0x5b2fb0,.3);const P=pts(40,0xe0c8ff,.06),A=P.geometry.attributes.position;for(let i=0;i<40;i++){const a=i/40*6.28;A.setXYZ(i,Math.cos(a)*1.05,.03,Math.sin(a)*1.05);}
+    PAD.tick=t=>{b.rotation.z=t*.4;c.rotation.z=-t*.9;P.rotation.y=t*.6;d.material.opacity=.22+Math.sin(t*2)*.08;P.material.opacity=.5+Math.sin(t*5)*.4;};}
+  else if(kind==='rk9'){const d=disc(1.15,0xffffff,.9,swirl());ring(1.15,.03,0xffd23a,1);const b=ring(.85,.016,0xe07bff,1);const P=pts(80,0xe07bff,.07),A=P.geometry.attributes.position,life=[];for(let i=0;i<80;i++)life.push(Math.random());
+    PAD.tick=(t,dt)=>{d.rotation.z=-t*.6;b.scale.setScalar(1+Math.sin(t*4)*.04);for(let i=0;i<80;i++){life[i]+=dt*.45;if(life[i]>1)life[i]-=1;const a=i*2.4+t*.8,r=1.05*(1-life[i]*.6);A.setXYZ(i,Math.cos(a)*r,life[i]*1.4,Math.sin(a)*r);}A.needsUpdate=true;};}
+  else if(kind==='gk'){const tx=new THREE.TextureLoader().load('gk.webp?v=1');const d=disc(1.2,0xffffff,1,tx);d.material.blending=THREE.NormalBlending;d.material.depthWrite=false;ring(1.2,.035,0xffd23a,1);const b=ring(1.32,.016,0xff3b3b,1);const P=pts(70,0xffd23a,.07),A=P.geometry.attributes.position,life=[];for(let i=0;i<70;i++)life.push(Math.random());
+    PAD.tick=(t,dt)=>{d.rotation.z=Math.sin(t*.5)*.08;b.rotation.z=t*.5;b.material.color.setHSL(.0+.08*(.5+.5*Math.sin(t*2)),1,.55);for(let i=0;i<70;i++){life[i]+=dt*.5;if(life[i]>1)life[i]-=1;const a=i*2.4,r=1.25;A.setXYZ(i,Math.cos(a)*r,life[i]*1.6,Math.sin(a)*r);}A.needsUpdate=true;};}
   else if(kind==='rainbow'){const a=ring(.75,.022,0xff0000,1),b=ring(.92,.016,0x00ff00,1),c=ring(1.08,.012,0x0000ff,.9),d=disc(1.08,0xffffff,.12);
     PAD.tick=t=>{a.material.color.setHSL((t*.15)%1,1,.55);b.material.color.setHSL((t*.15+.33)%1,1,.55);c.material.color.setHSL((t*.15+.66)%1,1,.55);b.rotation.z=t*.5;c.rotation.z=-t*.4;d.material.color.setHSL((t*.15)%1,1,.6);};}}
 padSet((VXE.cos().pd)||'basic');
@@ -1017,7 +1025,7 @@ const LK_BD={none:'없음',stubble:'까칠 수염',full:'턱수염',must:'콧수
 const LK_BAND={none:'없음',w:'흰색',b:'검정',k:'팀 색',r:'빨강',y:'노랑',p:'핑크',c:'하늘'};
 const LK_SPAT={stripe:'줄무늬',checker:'체크',plain:'단색',circle:'원형',diag:'대각선'},LK_SEAT={team:'팀 색',gray:'회색',gold:'금색',black:'검정',white:'흰색',neon:'네온',pink:'핑크'};
 const LK_NET={w:'흰색',b:'검정',r:'빨강',y:'노랑',p:'보라',g:'초록'},LK_BALL={classic:'클래식',blue:'블루 웨이브',orange:'윈터 오렌지',gold:'골드',neon:'네온',pixel:'픽셀',ice:'얼음',chrome:'크롬',fire:'불꽃',rainbow:'무지개',galaxy:'은하수',stripe:'줄무늬',melon:'수박',candy:'사탕',eye:'눈알',leather:'옛날 가죽',snow:'눈뭉치',moon:'달',lava:'용암',rk4:'스타',rk8:'마에스트로'};const LK_CS={none:'없음',confetti:'꽃가루',flag:'대형 깃발',tape:'종이 테이프',balloon:'풍선 축제',drum:'북 응원단',flare:'홍염',spot:'조명 쇼',spark:'불꽃 분수',card:'카드섹션',smoke:'컬러 연막'};const LK_GX={none:'없음',stars:'별 폭죽',hearts:'하트',fire:'불꽃 폭발',bolt:'번개',rainbow:'무지개',vortex:'볼텍스 소용돌이'},LK_TR={none:'없음',fire:'불꽃',ice:'얼음',bolt:'번개',galaxy:'은하수',rainbow:'무지개',smoke:'연기',heart:'하트',snow:'눈송이',spark:'불티',sakura:'벚꽃',star:'별가루',neon:'네온',comet:'혜성',aurora:'오로라',rk3:'프로',rk7:'레전드'};
-const LK_PD={basic:'기본',neon:'네온',ice:'얼음',gold:'골드',fire:'불꽃',galaxy:'은하수',rainbow:'무지개'};
+const LK_PD={basic:'기본',neon:'네온',ice:'얼음',gold:'골드',fire:'불꽃',galaxy:'은하수',rainbow:'무지개',rk6:'월드클래스',rk8:'마에스트로',rk9:'볼텍스 챔피언',gk:'그라운드 킹'};
 const LK_FR={none:'없음',gold:'골드',neon:'네온',fire:'불꽃',ice:'얼음',rainbow:'무지개',vortex:'볼텍스',rk1:'루키',rk5:'슈퍼스타',rk9:'볼텍스 챔피언'},LK_NC={basic:'기본',gold:'골드',neon:'네온',fire:'불꽃',galaxy:'은하수',rk2:'세미프로',rk6:'월드클래스',rk9:'볼텍스 챔피언'};
 const LK_ADC={mix:'여러 색',black:'검정',blue:'파랑',red:'빨강',green:'초록'};
 function sw2(key,val,col,on,none){return '<button class="s2'+(on?' on':'')+(none?' none':'')+'" data-k="'+key+'" data-v="'+val+'" style="background:'+col+'"></button>';}
@@ -1027,7 +1035,7 @@ function row(t,inner){return '<div class="lr"><b>'+t+'</b><div class="o">'+inner
 function opts(key,map,cur){return Object.keys(map).map(v=>pl(key,v,map[v],String(cur)===v)).join('');}
 const NUMK=['skin','hairC','boots','ba','face','ht','bw','nf','grass','cf','ss','ks','cap','gl','nn'];
 function askBuy(key,done){const it=VXE.itemOf(key);if(!it)return;
-  if(it.ex){toast(it.n+' · '+(it.ex==='box'?'볼텍스 상자 전용':it.ex==='rank'?'경쟁전에서 '+VXE.TIERS[it.rt|0].n+' 티어 첫 달성 시 지급':'프리미엄 시즌 패스 전용'),2800);return;}
+  if(it.ex){toast(it.n+' · '+(it.ex==='box'?'볼텍스 상자 전용':it.ex==='rank'?'경쟁전에서 '+(VXE.TIERS[it.rt|0]||{n:"그라운드 킹"}).n+' 티어 첫 달성 시 지급':'프리미엄 시즌 패스 전용'),2800);return;}
   const w=VXE.wallet();
   vxAsk('<b>'+it.n+'</b><br><span style="font-size:15px;color:#ffd23a">'+VXE.priceTxt(key)+'</span><br><small style="font-size:13px;color:#9db3de">지금 🪙 '+fmtN(w.c)+' · 💎 '+fmtN(w.d)+'</small>','사기','취소',()=>{
     const r=VXE.buy(key);if(r==='poor'){VXE.sfx('error');toast('코인 부족 · 경기와 미션으로 획득');}
@@ -1489,7 +1497,7 @@ function itemArt(k){
   if(SHIMG[k])return '<img src="'+SHIMG[k]+'" alt="" class="'+(/^S:(seats|pat)/.test(k)?'wide':'')+'">';
   const shirt=(fill,defs)=>'<svg viewBox="0 0 100 100"><defs>'+(defs||'')+'<clipPath id="sc_'+k.replace(/\W/g,'')+'"><path d="M30 14 L42 10 Q50 18 58 10 L70 14 L90 30 L80 44 L72 38 L72 90 L28 90 L28 38 L20 44 L10 30 Z"/></clipPath></defs><g clip-path="url(#sc_'+k.replace(/\W/g,'')+')"><rect width="100" height="100" fill="#2f56d6"/>'+fill+'</g><path d="M30 14 L42 10 Q50 18 58 10 L70 14 L90 30 L80 44 L72 38 L72 90 L28 90 L28 38 L20 44 L10 30 Z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>';
   const P=k.split(':');
-  if(P[0]==='pd'){const C={neon:['#ff3df0','#38f6ff','#9a3dff'],ice:['#bfefff','#7fd8ff','#8fdcff'],gold:['#ffd23a','#fff3b0','#ffc23a'],fire:['#ff5a1a','#ffb02e','#ff4a10'],galaxy:['#c78bff','#ffffff','#3a1a8a'],rainbow:['#ff4a4a','#4aff7a','#4a7aff']}[P[1]]||['#ff9a2e','#38d6ff','#123'];
+  if(P[0]==='pd'){const C={neon:['#ff3df0','#38f6ff','#9a3dff'],ice:['#bfefff','#7fd8ff','#8fdcff'],gold:['#ffd23a','#fff3b0','#ffc23a'],fire:['#ff5a1a','#ffb02e','#ff4a10'],galaxy:['#c78bff','#ffffff','#3a1a8a'],rainbow:['#ff4a4a','#4aff7a','#4a7aff'],rk6:['#2a6aff','#ffd23a','#3a7aff'],rk8:['#c39bff','#ffffff','#5b2fb0'],rk9:['#e07bff','#ffd23a','#6a2ab8'],gk:['#ffd23a','#ff3b3b','#ffb02e']}[P[1]]||['#ff9a2e','#38d6ff','#123'];
     return '<svg viewBox="0 0 100 100"><defs><radialGradient id="pdg'+P[1]+'"><stop offset="0" stop-color="'+C[2]+'" stop-opacity=".9"/><stop offset="1" stop-color="'+C[2]+'" stop-opacity="0"/></radialGradient></defs><ellipse cx="50" cy="66" rx="44" ry="16" fill="url(#pdg'+P[1]+')"/><ellipse cx="50" cy="66" rx="34" ry="12" fill="none" stroke="'+C[0]+'" stroke-width="4"/><ellipse cx="50" cy="66" rx="44" ry="16" fill="none" stroke="'+C[1]+'" stroke-width="2" stroke-dasharray="'+(P[1]==='ice'?'4 4':'none')+'"/>'
       +(P[1]==='fire'?'<path d="M30 60q4-14 8-4q3-12 8-2q4-10 8 2q5-12 8 4" fill="none" stroke="#ffb02e" stroke-width="3"/>':P[1]==='galaxy'?'<circle cx="40" cy="58" r="1.5" fill="#fff"/><circle cx="62" cy="62" r="1.5" fill="#fff"/><circle cx="52" cy="52" r="1.2" fill="#fff"/>':'')
       +'<g fill="#fff" opacity=".85"><circle cx="50" cy="30" r="8"/><rect x="43" y="38" width="14" height="22" rx="5"/></g></svg>';}
@@ -1552,7 +1560,7 @@ function shPreview(key){const it=VXE.itemOf(key);if(!it)return;const [k,v]=shEqK
   if(k==='EM'){const b=$('lkBody').querySelector('[data-k="EM"][data-v="'+v+'"]');if(b){const bb=$('lkEmB');bb.innerHTML=b.innerHTML;if(window.VXI)VXI.fix(bb);bb.classList.remove('on');void bb.offsetWidth;bb.classList.add('on');lcSet(true);clearInterval(PVW.emT);PVW.emT=setInterval(()=>{bb.classList.remove('on');void bb.offsetWidth;bb.classList.add('on');},3200);}}
   let bar=$('shPvBar');if(!bar){bar=document.createElement('div');bar.id='shPvBar';document.body.appendChild(bar);}
   const own=VXE.owns(key),ex=it.ex;
-  bar.innerHTML='<span class="pvT">미리보기</span><b>'+it.n+'</b>'+(own?'<button class="pvOwn" data-pvw="1">착용하기</button>':ex?'<span class="pvEx">'+(ex==='box'?'상자 전용':ex==='rank'?VXE.TIERS[it.rt|0].n+' 달성 보상':'패스 전용')+'</span>':'<button class="pvBuy" data-pvb="1">'+VXE.priceTxt(key)+' 사기</button>')+'<button class="pvX" data-pvx="1">닫기</button>';
+  bar.innerHTML='<span class="pvT">미리보기</span><b>'+it.n+'</b>'+(own?'<button class="pvOwn" data-pvw="1">착용하기</button>':ex?'<span class="pvEx">'+(ex==='box'?'상자 전용':ex==='rank'?(VXE.TIERS[it.rt|0]||{n:"그라운드 킹"}).n+' 달성 보상':'패스 전용')+'</span>':'<button class="pvBuy" data-pvb="1">'+VXE.priceTxt(key)+' 사기</button>')+'<button class="pvX" data-pvx="1">닫기</button>';
   bar.style.display='flex';VXE.sfx('open',0.5);}
 function shPvEnd(){if(!PVW)return;const P=PVW;PVW=null;clearInterval(P.emT);VXE.cos=P.cos;
   look=P.look;applyLook(false,true);stad=P.stad;try{drawStadium();}catch(e){}
@@ -1570,7 +1578,7 @@ const PVEYE='<i class="pvEye"><svg width="12" height="12" viewBox="0 0 24 24"><p
 function shCard(it,price,note){const own=VXE.owns(it.k),R=RAR[it.r|0],ex=it.ex&&!price,worn=own?shWorn(it.k):false;
   if(own)return '<div class="sc owned'+(worn?' worn':'')+'" data-pv="'+it.k+'" style="--rc:'+R[1]+'"><span class="rr">'+(note||R[0])+'</span><div class="art">'+PVEYE+itemArt(it.k)+'</div><div class="nm">'+it.n+'</div>'
     +(worn===null?'<button class="own">✓ 보유 중</button>':worn?'<button class="own wornb">✓ 착용 중</button>':'<button data-wear="'+it.k+'" class="wear">착용하기</button>')+'</div>';
-  const btn=own?'✓ 보유 중':ex?(it.ex==='box'?'상자 전용':it.ex==='rank'?VXE.TIERS[it.rt|0].n+' 달성 보상':'패스 전용'):price?(price.d?'💎 '+fmtN(price.d):'🪙 '+fmtN(price.c)):(it.d?'💎 '+fmtN(it.d):'🪙 '+fmtN(it.c));
+  const btn=own?'✓ 보유 중':ex?(it.ex==='box'?'상자 전용':it.ex==='rank'?(VXE.TIERS[it.rt|0]||{n:"그라운드 킹"}).n+' 달성 보상':'패스 전용'):price?(price.d?'💎 '+fmtN(price.d):'🪙 '+fmtN(price.c)):(it.d?'💎 '+fmtN(it.d):'🪙 '+fmtN(it.c));
   return '<div class="sc'+(own?' owned':'')+'" data-pv="'+it.k+'" style="--rc:'+R[1]+'"><span class="rr">'+(note||R[0])+'</span>'+(it.nw&&!own?'<span class="nwb">신규</span>':'')+'<div class="art">'+PVEYE+itemArt(it.k)+'</div><div class="nm">'+it.n+'</div><button '+(price?'data-deal':'data-buy')+'="'+it.k+'" class="'+(own||ex?'own':'')+'">'+btn+'</button></div>';}
 $('shCat').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;shCat=b.dataset.cat;renderShop();$('shBody').scrollTop=0;};
 $('shBody').onclick=e=>{
@@ -1896,6 +1904,7 @@ addEventListener('storage',e=>{const k={vx_rank:'tp',vx_rank_fp:'fp',vx_rank_3:'
 setTimeout(()=>{['tp','fp','tp3','fp3'].forEach(rankPush);},5000);
 /* 그라운드 킹: 지금 시즌 순위표에서 내 순위 확인 (월드클래스 이상일 때만 의미 있음) */
 async function gkRefresh(v){const R=VXE.rank(v);if(!R.n||VXE.placing(R)||!window.VXN||!VXN.ok())return;try{await VXN.ready();const p=(await VXN.rankAbove(R.s+'_'+v,R.pt|0))+1;const was=VXE.gkOn(v);VXE.gkSet(v,p,R.pt|0);const now=VXE.gkOn(v);
+  if(now&&!VXE.owns('pd:gk')){try{VXE.grant('pd:gk');toast('그라운드 킹 발판 획득!',3000);}catch(e){}}
   if(now!==was){try{rkCardRender();}catch(e){}try{if($('rankV').style.display!=='none'&&$('rankV').style.display!=='')renderRank();}catch(e){}if(now)toast('그라운드 킹 달성! 순위 '+p+'위',3000);}}catch(e){}}
 function rkRender(){}
 setTimeout(()=>{['tp','fp','tp3','fp3'].forEach(gkRefresh);},9000);
@@ -1970,7 +1979,7 @@ function renderRank(){
   h+='<div class="sec">티어 · 시즌 보상 <small style="color:#9db3de;font-size:12px">(시즌 끝에 최고 티어 보상 · 5경기 이상)</small></div><div class="road">'
     +VXE.TIERS.map((x,i)=>'<div class="'+(i===t?'cur':i>(R.best|0)?'lo':'')+'">'+(i<=(R.best|0)?'<i>✓</i>':'')+VXE.emblem(i,-1,44)+'<br>'+x.n+'<br><span style="color:#ffd23a">🪙'+fmtN(x.rw)+'</span></div>').join('')+'</div>';
   h+='<div class="sec">티어 달성 보상 <small style="color:#9db3de;font-size:12px">(그 티어 첫 달성 시 즉시 지급 · 상점 구매 불가)</small></div><div class="rwrd">'
-    +VXE.ITEMS.filter(x=>x.ex==='rank').map(x=>'<div class="'+(VXE.owns(x.k)?'got':'')+'">'+VXE.emblem(x.rt,-1,34)+'<span class="ia">'+itemArt(x.k)+'</span><b>'+x.n.replace('경쟁전 · ','')+'</b><small>'+VXE.TIERS[x.rt].n+(VXE.owns(x.k)?' · ✓ 보유':'')+'</small></div>').join('')+'</div>';
+    +VXE.ITEMS.filter(x=>x.ex==='rank').map(x=>'<div class="'+(VXE.owns(x.k)?'got':'')+'">'+(x.rt>=10?VXE.gkEmblem(34):VXE.emblem(x.rt,-1,34))+'<span class="ia">'+itemArt(x.k)+'</span><b>'+x.n.replace('경쟁전 · ','')+'</b><small>'+(x.rt>=10?'그라운드 킹 달성':VXE.TIERS[x.rt].n)+(VXE.owns(x.k)?' · ✓ 보유':'')+'</small></div>').join('')+'</div>';
   if(R.rwPend)h+='<button id="rkClaim">지난 시즌 보상 받기 · 🪙 '+fmtN(R.rwPend)+'</button>';
   if(R.hist&&R.hist.length)h+='<div class="sec">지난 시즌</div><div class="hist">'+R.hist.slice(0,6).map(x=>'시즌 '+x.s+' · '+VXE.TIERS[x.t].n+' ('+fmtN(x.pt)+'점)').join('<br>')+'</div>';
   h+='<p class="hist" style="margin-top:10px">위 점수는 같은 점수 상대 기준 · 상대 팀 평균 점수가 높을수록 승리 시 더 많이(최대 2배) 상승, 패배 시 덜 하락 · 약한 상대면 반대 · 티어가 높을수록 승리 시 적게 상승, 패배 시 많이 하락 · 유스~슈퍼스타는 V→I 단계(100점씩) · 상대가 전부 AI면 점수 절반 · 시즌이 바뀌면 점수 절반으로 시작</p>';
