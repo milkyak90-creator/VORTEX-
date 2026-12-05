@@ -858,6 +858,7 @@ function padSet(kind){kind=kind||'basic';if(PAD.k===kind&&PAD.g)return;PAD.k=kin
     PAD.tick=(t,dt)=>{d.rotation.z=Math.sin(t*.5)*.08;b.rotation.z=t*.5;b.material.color.setHSL(.0+.08*(.5+.5*Math.sin(t*2)),1,.55);for(let i=0;i<70;i++){life[i]+=dt*.5;if(life[i]>1)life[i]-=1;const a=i*2.4,r=1.25;A.setXYZ(i,Math.cos(a)*r,life[i]*1.6,Math.sin(a)*r);}A.needsUpdate=true;};}
   else if(kind==='rainbow'){const a=ring(.75,.022,0xff0000,1),b=ring(.92,.016,0x00ff00,1),c=ring(1.08,.012,0x0000ff,.9),d=disc(1.08,0xffffff,.12);
     PAD.tick=t=>{a.material.color.setHSL((t*.15)%1,1,.55);b.material.color.setHSL((t*.15+.33)%1,1,.55);c.material.color.setHSL((t*.15+.66)%1,1,.55);b.rotation.z=t*.5;c.rotation.z=-t*.4;d.material.color.setHSL((t*.15)%1,1,.6);};}}
+{const _ps=padSet;padSet=function(kind){_ps(kind);const R={neon:1,ice:1.05,gold:.95,fire:.95,galaxy:1.15,rainbow:1.08,rk6:1.02,rk8:1.05,rk9:1.15,gk:1.32}[kind||'basic'];if(PAD.g&&R)PAD.g.scale.setScalar(Math.min(1,.98/R));};}   // 화면 밖으로 안 잘리게 크기 맞춤
 padSet((VXE.cos().pd)||'basic');
 window.padSet=padSet;
 const P=makePlayer();P.root.position.y=.02;sc.add(P.root);
