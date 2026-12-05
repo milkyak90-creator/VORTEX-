@@ -114,7 +114,8 @@ const ITEMS=[   // r: 등급 0 일반 · 1 희귀 · 2 영웅 · 3 전설 / c: �
   {k:'nc:rk9',n:'경쟁전 · 볼텍스 챔피언 카드',g:'테두리',r:3,ex:'rank',rt:9},
   {k:'pd:rk6',n:'경쟁전 · 월드클래스 발판',g:'발판',r:3,ex:'rank',rt:6},{k:'pd:rk8',n:'경쟁전 · 마에스트로 발판',g:'발판',r:3,ex:'rank',rt:8},{k:'pd:rk9',n:'경쟁전 · 볼텍스 챔피언 발판',g:'발판',r:3,ex:'rank',rt:9},{k:'pd:gk',n:'그라운드 킹 발판',g:'발판',r:3,ex:'rank',rt:10},
   {k:'fr:dk',n:'시즌 · 더블 킹 테두리',g:'테두리',r:3,ex:'season'},{k:'nc:dk',n:'시즌 · 더블 킹 이름 카드',g:'테두리',r:3,ex:'season'},
-  {k:'pd:dim',n:'시즌 · 차원 지배자 발판',g:'발판',r:3,ex:'season'},{k:'fr:dim',n:'시즌 · 차원 지배자 테두리',g:'테두리',r:3,ex:'season'},{k:'nc:dim',n:'시즌 · 차원 지배자 이름 카드',g:'테두리',r:3,ex:'season'},{k:'tr:dim',n:'시즌 · 차원 지배자 꼬리',g:'이펙트',r:3,ex:'season'},
+  {k:'pd:dim',n:'시즌 · 차원 지배자 발판',g:'발판',r:3,ex:'season'},{k:'fr:dim',n:'시즌 · 차원 지배자 테두리',g:'테두리',r:3,ex:'season'},{k:'nc:dim',n:'시즌 · 차원 지배자 이름 카드',g:'테두리',r:3,ex:'season'},{k:'tr:dim',n:'시즌 · 차원 지배자 꼬리',g:'이펙트',r:3,ex:'season'},{k:'gx:dim',n:'시즌 · 차원 지배자 골 이펙트',g:'이펙트',r:3,ex:'season'},
+  {k:'tr:gk',n:'경쟁전 · 그라운드 킹 꼬리',g:'이펙트',r:3,ex:'rank',rt:10},{k:'gx:gk',n:'경쟁전 · 그라운드 킹 골 이펙트',g:'이펙트',r:3,ex:'rank',rt:10},
   {k:'fr:gold',n:'프로필 테두리 · 골드',g:'테두리',c:800,r:1},
   {k:'pd:neon',n:'캐릭터 발판 · 네온',g:'발판',c:1200,r:1,nw:1},{k:'pd:ice',n:'캐릭터 발판 · 얼음',g:'발판',c:1400,r:1,nw:1},{k:'pd:gold',n:'캐릭터 발판 · 골드',g:'발판',c:2000,r:2,nw:1},{k:'pd:fire',n:'캐릭터 발판 · 불꽃',g:'발판',c:2400,r:2,nw:1},{k:'pd:galaxy',n:'캐릭터 발판 · 은하수',g:'발판',d:350,r:3,nw:1},{k:'pd:rainbow',n:'캐릭터 발판 · 무지개',g:'발판',r:3,ex:'box',nw:1},
   {k:'fr:neon',n:'프로필 테두리 · 네온',g:'테두리',c:1000,r:1},
@@ -346,7 +347,7 @@ function stAward(v,sid,place,t,pt){const d=stData(),b=sid+'_'+v;if(d.chk[b])retu
    const t3=top('tp3')&&top('fp3'),t5=top('tp')&&top('fp');cb('b3',t3);cb('b5',t5);cb('ar',t3&&t5);
    const gi=L=>L.forEach(k=>{if(!owns(k))grant(k);});if(t3||t5)gi(SRW.dk);if(t3&&t5)gi(SRW.dim);}   // 묶음 칭호 → 전용 꾸미기
   d.got=d.got.slice(-60);S('vx_stt',d);if(add.length)changed();return add.map(stOne).filter(Boolean);}
-const SRW={dk:['fr:dk','nc:dk'],dim:['pd:dim','fr:dim','nc:dim','tr:dim']};   // 묶음 칭호 보상
+const SRW={dk:['fr:dk','nc:dk'],dim:['pd:dim','fr:dim','nc:dim','tr:dim','gx:dim']};   // 묶음 칭호 보상
 function stOne(g){const S2='S'+(g.n|0)+' '+(STS[g.v]||'')+' ';
   if(g.k==='sn'){const t=g.t|0,tn=g.cq?'그라운드 킹':(g.pt?tierName(g.pt|0):TIERS[t].n),r=g.r|0,
       gr=g.cq?6:(r>0&&r<=100)?5:t>=8?4:t>=6?3:t>=4?2:1;
@@ -355,7 +356,7 @@ function stOne(g){const S2='S'+(g.n|0)+' '+(STS[g.v]||'')+' ';
   if(g.k==='cq')return null;
   if(g.k==='b3')return {id:g.id,n:'S'+(g.n|0)+' 3대3 더블 킹',g:6,p:1,d:seasonName(g.s)+' 3대3 1인칭 · 3인칭 모두 500위 안',rw:'더블 킹 테두리 · 이름 카드',s:g.s};
   if(g.k==='b5')return {id:g.id,n:'S'+(g.n|0)+' 5대5 더블 킹',g:6,p:1,d:seasonName(g.s)+' 5대5 1인칭 · 3인칭 모두 500위 안',rw:'더블 킹 테두리 · 이름 카드',s:g.s};
-  if(g.k==='ar')return {id:g.id,n:'S'+(g.n|0)+' 차원 지배자',g:7,p:2,d:seasonName(g.s)+' 5대5 · 3대3 1인칭 · 3인칭 네 모드 모두 500위 안',rw:'차원 지배자 발판 · 테두리 · 이름 카드 · 공 꼬리',s:g.s};
+  if(g.k==='ar')return {id:g.id,n:'S'+(g.n|0)+' 차원 지배자',g:7,p:2,d:seasonName(g.s)+' 5대5 · 3대3 1인칭 · 3인칭 네 모드 모두 500위 안',rw:'차원 지배자 발판 · 테두리 · 이름 카드 · 공 꼬리 · 골 이펙트',s:g.s};
   if(g.k==='cq0')return {id:g.id,n:S2+'그라운드 킹',g:6,d:seasonName(g.s)+' '+STV[g.v]+' 그라운드 킹 (500위 안 · 월드클래스 이상)',s:g.s};
   if(g.k==='tr')return {id:g.id,n:S2+TIERS[g.t|0].n,g:(g.t|0)>=9?4:3,d:seasonName(g.s)+' '+STV[g.v]+' '+TIERS[g.t|0].n+' 달성',s:g.s};
   return null;}
