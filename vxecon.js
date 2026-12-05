@@ -321,13 +321,7 @@ const GK={n:'그라운드 킹',c:'#ff5a3a',c2:'#ffd23a',top:500,min:6};
 function gkSet(v,place,pt){const d=J('vx_gk')||{};d[v]={p:place|0,pt:pt|0,s:season(),at:Date.now()};S('vx_gk',d);}
 function gkPlace(v){const d=(J('vx_gk')||{})[v];return d&&d.s===season()?d.p|0:0;}
 function gkOn(v){const R=rank(v);if(placing(R)||R.tier<GK.min)return false;const p=gkPlace(v);return p>0&&p<=GK.top;}
-function gkEmblem(sz){sz=sz||60;const id='gk'+Math.random().toString(36).slice(2,7);
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+sz+'" height="'+sz+'" viewBox="0 0 120 120"><defs><linearGradient id="'+id+'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffd23a"/><stop offset="1" stop-color="#b8740a"/></linearGradient><linearGradient id="'+id+'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a4a"/><stop offset="1" stop-color="#7a0a0a"/></linearGradient><radialGradient id="'+id+'c" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,120,60,.55)"/><stop offset="1" stop-color="rgba(255,120,60,0)"/></radialGradient></defs>'
-   +'<circle cx="60" cy="62" r="58" fill="url(#'+id+'c)"/>'
-   +'<path d="M14 40l14 6 8-18 12 14 12-22 12 22 12-14 8 18 14-6-8 34H22z" fill="url(#'+id+'a)" stroke="#5a2a00" stroke-width="3" stroke-linejoin="round"/>'
-   +'<path d="M24 70h72l-6 36q-30 12-60 0z" fill="url(#'+id+'b)" stroke="#5a2a00" stroke-width="3" stroke-linejoin="round"/>'
-   +'<path d="M60 76l5 10 11 1-8 7 3 11-11-6-11 6 3-11-8-7 11-1z" fill="url(#'+id+'a)" stroke="#5a2a00" stroke-width="2" stroke-linejoin="round"/>'
-   +'<circle cx="60" cy="26" r="5" fill="#ff3b3b" stroke="#5a2a00" stroke-width="2"/><circle cx="36" cy="31" r="4" fill="#5fb4ff" stroke="#5a2a00" stroke-width="2"/><circle cx="84" cy="31" r="4" fill="#5fb4ff" stroke="#5a2a00" stroke-width="2"/></svg>';}
+function gkEmblem(sz){sz=sz||60;return '<img class="gkEm" src="gk.webp?v=1" width="'+sz+'" height="'+sz+'" alt="그라운드 킹" style="width:'+sz+'px;height:'+sz+'px;object-fit:contain;filter:drop-shadow(0 0 '+Math.max(2,sz/14)+'px rgba(255,170,40,.6))">';}   // 사용자 제공 그림
 /* ---------- 시즌 칭호 (모배처럼): 시즌이 끝나면 지난 시즌 순위표 결과로 받음 ----------
    · 순위 칭호 'S2 12위' : 순위표 100위 안
    · 그라운드 킹 'S2 그라운드 킹'  : 500위 안 + 월드클래스 이상
