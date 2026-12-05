@@ -648,7 +648,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=57"></script>
-<script src="vxecon.js?v=81"></script>
+<script src="vxecon.js?v=82"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=65"></script>
 <script>
@@ -1433,11 +1433,11 @@ function renderShop(){
   }else if(shCat==='box'){
     h+='<div class="sgrid bxg">';
     for(const kd of ['dia','coin']){const B=VXE.BOX[kd];
-      h+='<div class="sc bx" style="--rc:'+(kd==='dia'?'#c78bff':'#ffd23a')+'"><span class="rr">'+(kd==='dia'?'전설 4%':'전설 0.5%')+'</span><div class="art"><img src="'+SHIMG['a:chest']+'" alt="" style="'+(kd==='dia'?'filter:hue-rotate(200deg) saturate(1.4)':'')+'"></div><div class="nm">'+B.n+'</div>'
+      h+='<div class="sc bx" style="--rc:'+(kd==='dia'?'#c78bff':'#ffd23a')+'"><span class="rr">전설 '+B.p[3]+'%</span><div class="art"><img src="'+SHIMG['a:chest']+'" alt="" style="'+(kd==='dia'?'filter:hue-rotate(200deg) saturate(1.4)':'')+'"></div><div class="nm">'+B.n+(kd==='dia'?'<br><small style="color:#ffd23a">'+VXE.boxPity()+'번 안에 전설 보장</small>':'')+'</div>'
         +'<div class="bxb"><button data-box="'+kd+'" data-bn="1">'+(B.d?'💎 '+B.d:'🪙 '+fmtN(B.c))+'<small>1개</small></button><button data-box="'+kd+'" data-bn="10">'+(B.d?'💎 '+B.d*9:'🪙 '+fmtN(B.c*10))+'<small>10개'+(kd==='dia'?' · 영웅 보장':'')+'</small></button></div></div>';}
     h+='</div><div class="shsec">확률 공개 <small>중복 아이템은 코인으로 환급 (일반 100 · 희귀 300 · 영웅 800 · 전설 2,000)</small></div><div class="prob">';
     for(const kd of ['dia','coin']){const B=VXE.BOX[kd];h+='<div><b>'+B.n+'</b>'+RAR.map((r,i)=>'<span style="color:'+r[1]+'">'+r[0]+' '+B.p[i]+'%</span>').join('')+'</div>';}
-    h+='</div><div class="shsec">상자에서 나오는 아이템</div><div class="plist">'+[3,2,1,0].map(r=>'<div><b style="color:'+RAR[r][1]+'">'+RAR[r][0]+'</b> '+VXE.ITEMS.filter(x=>(x.r|0)===r&&x.ex!=='pass').map(x=>x.n+(x.ex==='box'?' ★':'')).join(' · ')+'</div>').join('')+'<p style="color:#9db3de">★ = 상자 전용 · 같은 등급 안에서는 모두 같은 확률</p></div>';
+    h+='</div><div class="shsec">상자에서 나오는 아이템</div><div class="plist">'+[3,2,1,0].map(r=>'<div><b style="color:'+RAR[r][1]+'">'+RAR[r][0]+'</b> '+VXE.ITEMS.filter(x=>(x.r|0)===r&&x.ex!=='pass').map(x=>x.n+(x.ex==='box'?' ★':'')).join(' · ')+'</div>').join('')+'<p style="color:#9db3de">★ = 상자 전용 · 볼텍스 상자에서 전설이 나오면 50%는 아직 없는 상자 전용 전설 · 가진 것보다 안 가진 아이템이 먼저 나옴 · 30번 안에 전설 1개 보장</p></div>';
   }else if(shCat==='dia'){
     const ic=(t,c)=>'<div class="art" style="font:900 '+(t.length>3?24:34)+'px Oswald,sans-serif;color:'+c+'">'+t+'</div>';
     h+='<div class="shsec">광고 보고 받기 <small>하루 횟수 제한 · 자정에 초기화</small></div><div class="sgrid">';

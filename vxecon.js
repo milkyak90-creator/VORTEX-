@@ -130,7 +130,7 @@ const ITEMS=[   // r: 등급 0 일반 · 1 희귀 · 2 영웅 · 3 전설 / c: �
   {k:'cel:8',n:'세리머니 · 무릎 기도',g:'세리머니',c:1200,r:1},
   {k:'cel:9',n:'세리머니 · 활 쏘기',g:'세리머니',d:400,r:3},
   {k:'cel:10',n:'세리머니 · 관중 박수 유도',g:'세리머니',r:3,ex:'box'},
-  {k:'em:4',n:'감정표현 · 번개',g:'감정표현',c:600,r:0},
+  {k:'em:4',n:'감정표현 · 나이스 패스',g:'감정표현',c:600,r:0},
   {k:'em:5',n:'감정표현 · 같이 가자',g:'감정표현',c:600,r:0},
   {k:'em:6',n:'감정표현 · 멋져',g:'감정표현',c:600,r:1},
   {k:'em:7',n:'감정표현 · 우승',g:'감정표현',r:2,ex:'pass'}];
@@ -151,7 +151,7 @@ function priceTxt(k){const it=itemOf(k);if(!it)return '';if(it.ex)return it.ex==
   S('vx_own',o);})();
 
 /* ---------- 감정표현 · 테두리 · 이름 카드 ---------- */
-const EMOS=[['thumb','최고!'],['fire','불타오른다'],['party','축하해'],['pray','미안해'],['bolt','번개처럼!'],['crowd','같이 가자'],['star','멋져!'],['trophy','우승이다']];
+const EMOS=[['thumb','최고!'],['fire','불타오른다'],['party','축하해'],['pray','미안해'],['ball','나이스 패스!'],['crowd','같이 가자'],['star','멋져!'],['trophy','우승이다']];
 function emoOwned(){return EMOS.map((_,i)=>owns('em:'+i));}
 function cos(v){let C=J('vx_cos');if(!C||typeof C!=='object')C={fr:'none',nc:'basic'};if(v){C=Object.assign(C,v);if(C.fr!=='none'&&!owns('fr:'+C.fr))C.fr='none';if(C.nc!=='basic'&&!owns('nc:'+C.nc))C.nc='basic';S('vx_cos',C);changed();}return C;}
 
@@ -405,14 +405,18 @@ function passClaim(l){const st=pass();if(l<1||l>st.lv||st.cl.includes(l))return 
   const r=passRw(l);if(r.it){if(!grant(r.it)){add(500,0);r.c=500;r.dup=1;}}else add(r.c|0,r.d|0);changed();return r;}
 function accLevel(){const tx=pass().tx;let lv=1,need=400,x=tx;while(x>=need&&lv<99){x-=need;lv++;need=Math.round(need*1.08);}return {lv,into:x,need};}   // 선수 레벨 (시즌이 바뀌어도 계속)
 /* ---------- 볼텍스 상자 (뽑기) · 확률은 화면에 그대로 공개 ---------- */
-const BOX={dia:{n:'볼텍스 상자',d:100,p:[50,32,14,4]},coin:{n:'코인 상자',c:5000,p:[65,28,6.5,0.5]}},BOXREF=[100,300,800,2000];
+const BOX={dia:{n:'볼텍스 상자',d:120,p:[40,35,18,7],pity:30},coin:{n:'코인 상자',c:1200,p:[60,30,9,1]}},BOXREF=[100,300,800,2000];   // 볼텍스 상자: 30번 안에 전설 보장 · 전설이 나오면 50%는 상자 전용
+function boxPity(){const P=J('vx_boxp')||{};return Math.max(0,BOX.dia.pity-(P.dia|0));}
 function boxPool(r){return ITEMS.filter(x=>(x.r|0)===r&&x.ex!=='pass'&&x.ex!=='rank');}
 function boxOpen(kind,n){const B=BOX[kind];if(!B)return null;n=n===10?10:1;const w=wallet(),cost=FREE?{c:0,d:0}:{c:(B.c|0)*n,d:(B.d|0)*(n===10?9:1)};
   if(w.c<cost.c||w.d<cost.d)return {err:cost.d?'poorD':'poor'};w.c-=cost.c;w.d-=cost.d;S('vx_wallet',w);
   const out=[];let best=0;
   for(let i=0;i<n;i++){let x=Math.random()*100,r=0;for(let j=0;j<4;j++){if(x<B.p[j]){r=j;break;}x-=B.p[j];r=j;}
     if(n===10&&i===9&&best<2&&kind==='dia')r=2;   // 10개 열기: 영웅 이상 1개 보장
-    best=Math.max(best,r);const pool=boxPool(r),fresh=pool.filter(q=>!owns(q.k)),it=(fresh.length?fresh:pool)[Math.floor(Math.random()*(fresh.length?fresh:pool).length)];
+    if(kind==='dia'){const P=J('vx_boxp')||{};P.dia=(P.dia|0)+1;if(P.dia>=BOX.dia.pity)r=3;if(r===3)P.dia=0;S('vx_boxp',P);}   // 천장: 30번째엔 전설
+    best=Math.max(best,r);let pool=boxPool(r),fresh=pool.filter(q=>!owns(q.k));
+    if(kind==='dia'&&r===3){const bx=fresh.filter(q=>q.ex==='box');if(bx.length&&Math.random()<0.5){pool=bx;fresh=bx;}}   // 상자 전용 전설 우대
+    const it=(fresh.length?fresh:pool)[Math.floor(Math.random()*(fresh.length?fresh:pool).length)];
     if(it&&!owns(it.k)){grant(it.k);out.push({k:it.k,n:it.n,r});}else{add(BOXREF[r],0);out.push({k:it?it.k:'',n:it?it.n:'',r,dup:BOXREF[r]});}}
   changed();return {out};}
 /* 오늘의 특가: 날마다 바뀌는 3개, 40% 할인 */
@@ -474,5 +478,5 @@ addEventListener('pointerdown',function warm(){removeEventListener('pointerdown'
 
 window.VXE={rankDodge,badWord,cleanWord,monthLeft,seasonName,placeAvg,placeScore,RKS:['tp','fp','tp3','fp3'],rkTier:v=>tierOf(rank(v).pt|0),rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,celebSet,celebToggle,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
   ATT,att,claimAtt,TIERS,DIV,tierOf,divOf,tierName,nextGoal,pointsFor,pointsVs,expectWin,emblem,daysLeft,claimSeason,rank,rankRecord,seasonTrophies,TITLES,TGRADE,TGN,TCOL,ttG,season,seasonNo,GK,gkSet,gkPlace,gkOn,gkEmblem,stCheck,stAward,stList,stBadge,ttInfo,TCOND,titlesEarned,titleBest,titleSel,honor,
-  matchReward,badge,TBADGE,pass,passAdd,passClaim,passRw,passRwP,passClaimP,passPremium,PASS_PREM,PASS_KRW,PASS_BONUS,ADFREE_KRW,adFree,DIA_PACKS,COIN_PACKS,buyCoins,AD_RW,adRwLeft,adRwGive,BOX,BOXREF,boxOpen,deals,buyDeal,PACKS,buyPack,packBought,sets,buySet,FREE,itemOf,grant,priceTxt,DPRICE,EMOS,emoOwned,cos,accLevel,histAdd,hist,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title','vx_pass','vx_hist','vx_avatar','vx_club','vx_cos','vx_packs','vx_adfree','vx_stt']};
+  matchReward,badge,TBADGE,pass,passAdd,passClaim,passRw,passRwP,passClaimP,passPremium,PASS_PREM,PASS_KRW,PASS_BONUS,ADFREE_KRW,adFree,DIA_PACKS,COIN_PACKS,buyCoins,AD_RW,adRwLeft,adRwGive,BOX,BOXREF,boxOpen,deals,buyDeal,PACKS,buyPack,boxPity,packBought,sets,buySet,FREE,itemOf,grant,priceTxt,DPRICE,EMOS,emoOwned,cos,accLevel,histAdd,hist,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title','vx_pass','vx_hist','vx_avatar','vx_club','vx_cos','vx_packs','vx_adfree','vx_stt']};
 })();
