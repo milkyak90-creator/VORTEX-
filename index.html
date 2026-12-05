@@ -214,6 +214,19 @@ img.ttb{width:24px;height:24px;vertical-align:middle;margin:-4px 4px -2px 0}
 @keyframes wfly{0%{opacity:0;transform:translate(-50%,6px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,28px) scale(1)}}
 .wcoin{position:fixed;z-index:79;font-size:22px;pointer-events:none;opacity:0;animation:wcoin .9s cubic-bezier(.5,-.3,.7,1) forwards}
 @keyframes wcoin{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1;transform:translate(0,-20px) scale(1.2)}100%{opacity:.9;transform:translate(var(--dx),var(--dy)) scale(.6)}}
+#lvBtn{left:250px;top:20px;width:64px;height:68px;z-index:4;border:0;border-radius:14px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#b7c6e8;cursor:pointer}
+#lvBtn img{width:38px;height:38px;object-fit:contain}#lvBtn b{font-size:11px;font-weight:900;white-space:nowrap}#lvBtn.on{background:rgba(255,210,58,.16);box-shadow:inset 0 0 0 2px #ffd23a;color:#ffd23a;animation:dyGlow 1.4s ease-in-out infinite}
+#lvBtn i{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;border-radius:10px;background:#ff3b3b;color:#fff;font:900 12px sans-serif;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 4px}
+#prof{padding-right:78px!important}
+#lvOv{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(2,6,16,.75)}
+.lvBx{width:min(520px,92vw);max-height:88vh;display:flex;flex-direction:column;padding:16px 18px 12px;border-radius:18px;background:linear-gradient(#17315a,#0f1d3a);box-shadow:0 0 0 2px rgba(255,210,58,.35) inset;color:#fff}
+.lvBx h3{margin:0 0 10px;font-size:22px;text-align:center}.lvBx h3 small{display:block;font-size:12px;color:#9db3de;font-weight:700}
+.lvL{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0;flex:1}
+.lvr{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:#0a1430;font-size:14px}
+.lvr b{font:900 17px Oswald,sans-serif}.lvr u{text-decoration:none;font-size:12px;font-weight:900;color:#8fa3c8}.lvr em{font-style:normal;color:#ffd23a;font-weight:900}
+.lvr.got{opacity:.45}.lvr.rdy{box-shadow:inset 0 0 0 2px #ffd23a;background:rgba(255,210,58,.12)}.lvr.rdy u{color:#ffd23a}
+.lvAll{margin-top:10px;padding:11px;border:0;border-radius:12px;background:linear-gradient(#ffe066,#ffb02e);color:#1a0d00;font:900 17px 'Noto Sans KR',sans-serif}.lvAll[disabled]{opacity:.45}
+.lvX{margin-top:6px;padding:9px;border:0;border-radius:12px;background:#2a3a5c;color:#dbe6ff;font:900 15px 'Noto Sans KR',sans-serif}.lvBx p{margin:8px 0 0;font-size:11px;color:#9db3de;text-align:center}
 #setOv{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(2,6,16,.72)}
 .setBx{width:min(420px,86vw);padding:18px 18px 14px;border-radius:18px;background:linear-gradient(#17315a,#0f1d3a);box-shadow:0 0 0 2px rgba(120,160,255,.25) inset,0 10px 40px rgba(0,0,0,.6)}
 .setBx h3{margin:0 0 12px;font-size:22px;color:#fff;text-align:center}
@@ -653,7 +666,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=57"></script>
-<script src="vxecon.js?v=85"></script>
+<script src="vxecon.js?v=86"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=65"></script>
 <script>
@@ -1686,11 +1699,23 @@ function walFx(dc,dd,oc,od,w){try{VXE.sfx('coin',0.85);if(dd>0)setTimeout(()=>VX
       for(let n=0;n<Math.min(6,2+Math.floor(Math.log10(dv+1)*2));n++){const c=document.createElement('div');c.className='wcoin';c.textContent=ic;const sx=innerWidth/2+(Math.random()-.5)*120,sy=innerHeight/2+(Math.random()-.5)*80;
         c.style.cssText='left:'+sx+'px;top:'+sy+'px;--dx:'+(r.left+r.width/2-sx)+'px;--dy:'+(r.top+r.height/2-sy)+'px;animation-delay:'+(n*70)+'ms';document.body.appendChild(c);setTimeout(()=>c.remove(),1100+n*70);}});}}
 VXE.onChange(walWatch);setTimeout(walWatch,500);
-/* ===== 레벨업 보상 ===== */
-function lvCheck(){let L;try{L=VXE.lvClaim();}catch(e){return;}if(!L.length)return;const last=L[L.length-1],c=L.reduce((a,x)=>a+x.c,0),d=L.reduce((a,x)=>a+x.d,0),its=L.filter(x=>x.it).map(x=>x.n),dupc=L.reduce((a,x)=>a+x.dup,0);
-  try{VXE.sfx('attend',0.9);}catch(e){}
-  setTimeout(()=>vxAsk('<div style="font:900 34px Oswald,sans-serif;color:#ffd23a;text-shadow:0 0 16px rgba(255,210,58,.6)">LEVEL UP!</div><b style="font-size:20px">Lv '+last.lv+(L.length>1?' <small style="font-size:13px;color:#9db3de">('+L.length+'레벨 상승)</small>':'')+'</b><br><span style="font-size:17px">🪙 '+fmtN(c+dupc)+(d?' · 💎 '+d:'')+'</span>'+(its.length?'<br><span style="color:#ffd23a">'+its.join(' · ')+' 획득</span>':'')+'<br><small style="font-size:12px;color:#9db3de">5레벨마다 다이아 · 10·25·40·60레벨은 발판</small>','확인',null,()=>{}),400);}
-VXE.onChange(()=>{clearTimeout(lvCheck.t);lvCheck.t=setTimeout(lvCheck,300);});setTimeout(lvCheck,1500);
+/* ===== 레벨업 보상: 프로필 옆 버튼에서 받기 ===== */
+(function(){const st=document.getElementById('stage');if(!st)return;const b=document.createElement('button');b.id='lvBtn';b.className='a';st.appendChild(b);
+  let last=-1,lastLv=0;function upd(){let n=0,lv=1;try{n=VXE.lvReady();lv=VXE.accLevel().lv;}catch(e){}
+    if(lastLv&&lv>lastLv){try{VXE.sfx('attend',0.8);}catch(e){}toast('레벨 업! Lv '+lv+' · 프로필 옆 보상 버튼에서 받기',2600);}lastLv=lv;
+    if(n===last)return;last=n;b.innerHTML='<img src="'+(SHIMG['a:gift']||SHIMG['a:chest'])+'" alt=""><b>레벨 보상</b>'+(n?'<i>'+n+'</i>':'');b.classList.toggle('on',n>0);}
+  b.onclick=e=>{e.stopPropagation();openLvRw();};window.lvBtnUpd=upd;VXE.onChange(()=>{clearTimeout(upd.t);upd.t=setTimeout(upd,200);});setTimeout(upd,600);})();
+function openLvRw(){let o=document.getElementById('lvOv');if(!o){o=document.createElement('div');o.id='lvOv';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-lvx]'))o.style.display='none';if(e.target.closest('[data-lvall]'))lvClaimUI();});}
+  const A=VXE.accLevel(),got=VXE.lvGot(),from=Math.max(2,got-1),to=Math.max(A.lv+6,from+10);let h='';
+  for(let l=from;l<=to;l++){const r=VXE.lvRw(l),st=l<=got?'got':l<=A.lv?'rdy':'lock',it=r.it?VXE.itemOf(r.it):null;
+    h+='<div class="lvr '+st+'"><b>Lv '+l+'</b><span>🪙 '+fmtN(r.c)+(r.d?' · 💎 '+r.d:'')+(it?' · <em>'+it.n.replace('캐릭터 발판 · ','발판 ')+'</em>':'')+'</span><u>'+(st==='got'?'받음':st==='rdy'?'받을 수 있음':'잠김')+'</u></div>';}
+  const n=VXE.lvReady();
+  o.innerHTML='<div class="lvBx"><h3>레벨 보상 <small>지금 Lv '+A.lv+' · 다음 레벨까지 '+fmtN(A.need-A.into)+' XP</small></h3><div class="lvL">'+h+'</div>'
+    +'<button class="lvAll" data-lvall="1"'+(n?'':' disabled')+'>'+(n?n+'개 모두 받기':'받을 보상 없음')+'</button><button class="lvX" data-lvx="1">닫기</button>'
+    +'<p>매 레벨 코인 · 5레벨마다 다이아 · 10·25·40·60레벨은 캐릭터 발판 · 레벨은 경기·미션으로 올라요</p></div>';
+  o.style.display='flex';if(window.VXI)VXI.fix(o);const fr=o.querySelector('.lvr.rdy')||o.querySelector('.lvr.lock');if(fr)fr.scrollIntoView({block:'center'});}
+function lvClaimUI(){const L=VXE.lvClaim();if(!L.length)return;const its=L.filter(x=>x.it).map(x=>x.n);try{VXE.sfx('reward');}catch(e){}
+  toast('레벨 보상 '+L.length+'개 획득'+(its.length?' · '+its.join(', '):''),2600);openLvRw();if(window.lvBtnUpd)lvBtnUpd();}
 /* 설정 창: 소리 · 개인정보처리방침 · 계정 */
 function openSet(){let o=document.getElementById('setOv');if(!o){o=document.createElement('div');o.id='setOv';document.body.appendChild(o);
     o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-sx]'))o.style.display='none';});}
