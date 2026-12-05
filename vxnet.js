@@ -1,0 +1,114 @@
+/* ===== VORTEX 온라인 서버 (Supabase) =====
+   로비(index.html)에서 불러오고, 게임(game.html)은 parent.VXN 으로 같이 씀
+   ★ Supabase 대시보드 > Project Settings > API 에서 복사한 값 2개를 아래에 넣으세요 */
+window.VX_SUPA={url:'https://sxdpwconuqanyjwpgcbg.supabase.co',key:'sb_publishable_lpRjf-qvDSe8XhfnZrqHeA_M1g9aR6m'};
+(function(){
+'use strict';
+const CFG=()=>window.VX_SUPA||{};
+let sb=null,initErr='',userP=null;
+function client(){
+  if(sb)return sb;
+  const c=CFG();
+  if(!c.url||!c.key){initErr='cfg';return null;}
+  if(!window.supabase||!window.supabase.createClient){initErr='lib';return null;}
+  try{sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'vx_sb_auth'},realtime:{params:{eventsPerSecond:20}}});}
+  catch(e){initErr='init';console.error('Supabase 초기화 실패',e);return null;}
+  return sb;}
+const to=(p,ms,code)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:code||'timeout'}),ms))]);
+// 로그인: 저장된 세션이 있으면 그대로, 없으면 익명 계정으로
+function ready(){
+  if(userP)return userP;
+  userP=(async()=>{const c=client();if(!c)throw {code:initErr||'cfg'};
+    const s=await to(c.auth.getSession(),9000);let u=s&&s.data&&s.data.session&&s.data.session.user;
+    if(!u){const r=await to(c.auth.signInAnonymously(),9000);if(r.error)throw {code:r.error.code||'anon',msg:r.error.message};u=r.data.user;}
+    return u;})();
+  userP.catch(()=>{userP=null;});
+  return userP;}
+function err(e){return e&&(e.code||e.message)||'error';}
+async function rpc(fn,args){const c=client();await ready();const r=await to(c.rpc(fn,args||{}),12000);if(r.error)throw {code:r.error.code||'rpc',msg:r.error.message};return r.data;}
+async function sel(q){const r=await to(q,12000);if(r.error)throw {code:r.error.code||'select',msg:r.error.message};return r;}
+
+const VXN={
+  ok:()=>!!client(),
+  ready:async()=>{const u=await ready();VXN._uid=u.id;VXN._u=u;return u;},
+  uid:()=>VXN._uid||null,
+  user:()=>VXN._u||null,
+  refresh:async()=>{userP=null;VXN._u=null;VXN._uid=null;return VXN.ready();},
+  isAnon:()=>!VXN._u||!!VXN._u.is_anonymous,
+  client,
+  // ---------- 경쟁전 순위표 (board = 시즌_시점, 예: 2026-12_tp)
+  rankPush:(board,o)=>rpc('vx_rank_push',{p_board:board,p_nm:o.nm,p_pt:o.pt|0,p_t:o.t|0,p_d:o.d|0,p_n:o.n|0,p_w:o.w|0}),
+  rankTop:async(board,n)=>{await ready();const r=await sel(client().from('vx_rank').select('uid,nm,pt,t,d').eq('board',board).order('pt',{ascending:false}).limit(n||100));return (r.data||[]).map(x=>Object.assign({id:x.uid},x));},
+  rankAbove:async(board,pt)=>{await ready();const r=await sel(client().from('vx_rank').select('uid',{count:'exact',head:true}).eq('board',board).gt('pt',pt));return r.count|0;},
+  // ---------- 클럽
+  clubGet:async id=>{await ready();const r=await sel(client().from('vx_club').select('*').eq('id',id).limit(1));return r.data&&r.data[0]||null;},
+  clubMembers:async id=>{await ready();const r=await sel(client().from('vx_club_m').select('uid,nm,pts').eq('club',id).order('pts',{ascending:false}).limit(20));return r.data||[];},
+  clubTop:async n=>{await ready();const r=await sel(client().from('vx_club').select('*').order('pts',{ascending:false}).limit(n||50));return r.data||[];},
+  clubFind:async t=>{await ready();const r=await sel(client().from('vx_club').select('*').ilike('nm',t.replace(/[%_]/g,'')+'%').limit(20));return r.data||[];},
+  clubMake:(o)=>rpc('vx_club_make',{p_nm:o.nm,p_ds:o.ds||'',p_em:o.em|0,p_c:o.c|0,p_mnm:o.mnm}),
+  clubJoin:(id,mnm)=>rpc('vx_club_join',{p_id:id,p_mnm:mnm}),
+  clubLeave:id=>rpc('vx_club_leave',{p_id:id}),
+  clubAdd:(id,n)=>rpc('vx_club_add',{p_id:id,p_n:n|0}),
+  // ---------- 클라우드 저장 (로그인한 계정)
+  saveGet:async()=>{const u=await ready();const r=await sel(client().from('vx_save').select('data').eq('uid',u.id).limit(1));return r.data&&r.data[0]?r.data[0].data:null;},
+  savePut:async data=>{const u=await ready();const r=await to(client().from('vx_save').upsert({uid:u.id,data,at:new Date().toISOString()}),12000);if(r.error)throw {code:r.error.code,msg:r.error.message};},
+  // ---------- 닉네임 (로그인 화면용)
+  nickClaim:(key,nick)=>rpc('vx_nick_claim',{p_key:key,p_nick:nick}),
+  nickOf:async()=>{const u=await ready();const r=await sel(client().from('vx_nick').select('nick').eq('uid',u.id).limit(1));return r.data&&r.data[0]?r.data[0].nick:null;},
+  // ---------- 친구
+  keyOf:n=>Array.from(new TextEncoder().encode(String(n).normalize('NFC').toLowerCase()),x=>x.toString(16).padStart(2,'0')).join(''),
+  friendReq:n=>rpc('vx_friend_req',{p_key:VXN.keyOf(n)}),
+  friendOk:uid=>rpc('vx_friend_ok',{p_uid:uid}),
+  friendDel:uid=>rpc('vx_friend_del',{p_uid:uid}),
+  friendList:async()=>(await rpc('vx_friend_list'))||[],
+  // 접속 중인 사람(presence) + 같이 하기 초대(broadcast) : 채널 하나 'vx-online'
+  online:async meta=>{
+    if(VXN._on)return VXN._on;const c=client();if(!c)throw {code:initErr||'cfg'};const u=await VXN.ready();
+    const ch=c.channel('vx-online',{config:{presence:{key:u.id},broadcast:{self:false}}});
+    let chg=()=>{},inv=()=>{},cur=Object.assign({},meta||{});
+    const state=()=>{const st=ch.presenceState()||{},o={};for(const k in st){const a=st[k];if(a&&a.length)o[k]=a[a.length-1];}return o;};
+    ch.on('presence',{event:'sync'},()=>chg(state()));
+    ch.on('broadcast',{event:'inv'},({payload})=>{if(payload&&payload.to===u.id)inv(payload);});
+    await new Promise((res,rej)=>{const t=setTimeout(()=>rej({code:'timeout'}),10000);
+      ch.subscribe(async st=>{if(st==='SUBSCRIBED'){clearTimeout(t);try{await ch.track(cur);}catch(e){}res();}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(t);rej({code:'realtime'});}});});
+    VXN._on={state,onChange(fn){chg=fn;fn(state());},onInvite(fn){inv=fn;},
+      set:async m=>{cur=Object.assign(cur,m);try{await ch.track(cur);}catch(e){}},
+      invite:(to,p)=>ch.send({type:'broadcast',event:'inv',payload:Object.assign({to,from:u.id},p)})};
+    return VXN._on;},
+  // ---------- 연결 확인 (어디서 막혔는지)
+  diag:async()=>{
+    const c=client();
+    if(!c){if(initErr==='cfg')return '① Supabase 주소와 키가 비어 있어요 → vxnet.js 맨 위 VX_SUPA에 Project URL과 anon key를 넣어 주세요';
+      if(initErr==='lib')return '① Supabase를 못 불러왔어요 · 인터넷 연결을 확인하고 github.io 주소에서 열어 주세요';return '① Supabase 초기화 실패';}
+    try{await VXN.ready();}catch(e){const m=(e.msg||'')+' '+(e.code||'');
+      if(/anonymous/i.test(m)&&/disabled|not enabled/i.test(m))return '② 익명 로그인이 꺼져 있어요 → Supabase › Authentication › Sign In / Providers › Allow anonymous sign-ins 켜기';
+      if(/timeout|fetch|network/i.test(m))return '② Supabase 서버에 연결이 안 돼요 · 주소(URL)가 맞는지, 인터넷이 되는지 확인해 주세요';
+      if(/invalid api key|apikey|jwt/i.test(m))return '② API 키가 틀렸어요 → Project Settings › API 의 anon public 키를 다시 복사해 주세요';
+      return '② 로그인 오류 ('+m.trim()+')';}
+    try{await sel(client().from('vx_rank').select('uid',{head:true,count:'exact'}).limit(1));}catch(e){const m=(e.msg||'')+' '+(e.code||'');
+      if(/42P01|does not exist|schema cache|PGRST205/i.test(m))return '③ 테이블이 없어요 → Supabase › SQL Editor 에 vortex_supabase.sql 전체를 붙여 넣고 Run';
+      if(/permission|42501|RLS/i.test(m))return '③ 권한이 막혀 있어요 → vortex_supabase.sql 을 다시 한 번 Run 해 주세요';
+      return '③ 데이터베이스 오류 ('+m.trim()+')';}
+    return '✓ 연결은 정상이에요 · 잠시 뒤 다시 해 보세요';},
+  // ---------- 온라인 방 (Realtime 채널: 접속자 목록 = presence, 연결 신호 = broadcast)
+  // 반환: {id, members():[{id,uid,t0}], onMembers(fn), onSignal(fn), signal(to,obj), leave()}
+  room:async(name,me)=>{
+    const c=client();if(!c)throw {code:initErr||'cfg'};const u=await VXN.ready();
+    const ch=c.channel('vx-'+name,{config:{presence:{key:me.id},broadcast:{self:false,ack:false}}});
+    let memFn=()=>{},sigFn=()=>{};
+    const list=()=>{const st=ch.presenceState()||{},out=[];for(const k in st){const a=st[k];if(a&&a.length){const p=a[0];out.push({id:k,uid:p.uid,t0:+p.t0||0});}}return out;};
+    ch.on('presence',{event:'sync'},()=>memFn(list()));
+    ch.on('broadcast',{event:'sig'},({payload})=>{if(payload&&payload.to===me.id)sigFn(payload);});
+    await new Promise((res,rej)=>{const t=setTimeout(()=>rej({code:'timeout',msg:'realtime'}),10000);
+      ch.subscribe(async st=>{if(st==='SUBSCRIBED'){clearTimeout(t);try{await ch.track({uid:u.id,t0:me.t0});}catch(e){}res();}
+        else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(t);rej({code:'realtime',msg:st});}});});
+    return {
+      members:list,
+      onMembers(fn){memFn=fn;fn(list());},
+      onSignal(fn){sigFn=fn;},
+      signal:(to2,obj)=>ch.send({type:'broadcast',event:'sig',payload:Object.assign({to:to2,from:me.id},obj)}),
+      leave:async()=>{try{await ch.untrack();}catch(e){}try{await c.removeChannel(ch);}catch(e){}}
+    };}
+};
+window.VXN=VXN;
+})();

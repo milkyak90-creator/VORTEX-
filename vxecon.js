@@ -102,6 +102,16 @@ const ITEMS=[   // r: 등급 0 일반 · 1 희귀 · 2 영웅 · 3 전설 / c: �
   {k:'tr:neon',n:'공 꼬리 · 네온',g:'이펙트',c:900,r:2,nw:1},
   {k:'tr:comet',n:'공 꼬리 · 혜성',g:'이펙트',c:1200,r:2,nw:1},
   {k:'tr:aurora',n:'공 꼬리 · 오로라',g:'이펙트',d:100,r:3,nw:1},
+  {k:'fr:rk1',n:'경쟁전 · 루키 테두리',g:'테두리',r:1,ex:'rank',rt:1},
+  {k:'nc:rk2',n:'경쟁전 · 세미프로 이름 카드',g:'테두리',r:1,ex:'rank',rt:2},
+  {k:'tr:rk3',n:'경쟁전 · 프로 꼬리',g:'이펙트',r:2,ex:'rank',rt:3},
+  {k:'S:ball:rk4',n:'경쟁전 · 스타 공',g:'공·경기장',r:2,ex:'rank',rt:4},
+  {k:'fr:rk5',n:'경쟁전 · 슈퍼스타 테두리',g:'테두리',r:2,ex:'rank',rt:5},
+  {k:'nc:rk6',n:'경쟁전 · 월드클래스 이름 카드',g:'테두리',r:3,ex:'rank',rt:6},
+  {k:'tr:rk7',n:'경쟁전 · 레전드 꼬리',g:'이펙트',r:3,ex:'rank',rt:7},
+  {k:'S:ball:rk8',n:'경쟁전 · 마에스트로 공',g:'공·경기장',r:3,ex:'rank',rt:8},
+  {k:'fr:rk9',n:'경쟁전 · 볼텍스 챔피언 테두리',g:'테두리',r:3,ex:'rank',rt:9},
+  {k:'nc:rk9',n:'경쟁전 · 볼텍스 챔피언 카드',g:'테두리',r:3,ex:'rank',rt:9},
   {k:'fr:gold',n:'프로필 테두리 · 골드',g:'테두리',c:400,r:1},
   {k:'fr:neon',n:'프로필 테두리 · 네온',g:'테두리',c:500,r:1},
   {k:'fr:fire',n:'프로필 테두리 · 불꽃',g:'테두리',c:600,r:2},
@@ -133,7 +143,7 @@ function grant(k){k=ALIAS(k);if(owns(k))return false;const o=ownList();o.push(k)
 function buy(k,price){k=ALIAS(k);if(owns(k))return 'own';const it=itemOf(k);if(!it)return 'own';if(it.ex&&!price)return 'ex';
   const w=wallet(),pc=price?price.c|0:(it.d?0:it.c|0),pd=price?price.d|0:(it.d|0);if(w.c<pc||w.d<pd)return pd?'poorD':'poor';
   w.c-=pc;w.d-=pd;S('vx_wallet',w);grant(k);return 'ok';}
-function priceTxt(k){const it=itemOf(k);if(!it)return '';if(it.ex)return it.ex==='box'?'상자 전용':'프리미엄 패스 전용';return it.d?'💎 '+it.d:'🪙 '+it.c;}
+function priceTxt(k){const it=itemOf(k);if(!it)return '';if(it.ex)return it.ex==='box'?'상자 전용':it.ex==='rank'?'경쟁전 보상':'프리미엄 패스 전용';return it.d?'💎 '+it.d:'🪙 '+it.c;}
 // 예전엔 무료였던 아이템을 이미 쓰고 있었으면 그냥 가진 걸로 (처음 한 번)
 (function migrate(){if(J('vx_own'))return;const o=[];const L=J('vx_look')||{},St=J('vx_stadium')||{};
   for(const it of ITEMS){const p=it.k.split(':');
@@ -212,12 +222,27 @@ function emblem(t,d,sz){
   return o+'</svg>';}
 function rank(v){
   let R=J(RK(v));const s=season();
-  if(!R||typeof R!=='object')R={s,pt:0,best:0,n:0,w:0,hist:[],tro:[]};
+  if(!R||typeof R!=='object')R={s,pt:0,best:0,n:0,w:0,hist:[],tro:[],pl:0,plw:0};
+  if(R.pl==null){R.pl=(R.n|0)>0||(R.pt|0)>0?PLN:0;R.plw=0;}
   if(!Array.isArray(R.hist))R.hist=[];if(!Array.isArray(R.tro))R.tro=[];while(R.tro.length<TIERS.length)R.tro.push(0);
   if(R.s!==s){   // 시즌이 바뀜: 지난 시즌 최고 티어 트로피 (5경기 이상) + 점수 절반으로
     if((R.n|0)>=5){R.tro[R.best|0]=(R.tro[R.best|0]|0)+1;R.hist.unshift({s:R.s,t:R.best|0,pt:R.pt|0});R.hist=R.hist.slice(0,24);R.rwPend=(R.rwPend|0)+TIERS[R.best|0].rw;}   // 시즌 보상은 랭크 화면에서 받기
-    R.s=s;R.pt=Math.floor((R.pt|0)*0.5);R.best=tierOf(R.pt);R.n=0;R.w=0;S(RK(v),R);changed();}
+    R.s=s;R.pt=Math.floor((R.pt|0)*0.5);R.best=tierOf(R.pt);R.n=0;R.w=0;R.pl=0;R.plw=0;R.plh=[];S(RK(v),R);changed();}
   R.tier=tierOf(R.pt|0);return R;}
+/* 배치고사: 시즌 첫 5판. 끝나면 이긴 판 수로 시작 점수가 정해져요 (지난 시즌 점수 절반 + 보너스) */
+const PLN=5,PLB=[0,120,280,480,720,1000];
+const placing=R=>(R.pl|0)<PLN;
+/* 탈주: 경쟁전 중에 나가면 점수 크게 잃고 5분 동안 경쟁전 금지 · 경쟁전은 선수 레벨 5부터 */
+const RK_LV=5,LEAVE_BAN=5*60*1000;
+function rkBan(){const b=J('vx_rk_ban');return b&&b.u>Date.now()?b.u-Date.now():0;}
+function rkGate(){const b=rkBan();if(b)return {ok:false,why:'ban',ms:b};const lv=accLevel().lv;if(!FREE&&lv<RK_LV)return {ok:false,why:'lv',lv,need:RK_LV};return {ok:true};}
+function rankLeave(v){const R=rank(v);let d;
+  if(placing(R)){R.pl=(R.pl|0)+1;R.plh=(Array.isArray(R.plh)?R.plh:[]).concat('l').slice(-PLN);d=0;if(!placing(R)){R.pt=Math.max(R.pt|0,0)+PLB[R.plw|0];R.best=Math.max(R.best|0,tierOf(R.pt));}}
+  else{d=-(30+TIERS[tierOf(R.pt|0)].l);R.pt=Math.max(0,(R.pt|0)+d);}
+  R.n=(R.n|0)+1;delete R.tier;S(RK(v),R);S('vx_rk_ban',{u:Date.now()+LEAVE_BAN});
+  histAdd({m:'rk',sz:0,v,s:[0,3],r:'l',g:0,a:0,rt:0,mvp:0,c:0,rd:d,rn:'탈주',lv:1});changed();return d;}
+/* 티어 달성 보상: 처음 그 티어에 오르면 전용 아이템을 줘요 (상점에서 못 사요) */
+function rankUnlock(t){const out=[],o=ownList();for(const it of ITEMS)if(it.ex==='rank'&&(it.rt|0)<=t&&!o.includes(it.k)){o.push(it.k);out.push(it.k);}if(out.length){S('vx_own',o);changed();}return out;}
 function claimSeason(v){const R=rank(v),c=R.rwPend|0;if(!c)return 0;R.rwPend=0;delete R.tier;S(RK(v),R);add(c,0);return c;}
 function pointsFor(pt){   // 지금 티어에서 이기면/지면/비기면 몇 점인지 (높을수록 적게 오르고 많이 떨어짐)
   const t=tierOf(pt),T=TIERS[t];return {w:T.w,l:T.l,d:t<=2?6:t<=5?3:t<=7?0:-5};}
@@ -232,11 +257,17 @@ const PROMO_GAP=40,PROMO_BONUS=[0,150,200,300,400,500,700,900,1200,1600];
 function promo(v){const pt=rank(v).pt|0,t=tierOf(pt);if(t>=TIERS.length-1)return null;const nx=TIERS[t+1].p;return pt>=nx-PROMO_GAP?{to:t+1,name:TIERS[t+1].n,need:nx-pt,bonus:PROMO_BONUS[t+1]}:null;}
 function rankRecord(res,o,v){   // res 'w'|'d'|'l', o {mvp, aiOnly, opp(상대 팀 평균 점수), mine(우리 팀 평균 점수)}, v 'fp'|'tp'
   const pr0=promo(v);
-  const R=rank(v),P=pointsVs(R.pt|0,o&&o.opp,o&&o.mine);let d=res==='w'?P.w:res==='d'?P.d:-P.l;
+  const R=rank(v);
+  if(placing(R)){R.pl=(R.pl|0)+1;if(res==='w')R.plw=(R.plw|0)+1;R.plh=(Array.isArray(R.plh)?R.plh:[]).concat(res).slice(-PLN);R.n=(R.n|0)+1;if(res==='w')R.w=(R.w|0)+1;let done=false,before=R.pt|0;
+    if(!placing(R)){done=true;R.pt=(R.pt|0)+PLB[Math.min(PLN,R.plw|0)]+(o&&o.mvp?20:0);R.best=Math.max(R.best|0,tierOf(R.pt));}
+    delete R.tier;S(RK(v),R);changed();const un=done?rankUnlock(tierOf(R.pt)):[];
+    return {placing:true,done,pl:R.pl,plw:R.plw,plh:R.plh,res,d:done?R.pt-before:0,pt:R.pt,before,tier:tierOf(R.pt),div:divOf(R.pt),name:tierName(R.pt),opp:null,E:0.5,promo:null,unlock:un};}
+  const P=pointsVs(R.pt|0,o&&o.opp,o&&o.mine);let d=res==='w'?P.w:res==='d'?P.d:-P.l;
   if(o&&o.mvp)d+=5;if(o&&o.aiOnly)d=Math.round(d*0.5);
   R.pt=Math.max(0,(R.pt|0)+d);R.n=(R.n|0)+1;if(res==='w')R.w=(R.w|0)+1;R.best=Math.max(R.best|0,tierOf(R.pt));delete R.tier;S(RK(v),R);changed();
   let pm=null;if(pr0){if(tierOf(R.pt)>=pr0.to){add(pr0.bonus,0);pm={won:true,c:pr0.bonus,name:pr0.name};}else pm={won:false,name:pr0.name};}
-  return {d,pt:R.pt,before:R.pt-d,tier:tierOf(R.pt),div:divOf(R.pt),name:tierName(R.pt),opp:o&&o.opp!=null?Math.round(o.opp):null,E:P.E,promo:pm};}
+  const un=rankUnlock(tierOf(R.pt));
+  return {unlock:un,d,pt:R.pt,before:R.pt-d,tier:tierOf(R.pt),div:divOf(R.pt),name:tierName(R.pt),opp:o&&o.opp!=null?Math.round(o.opp):null,E:P.E,promo:pm};}
 function seasonTrophies(v){const sum=R=>R.tro.reduce((a,b)=>a+(b|0),0);return v?sum(rank(v)):sum(rank('tp'))+sum(rank('fp'));}
 
 /* ---------- 온라인 칭호 ---------- */
@@ -286,7 +317,7 @@ function passClaim(l){const st=pass();if(l<1||l>st.lv||st.cl.includes(l))return 
 function accLevel(){const tx=pass().tx;let lv=1,need=400,x=tx;while(x>=need&&lv<99){x-=need;lv++;need=Math.round(need*1.08);}return {lv,into:x,need};}   // 선수 레벨 (시즌이 바뀌어도 계속)
 /* ---------- 볼텍스 상자 (뽑기) · 확률은 화면에 그대로 공개 ---------- */
 const BOX={dia:{n:'볼텍스 상자',d:100,p:[50,32,14,4]},coin:{n:'코인 상자',c:2500,p:[65,28,6.5,0.5]}},BOXREF=[100,300,800,2000];
-function boxPool(r){return ITEMS.filter(x=>(x.r|0)===r&&x.ex!=='pass');}
+function boxPool(r){return ITEMS.filter(x=>(x.r|0)===r&&x.ex!=='pass'&&x.ex!=='rank');}
 function boxOpen(kind,n){const B=BOX[kind];if(!B)return null;n=n===10?10:1;const w=wallet(),cost=FREE?{c:0,d:0}:{c:(B.c|0)*n,d:(B.d|0)*(n===10?9:1)};
   if(w.c<cost.c||w.d<cost.d)return {err:cost.d?'poorD':'poor'};w.c-=cost.c;w.d-=cost.d;S('vx_wallet',w);
   const out=[];let best=0;
@@ -352,7 +383,7 @@ document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(
 // 첫 터치 때 소리 준비 (모바일은 사용자가 화면을 눌러야 소리가 남)
 addEventListener('pointerdown',function warm(){removeEventListener('pointerdown',warm,true);sctx();for(const n in SFXD)sload(n);},true);
 
-window.VXE={wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
+window.VXE={rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
   ATT,att,claimAtt,TIERS,DIV,tierOf,divOf,tierName,nextGoal,pointsFor,pointsVs,expectWin,emblem,daysLeft,claimSeason,rank,rankRecord,seasonTrophies,TITLES,TCOND,titlesEarned,titleBest,titleSel,honor,
   matchReward,badge,TBADGE,pass,passAdd,passClaim,passRw,passRwP,passClaimP,passPremium,PASS_PREM,BOX,BOXREF,boxOpen,deals,buyDeal,PACKS,buyPack,packBought,sets,buySet,FREE,itemOf,grant,priceTxt,DPRICE,EMOS,emoOwned,cos,accLevel,histAdd,hist,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title','vx_pass','vx_hist','vx_avatar','vx_club','vx_cos','vx_packs']};
 })();
