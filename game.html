@@ -4391,7 +4391,7 @@ function mmTick(){   // ① 매칭 화면 (양 팀 카드 · 경과 시간 · �
   const gTaken=myT>=0&&slotPeer[myT*TS]&&myT*TS!==mySlot;
   const sig=JSON.stringify(rows)+net.ranked+pos+myT+gTaken;
   if(sig!==net.mmSig){net.mmSig=sig;const E=escapeHtml,fc=window.VXI?VXI.icon('face',''):'';
-    const card=(c,t)=>{const tc=t?'b':'r',showRl=pos&&t===myT;
+    const card=(c,t)=>{const tc=t?'b':'r',showRl=pos;   // 두 팀 다 똑같이 보여요 (모든 사람 화면이 같게)
       const rl=showRl?'<div class="rl">'+(c.k==='p'?RN[c.rl]||'':'AI '+(RN[c.rl]||''))+'</div>':'';
       if(c.k==='e')return '<div class="mm-c e '+tc+'"><div class="av">'+(pos?fc:'<span class="dots"><i></i><i></i><i></i></span>')+'</div><div class="nm">'+(pos?'AI':'찾는 중…')+'</div><div class="tr">&nbsp;</div>'+rl+'<div class="ps">&nbsp;</div></div>';
       if(c.k==='rv')return '<div class="mm-c e '+tc+'"><div class="av">'+fc+'</div><div class="nm">재접속 대기</div><div class="tr">&nbsp;</div>'+rl+'<div class="ps">&nbsp;</div></div>';
