@@ -4029,7 +4029,8 @@ function hostAssignSlots(list){
   for(let i=0;i<NF;i++){
     const p=players[i],pe=slotPeer[i];
     if(!pe){p.ctrl='ai';p.nm=BOTN[i];continue;}
-    if(pe===myPeer){p.ctrl='local';p.nm=nick;}
+    if(pe===myPeer){p.ctrl=afkAI?'ai':'local';p.nm=nick;}
+    else if(peerPresence(pe)&&peerPresence(pe).afk){p.ctrl='ai';p.nm=sanitizeName(peerPresence(pe).nm);}   // 잠수 중: AI가 대신
     else{if(p.ctrl!=='remote'){p.ctrl='remote';p.lk=null;p.netPos.copy(p.pos);p.netT=undefined;p.nrx=p.nrz=undefined;}const pr=peerPresence(pe);p.nm=sanitizeName(pr&&pr.nm);}
   }
   setMySlot(slotPeer.indexOf(myPeer));
@@ -4125,11 +4126,11 @@ function applySnapshot(s,dt){
   const age=Math.min(0.25,time-net.snapT),IP=netInterp();
   for(let i=0;i<NP;i++){
     const p=players[i],o=i*6,f=s.p[o+4];let x=s.p[o],z=s.p[o+1],a=s.p[o+2],sp=s.p[o+3],jy=+s.p[o+5]||0;
-    if(IP&&i!==mySlot){const P=IP.A.p,Q=IP.B.p,u=IP.u;
+    if(IP&&(i!==mySlot||afkAI)){const P=IP.A.p,Q=IP.B.p,u=IP.u;
       if(H2(Q[o]-P[o],Q[o+1]-P[o+1])>6){x=Q[o];z=Q[o+1];a=Q[o+2];sp=Q[o+3];jy=+Q[o+5]||0;}   // 순간이동(재시작 등)은 바로
       else{x=P[o]+(Q[o]-P[o])*u;z=P[o+1]+(Q[o+1]-P[o+1])*u;a=P[o+2]+wrapA(Q[o+2]-P[o+2])*u;sp=P[o+3]+(Q[o+3]-P[o+3])*u;jy=(+P[o+5]||0)+((+Q[o+5]||0)-(+P[o+5]||0))*u;}
       if(IP.ex>0&&!(f&6)){x+=Math.sin(a)*sp*IP.ex;z+=Math.cos(a)*sp*IP.ex;}}
-    if(i===mySlot){
+    if(i===mySlot&&!afkAI){
       if(s.rs!==net.lastRs){p.pos.set(x,0,z);p.vel.set(0,0,0);p.ang=p.faceAng=a;}
       if((f&16)&&!(p.pf&16))p.stun=0.6;
       if((f&262144)&&!(p.pf&262144)){p.bodyHitT=0.55;p.bodyHitX=-Math.sin(a);p.bodyHitZ=-Math.cos(a);}
@@ -4306,16 +4307,17 @@ function autoPick(){
   if(pick==null)pick=order.find(i=>ok(i)&&(pt<0||(i<TS?0:1)===pt));
   if(pick==null)pick=order.find(i=>ok(i));
   if(pick!=null){pickSlot(pick);net.pickAt=performance.now();}else openPicker();}
-// ===== 잠수 방지 (온라인): 경기 중 30초 안 움직이면 경고 · 60초면 경기에서 나가고 탈주 처리 =====
-let afkT=performance.now(),afkW=false;
-['pointerdown','pointermove','touchstart','touchmove','keydown'].forEach(ev=>addEventListener(ev,()=>{afkT=performance.now();},{capture:true,passive:true}));
+// ===== 잠수 방지 (온라인): 경기 중 10초 안 움직이면 경고 · 20초면 내 선수를 AI가 대신 · 다시 조작하면 바로 내가 다시 =====
+let afkT=performance.now(),afkW=false,afkAI=false;
+function afkBack(){if(!afkAI)return;afkAI=false;afkW=false;try{if(net.nr)net.nr.presence({afk:0}).catch(()=>{});}catch(e){}
+  try{const p=players[mySlot];if(p&&isClient){p.ctrl='local';}}catch(e){}toast('다시 내가 조작해요',1200);}
+['pointerdown','pointermove','touchstart','touchmove','keydown'].forEach(ev=>addEventListener(ev,()=>{afkT=performance.now();if(afkAI)afkBack();},{capture:true,passive:true}));
 function afkTick(){
-  if(mode!=='online'||state!=='play'||mySlot<0||!net.nr||document.hidden){afkT=performance.now();afkW=false;return;}
+  if(mode!=='online'||state!=='play'||mySlot<0||!net.nr){afkT=performance.now();if(!afkAI)afkW=false;return;}
   const idle=(performance.now()-afkT)/1000;
-  if(idle>30&&!afkW){afkW=true;toast('30초 동안 움직이지 않았어요 · 30초 더 지나면 경기에서 나가고 탈주로 처리돼요',4500);try{sWhistle(1);}catch(e){}}
-  if(idle>60){afkT=performance.now();afkW=false;
-    try{if(net.ranked&&localStorage.getItem('vx_rk_live'))localStorage.setItem('vx_rk_quit','1');localStorage.setItem('vx_afk_kick','1');}catch(e){}
-    try{$('quitBtn').click();}catch(e){toMenu();}}}
+  if(idle>10&&!afkW&&!afkAI){afkW=true;toast('10초 동안 움직이지 않았어요 · 10초 더 지나면 AI가 대신 뛰어요',3500);}
+  if(idle>20&&!afkAI){afkAI=true;try{net.nr.presence({afk:1}).catch(()=>{});}catch(e){}
+    try{const p=players[mySlot];if(p&&isClient)p.ctrl='remote';}catch(e){}toast('AI가 대신 뛰는 중 · 화면을 누르면 다시 내가 해요',4000);}}
 function mmTick(){   // 매칭 화면: 온라인 대기실에 있는 동안
   let el=$('mmOv');const on=mode==='online'&&state==='lobby'&&!!net.nr&&$('picker').classList.contains('hidden')&&$('fmt').classList.contains('hidden');
   if(!el){if(!on)return;el=document.createElement('div');el.id='mmOv';document.body.appendChild(el);
