@@ -691,7 +691,8 @@ $('cards').onclick=e=>{const b=e.target.closest('.cd');if(!b)return;const m=MODE
 (function(){try{const sn=localStorage.getItem('ss_nick');if(sn)$('nm').textContent=sn;}catch(e){}})();
 function dest(m){if(m.k==='shoot')return 'prac';if(m.k==='gk')return 'gk';if(m.k==='tut')return 'tut';return (m.tab===1||m.rk)?'online':'solo';}
 let ifr=null,kitHex='2f56d6';
-function closeGame(){try{window.VXN&&VXN.rkClose&&VXN.rkClose();}catch(e){}try{window.vxProfPush&&vxProfPush();}catch(e){}try{window.vxFrState&&vxFrState('lobby');}catch(e){}if(ifr){try{rkLeaveCheck(true);}catch(e){}try{ifr.contentWindow.__vxLeave&&ifr.contentWindow.__vxLeave();}catch(e){}ifr.remove();ifr=null;try{localStorage.setItem('vx_last','null');}catch(e){}}window.__pause=false;wakeOff();renderCareer();setTimeout(lbgm,300);}
+function closeGame(){if(ifr){try{window.VXN&&VXN.rkClose&&VXN.rkClose();}catch(e){}try{window.vxProfPush&&vxProfPush();}catch(e){}}   // 경기 화면이 있을 때만 (launch 때 부르는 건 무시)
+  try{window.vxFrState&&vxFrState('lobby');}catch(e){}if(ifr){try{rkLeaveCheck(true);}catch(e){}try{ifr.contentWindow.__vxLeave&&ifr.contentWindow.__vxLeave();}catch(e){}ifr.remove();ifr=null;try{localStorage.setItem('vx_last','null');}catch(e){}}window.__pause=false;wakeOff();renderCareer();setTimeout(lbgm,300);}
 function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   closeGame();
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
