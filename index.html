@@ -612,7 +612,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=65"></script>
+<script src="vxecon.js?v=66"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=63"></script>
 <script>
@@ -698,7 +698,7 @@ function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
-  ifr.src='game.html?v=82';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
+  ifr.src='game.html?v=83';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
   wakeOn();
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||!ifr||e.source!==ifr.contentWindow)return;if(e.data&&e.data.starLobby)closeGame();});
@@ -1254,7 +1254,7 @@ $('lookBtn').onclick=openLook;$('lookBtn2').onclick=openLook;$('lkBack').onclick
 <script>
 /* ===== 내 기록 (게임이 localStorage 'vx_career'에 남긴 값) + 온라인 칭호 ===== */
 function lsJ(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
-const OTT=['','온라인 루키','온라인 단골','온라인 골잡이','연승 머신','온라인 MVP','온라인 레전드'];
+const OTT=['','첫 승리','그라운드 단골','골 사냥꾼','연승 머신','MVP 수집가','백승 장인'];
 function onTitle(c){return (c.ow|0)>=100?6:(c.omvp|0)>=20?5:(c.obst|0)>=5?4:(c.og|0)>=50?3:(c.on|0)>=50?2:(c.ow|0)>=1?1:0;}
 function renderCareer(){
   const el=document.getElementById('career');if(!el)return;
@@ -1669,7 +1669,7 @@ async function pfShow(uid,nick,pre){let el=$('pfPop');if(!el){el=document.create
   const avh=d.av&&(d.av.t==='img'||d.av.t==='p')&&window.avHTML41?avHTML41(d.av):'<div class="pvi">'+(window.VXI?VXI.icon('face',''):'')+'</div>';
   const st=uid===me?'<i class="fon"></i>나':o?(o.st==='game'?'<i class="fon g"></i>경기 중':'<i class="fon"></i>접속 중'):'<i class="foff"></i>오프라인'+(P&&P.at?' · 마지막 '+new Date(P.at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}):'');
   let h='<div class="pc"><button class="x" id="pfX">×</button><div class="hd"><div class="av">'+avh+'</div><div><div class="nm">'+E(nm)+'</div><div class="sub">'
-    +(d.lv?'<span class="chip lv">Lv.'+(d.lv|0)+'</span>':'')+(d.tt&&VXE.TITLES[d.tt]?'<span class="chip">'+E(VXE.TITLES[d.tt])+'</span>':'')
+    +(d.lv?'<span class="chip lv">Lv.'+(d.lv|0)+'</span>':'')+(d.tt&&VXE.TITLES[d.tt]?'<span class="chip">칭호 · '+E(VXE.TITLES[d.tt])+'</span>':'')
     +(d.club?'<span class="chip">클럽 · '+E(d.club.nm)+'</span>':'')+(d.tro?'<span class="chip">트로피 '+(d.tro|0)+'</span>':'')+'<span class="chip" id="pfMn" style="display:none"></span></div><div class="st">'+st+'</div></div></div>';
   if(!P||!P.data){h+='<div class="note" style="margin-top:18px">'+(err?'상세 정보는 서버에 프로필 표(vx_prof)를 만들어야 보여요':'이 사람은 아직 정보를 올리지 않았어요 · 접속하면 자동으로 보여요')+'</div>';}
   else{h+='<div class="sec">경쟁전 티어</div><div class="tiers">';

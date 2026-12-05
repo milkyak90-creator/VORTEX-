@@ -31,6 +31,7 @@
 #mmOv .mm-bt button.go{background:linear-gradient(#3fd97a,#1f8a4f);box-shadow:none}#mmOv .mm-bt button.go.on{background:#24345c;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
 #mmOv.pos .mm-ball{display:none}#mmOv.pos #mmC{color:#ffd23a}
 #net{display:none!important}   /* 오른쪽 위 온라인 인원·방·내 자리 표시는 숨김 */
+#mmOv .mm-c .ps.tt{display:flex;align-items:center;justify-content:center;gap:3px;color:#1a0d00!important;background:linear-gradient(90deg,#b8862b,#ffe08a,#b8862b);clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}#mmOv .mm-c .ps.tt img{height:14px;width:auto}#mmOv .mm-c .ps.tt i{font-style:normal;font-size:9px;padding:0 3px;border-radius:3px;background:rgba(0,0,0,.25);color:#fff}#mmOv .mm-c .ps:not(.tt){background:transparent}
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1594,7 +1595,7 @@ async function join(roomName){
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=65"></script>
+<script src="vxecon.js?v=66"></script>
 <script>
 (function(){
 'use strict';
@@ -4395,7 +4396,7 @@ function mmTick(){   // ① 매칭 화면 (양 팀 카드 · 경과 시간 · �
       if(c.k==='e')return '<div class="mm-c e '+tc+'"><div class="av">'+(pos?fc:'<span class="dots"><i></i><i></i><i></i></span>')+'</div><div class="nm">'+(pos?'AI':'찾는 중…')+'</div><div class="tr">&nbsp;</div>'+rl+'<div class="ps">&nbsp;</div></div>';
       if(c.k==='rv')return '<div class="mm-c e '+tc+'"><div class="av">'+fc+'</div><div class="nm">재접속 대기</div><div class="tr">&nbsp;</div>'+rl+'<div class="ps">&nbsp;</div></div>';
       const tier=net.ranked?(c.rk>=0&&window.VXE?VXE.emblem(c.rk,c.rd,26)+'<span>'+E(VXE.TIERS[c.rk].n)+'</span>':'<span>배치고사</span>'):'<span class="lv">Lv.'+(c.lv||1)+'</span>';
-      return '<div class="mm-c '+tc+(c.me?' me':'')+(pos&&c.rdy?' rdy':'')+'"><div class="av">'+avHTMLg(c.av)+'</div><div class="nm">'+E(c.nm)+'</div><div class="tr">'+tier+'</div>'+rl+'<div class="ps">'+(c.tt&&TITLES.on[c.tt]?E(TITLES.on[c.tt]):'&nbsp;')+'</div>'+(pos&&c.rdy?'<b class="ok">준비</b>':'')+'</div>';};
+      return '<div class="mm-c '+tc+(c.me?' me':'')+(pos&&c.rdy?' rdy':'')+'"><div class="av">'+avHTMLg(c.av)+'</div><div class="nm">'+E(c.nm)+'</div><div class="tr">'+tier+'</div>'+rl+(c.tt&&TITLES.on[c.tt]?'<div class="ps tt">'+(window.VXE&&VXE.TBADGE&&VXE.TBADGE[c.tt]?'<img src="'+VXE.TBADGE[c.tt]+'" alt="">':'<i>칭호</i>')+E(TITLES.on[c.tt])+'</div>':'<div class="ps">&nbsp;</div>')+(pos&&c.rdy?'<b class="ok">준비</b>':'')+'</div>';};
     let h='';for(const t of [0,1]){h+='<div class="mm-tm '+(t?'b':'r')+'">';for(let k=0;k<TS;k++)h+=card(rows[t*TS+k],t);h+='</div>';}
     $('mmCards').innerHTML=h;
     const cur=mySlot>=0?(mySlot%TS===0?'GK':players[mySlot].rl):null;
@@ -4436,7 +4437,7 @@ function toMenu(){if(typeof luEnd==='function')luEnd();lsSet('vx_last','null');$
 // 우리 팀 → 화면 전환 → 상대 팀 → 킥오프. 혼자 하기·리그에서만 (온라인은 경기를 멈출 수 없어서 생략). '건너뛰기'로 바로 시작
 let LU=null;
 // ---- 트로피 · 칭호: 두 리그(5대5·11대11) 기록 + 내 경력에서 계산. 온라인은 presence(hr)로 서로 보냄 ----
-const TITLES={on:(window.VXE&&VXE.TITLES)||['','온라인 루키','온라인 단골','온라인 골잡이','연승 머신','온라인 MVP','온라인 레전드']};
+const TITLES={on:(window.VXE&&VXE.TITLES)||['','첫 승리','그라운드 단골','골 사냥꾼','연승 머신','MVP 수집가','백승 장인']};
 // 칭호 등급(색): 1 초록 · 2 파랑 · 3 보라 · 4 최고(무지개)
 function ttRank(h){const t=h.tt,top=TITLES[h.k].length-1;return t===top?4:t>=top-2?3:t>=top-4?2:1;}
 function myHonor(){
