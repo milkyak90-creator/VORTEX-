@@ -4007,7 +4007,7 @@ function hostAssignSlots(list){
   }
   for(const c of list){
     if(slotPeer.includes(c.peer))continue;
-    const w=wantOf(c.peer);if(w!==null&&w>=0&&!slotPeer[w]&&!roleTaken(w,c.peer))slotPeer[w]=c.peer;   // 경쟁전: 같은 팀 같은 역할이면 안 받음
+    const w=wantOf(c.peer);if(w!==null&&w>=0&&!slotPeer[w]&&!roleTaken(w,c.peer))slotPeer[w]=c.peer;   // 온라인: 같은 팀 같은 역할이면 안 받음
   }
   for(let i=0;i<NF;i++){
     const p=players[i],pe=slotPeer[i];
@@ -4269,9 +4269,9 @@ function pickSlot(i){
   closePicker();
 }
 // 온라인: 들어오자마자 포지션 창을 띄우지 않고, 지난번 자리(없으면 공격수)로 자동 선택 · 파티원과 같은 팀 · 사람이 적은 팀으로
-// 경쟁전: 같은 팀에서 사람끼리 같은 역할(GK·DF·MF·FW)은 한 명만
+// 온라인(경쟁전·일반전): 같은 팀에서 사람끼리 같은 역할(GK·DF·MF·FW)은 한 명만
 const rlOf=i=>(players[i]&&players[i].rl)||POSN[i%TS];
-function roleTaken(i,who){if(!(mode==='online'&&net.ranked))return false;const t=i<TS?0:1,r=rlOf(i);who=who||myPeer;
+function roleTaken(i,who){if(mode!=='online')return false;const t=i<TS?0:1,r=rlOf(i);who=who||myPeer;
   for(let j=t*TS;j<t*TS+TS;j++){if(j===i)continue;const pe=slotPeer[j];if(pe&&pe!==who&&rlOf(j)===r)return true;}return false;}
 function autoPick(){
   if(myWant!==null&&myWant>=0)return;
@@ -4293,7 +4293,7 @@ function mmTick(){   // 매칭 화면: 온라인 대기실에 있는 동안
     $('mmPos').onclick=()=>openPicker();$('mmOut').onclick=()=>{try{$('quitBtn').click();}catch(e){toMenu();}};}
   if(!on){if(el.style.display!=='none'){el.style.display='none';net.mmT0=0;}return;}
   if(!net.mmT0)net.mmT0=performance.now();el.style.display='flex';
-  if(net.ranked&&myWant!==null&&myWant>=0&&mySlot!==myWant&&net.pickAt&&performance.now()-net.pickAt>3500){myWant=null;net.pickAt=0;autoPick();}   // 자리가 겹쳐 안 됐으면 다른 자리로
+  if(myWant!==null&&myWant>=0&&mySlot!==myWant&&net.pickAt&&performance.now()-net.pickAt>3500){myWant=null;net.pickAt=0;autoPick();}   // 자리가 겹쳐 안 됐으면 다른 자리로
   const sec=Math.floor((performance.now()-net.mmT0)/1000),n=lobbyInfo[1]|0;
   const ttl=net.ranked?'경쟁전 상대 찾는 중':net.code==='random'?'같이 할 사람 모으는 중':'친구 기다리는 중';
   const sub=lobbyInfo[2]?lobbyInfo[2]+'초 뒤 빈 자리는 AI가 채워요':lobbyInfo[3]&&n<lobbyInfo[3]?n+' / '+lobbyInfo[3]+'명 · 꽉 차면 시작해요':n+'명 모였어요 · 곧 시작해요';
@@ -6105,7 +6105,7 @@ $('hlClose').addEventListener('click',e=>{e.stopPropagation();hlClose();});
 $('onlineBtn').addEventListener('click',goOnline);
 $('picker').addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.ps');if(!el||el.classList.contains('taken'))return;
   const want=+el.dataset.slot,pt=partyTeam();if(pt>=0&&(want<TS?0:1)!==pt){toast('파티원과 같은 팀 자리만 고를 수 있어요',2200);return;}
-  if(roleTaken(want)){toast('경쟁전은 같은 팀에서 같은 역할을 한 명만 할 수 있어요',2400);return;}
+  if(roleTaken(want)){toast('온라인은 같은 팀에서 같은 역할을 한 명만 할 수 있어요',2400);return;}
   try{lsSet('vx_prole',(players[want]&&players[want].rl)||POSN[want%TS]);}catch(e){}
   pickSlot(want);});
 // 파티: 파티원이 이미 고른 팀이 있으면 그 팀만 (로비에서 window.name 의 pt= 로 받음)
