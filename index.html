@@ -765,7 +765,7 @@ function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
-  ifr.src='game.html?v=125';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
+  ifr.src='game.html?v=126';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
   wakeOn();
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||!ifr||e.source!==ifr.contentWindow)return;if(e.data&&e.data.starLobby)closeGame();});
@@ -1305,16 +1305,20 @@ function lcSet(on,st){if(st!==undefined){LC.st=st;LC.t0=performance.now();}if(on
 function lcReset(){const r=HM.rig;if(HM.head)HM.head.rotation.set(0,0,0);if(window.LCP&&LCP.fing)celebFingers(LCP,0,0);for(const k of ['armL','armR','legL','legR'])for(const j of ['a','b','end'])if(r[k][j])r[k][j].rotation.set(0,0,0);P.body.rotation.set(0,0,0);P.body.position.set(0,0,0);}
 function lcFrame(now,yaw){if(!LC.on)return;const t=((now-LC.t0)/1000)%3.6-0.3;lcReset();P.root.position.y=.02;if(t<0)return;
   const p=window.LCP||(window.LCP={root:P.root,body:P.body,rig:HM.rig,head:HM.head,vx:HM});if(p.fing&&LC.st!==12)celebFingers(p,0,0);if(HM.head)HM.head.rotation.set(0,0,0);lcPose(p,{st:LC.st,t,fa:yaw});P.root.position.y+=.02;}
-/* 찰칵 세리머니 손가락: 손(팔 끝 뼈)에 엄지·검지를 붙여 'ㄱ'자 · 다른 때는 숨김 */
+/* 찰칵 세리머니 손가락: 손(팔 끝 뼈)에 엄지·검지를 붙여 'ㄱ''ㄴ' · 방향은 몸 기준으로 맞춤 · 다른 때는 숨김 */
+const FING_D=[[[-1,0,0.2],[0,-1,0.1]],[[1,0,0.2],[0,1,0.1]]],FING_O=[[0,0.02,0.06],[0,-0.09,0.06]];
 function celebFingers(p,u,cl){
   const E=[p.rig.armL.end,p.rig.armR.end];
-  if(!p.fing){if(!u)return;let col=0xf3cfb0;try{const L=(p.vx&&p.vx.look)||{};const S=(window.VXH&&VXH.SKIN)||[0xf3cfb0,0xe9a882,0xd99a6c,0xc68863,0x8d5a3b,0x5a3824];col=S[L.skin|0]||col;if(typeof col==='string')col=new THREE.Color(col);}catch(e){}
-    const m=new THREE.MeshLambertMaterial({color:col});
-    p.fing=E.map((end,i)=>{const s=i?-1:1,g=new THREE.Group();g.position.set(0,-0.05,0.02);end.add(g);
-      const ix=new THREE.Group();g.add(ix);const im=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.13,0.03).translate(0,-0.065,0),m);ix.add(im);   // 검지
-      const th=new THREE.Mesh(new THREE.BoxGeometry(0.032,0.09,0.032).translate(0,-0.045,0),m);th.rotation.z=s*1.45;g.add(th);           // 엄지 (검지와 직각)
-      return {g,ix};});}
-  for(let i=0;i<2;i++){const f=p.fing[i];f.g.visible=u>0.05;f.g.scale.setScalar(Math.max(0.001,u));f.ix.rotation.x=i===1?-cl*0.9:0;}   // 오른손 검지가 '찰칵' 하고 까딱
+  if(!p.fing){if(!u)return;let col=0xd99a72;try{const L=(p.vx&&p.vx.look)||{};const S=(window.VXH&&VXH.SKIN)||[0xf3cfb0,0xe9a882,0xd99a6c,0xc68863,0x8d5a3b,0x5a3824];const c=new THREE.Color(S[L.skin|0]||0xf3cfb0);c.multiplyScalar(0.85);col=c;}catch(e){}
+    const m=new THREE.MeshLambertMaterial({color:col}),mk=l=>new THREE.Mesh(new THREE.BoxGeometry(0.034,l,0.034).translate(0,-l/2,0),m);
+    p.fing=E.map(end=>{const f=[mk(0.15),mk(0.1)];f.forEach(x=>end.add(x));return f;});}
+  const on=u>0.05;for(const f of p.fing)for(const x of f)x.visible=on;if(!on)return;
+  const root=p.root;root.updateMatrixWorld(true);const rq=new THREE.Quaternion();root.getWorldQuaternion(rq);
+  const down=new THREE.Vector3(0,-1,0),q=new THREE.Quaternion(),pq=new THREE.Quaternion(),wp=new THREE.Vector3();
+  for(let i=0;i<2;i++){E[i].getWorldQuaternion(pq);const ip=pq.clone().invert();
+    for(let j=0;j<2;j++){const D=FING_D[i][j].slice();if(i===1&&j===0)D[1]+=cl*0.7;   // 아래 손 검지가 까딱 (셔터)
+      const d=new THREE.Vector3(D[0],D[1],D[2]).normalize().applyQuaternion(rq);q.setFromUnitVectors(down,d);const x=p.fing[i][j];x.quaternion.copy(ip).multiply(q);
+      E[i].getWorldPosition(wp);wp.add(new THREE.Vector3(...FING_O[i]).applyQuaternion(rq));x.position.copy(E[i].worldToLocal(wp));x.scale.setScalar(Math.max(0.01,u));}}
 }
 function lcPose(p,cs){const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const r=p.rig,body=p.body,t=cs.t;
@@ -1374,13 +1378,13 @@ function lcPose(p,cs){const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
       r.armL.a.rotation.set(-1.55,0,0.2);r.armL.b.rotation.x=0;r.armR.a.rotation.set(-1.55+pull*0.2,0,-0.2-pull*0.6);r.armR.b.rotation.x=-2.2*pull;
       if(shot){r.armR.a.rotation.set(-0.4,0,-1.4);r.armR.b.rotation.x=-0.2;}
       r.legL.a.rotation.x=-0.25;r.legR.a.rotation.x=0.3;r.legR.b.rotation.x=0.2;
-    }else if(cs.st===12){  // 찰칵: 두 손 엄지·검지로 'ㄱ'자를 만들어 얼굴 앞에 대각선 사각 프레임 → 한쪽 눈으로 들여다보며 검지로 '찰칵'
-      const hd=p.head,u=clamp(t/0.35,0,1),ck=t>0.9?((t-0.9)%1.1):9,cl=ck<0.16?Math.sin(ck/0.16*Math.PI):0;   // 1.1초마다 셔터
-      body.rotation.set(0.06*u,-0.12*u,0.04*u);body.position.y=-0.1*u;p.root.position.y=0;
-      r.legL.a.rotation.x=-0.35*u;r.legR.a.rotation.x=-0.2*u;r.legL.b.rotation.x=0.6*u;r.legR.b.rotation.x=0.45*u;
-      r.armL.a.rotation.set(-1.95*u,0,0.62*u);r.armL.b.rotation.set(-1.55*u,0,-0.5*u);   // 왼손: 눈 위 왼쪽
-      r.armR.a.rotation.set(-1.62*u,0,-0.42*u);r.armR.b.rotation.set(-1.42*u,0,0.62*u);  // 오른손: 눈 아래 오른쪽
-      if(hd)hd.rotation.set(-0.04*u,0.18*u,0.12*u);
+    }else if(cs.st===12){  // 찰칵: 두 손 엄지·검지 'ㄱ''ㄴ'으로 오른쪽 눈 둘레에 사각 프레임 · 아래 손 검지로 '찰칵'
+      const hd=p.head,u=clamp(t/0.35,0,1),ck=t>0.9?((t-0.9)%1.1):9,cl=ck<0.16?Math.sin(ck/0.16*Math.PI):0,e=1-(1-u)*(1-u);   // 1.1초마다 셔터
+      body.rotation.set(0.06*e,-0.12*e,0.04*e);body.position.y=-0.1*e;p.root.position.y=0;
+      r.legL.a.rotation.x=-0.35*e;r.legR.a.rotation.x=-0.2*e;r.legL.b.rotation.x=0.6*e;r.legR.b.rotation.x=0.45*e;
+      r.armL.a.rotation.set(-1.8*e,-0.82*e,1.14*e);r.armL.b.rotation.set(-2.04*e,-1.06*e,-1.2*e);   // 왼손: 위에서 눈 위쪽으로
+      r.armR.a.rotation.set(-0.97*e,0.91*e,-1.78*e);r.armR.b.rotation.set(-1.03*e,-0.12*e,0.31*e);  // 오른손: 눈 옆 아래쪽
+      if(hd)hd.rotation.set(-0.04*e,0.18*e,0.12*e);
       if(typeof celebFingers==='function')celebFingers(p,u,cl);
     }else if(cs.st===11){  // 포효: 관중석으로 달려가며 두 손으로 머리를 계속 내려침 · 소리치며 몸을 들썩
       const hd=p.head,w=t,rn=cs.run?1:0.35,rp=w*10.5;
