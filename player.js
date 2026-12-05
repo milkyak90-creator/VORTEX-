@@ -293,6 +293,7 @@ chart:`<path d="M4 20h16" ${S}/><rect x="5.5" y="11" width="3" height="7" rx=".6
 cloud:`<path d="M7 18.5h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.4 9.3 4.6 4.6 0 0 0 7 18.5z" ${S}/>`,
 music:`<path d="M9 18V5.5l11-2V16" ${S}/><circle cx="6.5" cy="18" r="2.5" ${S}/><circle cx="17.5" cy="16" r="2.5" ${S}/>`,
 mute:`<path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" ${S}/><path d="M16 9.5l5 5M21 9.5l-5 5" ${S}/>`,
+home:`<path d="M4 11l8-7 8 7" ${S}/><path d="M6 9.5V20h12V9.5" ${S}/><path d="M10 20v-5h4v5" ${S}/>`,
 goal:`<path d="M3 19V6h18v13" ${S}/><path d="M3 10h18M3 14h18M7.5 6v13M12 6v13M16.5 6v13" stroke="currentColor" stroke-width="1" fill="none" opacity=".6"/>`,
 star:`<path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z" ${S}/>`,
 skip:`<path d="M5 5l8 7-8 7zM13 5l6 7-6 7" ${S}/><path d="M20 5v14" ${S}/>`,
@@ -344,7 +345,7 @@ crowd:`<circle cx="8" cy="8" r="3" ${S}/><circle cx="16.5" cy="9" r="2.5" ${S}/>
 };
 const E={'⚽':'ball','🌐':'globe','🌍':'globe','🏆':'trophy','👕':'shirt','🎽':'shirt','🩳':'shorts','🙂':'face','😊':'smile','🔢':'num','🏟':'stadium',
  '🎯':'target','🧤':'glove','📘':'book','🎥':'video','📷':'camera','🎬':'film','👁':'eye','⚡':'bolt','🎲':'dice','⚙':'gear','⛶':'full','📊':'chart',
- '☁':'cloud','🎵':'music','🔇':'mute','🥅':'goal','⭐':'star','⏭':'skip','⏩':'ffwd','⬆':'up','⬇':'down','🌀':'swirl','🔥':'fire','📏':'ruler',
+ '☁':'cloud','🎵':'music','🔇':'mute','🥅':'goal','🏠':'home','⭐':'star','⏭':'skip','⏩':'ffwd','⬆':'up','⬇':'down','🌀':'swirl','🔥':'fire','📏':'ruler',
  '🔄':'refresh','🎉':'party','🅰':'letterA','❌':'cross','✅':'check','⏱':'timer','👍':'thumb','🛡':'shield','📅':'calendar','💬':'chat','👆':'point',
  '🦵':'kick','🎮':'pad','📱':'phone','🚪':'door','☀':'sun','🌇':'sunset','🌙':'moon','🌧':'rain','🔵':'dotBlue','🔴':'dotRed','🙏':'pray','✋':'hand',
  '🙋':'hand','👟':'boot','🏃':'run','🏁':'flagC','📍':'pin','➖':'minus','👥':'crowd','☰':'menu','🛒':'cart','🪙':'coin','💎':'gem','🏅':'medal','🏷':'tag','🔒':'lock','⏹':'stop','🤖':'robot','🎁':'gift'};

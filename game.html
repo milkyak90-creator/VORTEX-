@@ -948,6 +948,7 @@ body #endBox b{font:700 var(--t-h2) var(--f-num);letter-spacing:2px}
 body #endBox div#ebS{font:700 46px/1.1 var(--f-num)}
 body #endBox #ebM{display:block;margin-top:6px;font:500 var(--t-sm) var(--f-ui);opacity:.7}
 body #endBox .eb-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;font:inherit}
+#ebHome{flex:1 1 100%!important;background:linear-gradient(#ffe066,#ffb02e)!important;color:#1a0d00!important;border-color:#ffcf4d!important}
 body #endBox .eb-btns button{flex:1 1 calc(50% - 8px);min-height:var(--h-chip);font-size:13px!important}
 body #endBox #stBtn2{flex-basis:100%}
 
@@ -1489,7 +1490,7 @@ async function join(roomName){
 <button id="hlClose" type="button">✕ 닫기</button>
 <button id="hlCam" type="button">🥅 골대 시점</button>
 <div id="replayTag">▶ REPLAY · 하이라이트</div>
-<div id="endBox" class="hidden"><b id="ebT"></b><div id="ebS"></div><span id="ebG" class="goals"></span><span id="ebM"></span><div class="eb-btns"><button id="stBtn2" type="button">📊 통계 · 평점</button><button id="hlBtn2" type="button" style="display:none">🎬 하이라이트 보기</button><button id="hlBtnG2" type="button" style="display:none">🥅 골대 시점 하이라이트</button></div></div>
+<div id="endBox" class="hidden"><b id="ebT"></b><div id="ebS"></div><span id="ebG" class="goals"></span><span id="ebM"></span><div class="eb-btns"><button id="stBtn2" type="button">📊 통계 · 평점</button><button id="hlBtn2" type="button" style="display:none">🎬 하이라이트 보기</button><button id="hlBtnG2" type="button" style="display:none">🥅 골대 시점 하이라이트</button><button id="ebHome" type="button">🏠 홈으로 · 꾸미고 다시 하기</button></div></div>
 <div id="goalBig">GOAL!</div><div id="banner"><b id="bnT"></b><span id="bnS"></span></div><canvas id="fx2"></canvas>
 <div id="joyBase"><div id="joyKnob"></div></div>
 <div class="btn" id="bSprint">질주</div>
@@ -1563,7 +1564,7 @@ async function join(roomName){
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="player.js?v=55"></script>
+<script src="player.js?v=56"></script>
 <script src="vxecon.js?v=56"></script>
 <script>
 (function(){
@@ -2581,8 +2582,13 @@ function lobbyReady(dt){
   for(const c of list){const w=c.isMe?myWant:(c.pr&&typeof c.pr.want==='number'?c.pr.want:null);if(w!==null)picked++;}
   lobbyInfo=[picked,list.length];
   if(picked>0)lobbyT+=dt;
+  if(net.ranked&&list.length<TS*2){   // 경쟁전: 사람을 20초 동안 더 기다렸다가 빈 자리는 AI로
+    lobbyInfo.rk=Math.max(0,Math.ceil(RK_WAIT-lobbyT));
+    return list.length>0&&lobbyT>RK_WAIT&&(picked===list.length||lobbyT>RK_WAIT+15)&&slotPeer.some(Boolean);}
+  lobbyInfo.rk=0;
   return list.length>0&&(picked===list.length||lobbyT>25)&&slotPeer.some(Boolean);
 }
+const RK_WAIT=20;
 function newMatch(){aiLvSet();try{if(!practice&&!tut)$('qcBtn').classList.remove('hidden');}catch(e){}if(window.VXE)VXE.musicStop(0.3);bgmBack();statReset();goalLog.length=0;HLS.length=0;HLP.pend=null;pickEnv();for(const q of players){q.stam=1;q.tired=false;q.sprinting=false;}score=[0,0];clockT=0;lastMin=-1;matchNo++;half=1;koPk=null;koET=false;penRun=false;firstKick=Math.random()<0.5?0:1;kickoff(firstKick,'전반전 킥오프!');drawScreen(0);}
 function give(p,hands){
   statOwn(p);p.setPiece=false;
@@ -5044,8 +5050,8 @@ function updateHUD(dt){
   if(sv!==hudC.st){hudC.st=sv;hudSI.style.transform='scaleX('+sv+')';}
   if(scol!==hudC.sc){hudC.sc=scol;hudSI.style.background=scol;}
   if(run!==hudC.run){hudC.run=run;hudSp.classList.toggle('run',run);}
-  const m=curMin(),hk=state==='lobby'?1000+lobbyInfo[0]*64+lobbyInfo[1]:m*4+half+(extraLbl()||'');
-  if(hk!==lastHudMin){lastHudMin=hk;$('clock').textContent=state==='lobby'?(mode==='online'?`대기 중 · ${lobbyInfo[0]}/${lobbyInfo[1]}명 선택`:'포지션 선택 대기'):(half===1?'전반 ':half===2?'후반 ':half===3?'연장 전반 ':'연장 후반 ')+(extraLbl()||m)+"'";}
+  const m=curMin(),hk=state==='lobby'?1000+lobbyInfo[0]*64+lobbyInfo[1]+(lobbyInfo.rk|0)*4096:m*4+half+(extraLbl()||'');
+  if(hk!==lastHudMin){lastHudMin=hk;$('clock').textContent=state==='lobby'?(mode==='online'?(lobbyInfo.rk?`상대 찾는 중 · ${lobbyInfo.rk}초 뒤 빈 자리는 AI`:`대기 중 · ${lobbyInfo[0]}/${lobbyInfo[1]}명 선택`):'포지션 선택 대기'):(half===1?'전반 ':half===2?'후반 ':half===3?'연장 전반 ':'연장 후반 ')+(extraLbl()||m)+"'";}
   if(half!==updateHUD.half){updateHUD.half=half;if(mySlot>=0){camDefault=sOf(mySlot<TS?0:1)>0?0:Math.PI;camYaw=camDefault;}}
   const scK=score[0]*10000+score[1];if(m!==lastMin||scK!==updateHUD.sc){lastMin=m;updateHUD.sc=scK;drawScreen(m);popNum($('s0'),score[0]);popNum($('s1'),score[1]);}
   const have=iOwn();
@@ -6018,6 +6024,7 @@ $('menuBtn').addEventListener('click',toMenu);
 $('hlBtn').addEventListener('click',e=>{e.stopPropagation();hlPlay(0);});
 $('hlBtnG').addEventListener('click',e=>{e.stopPropagation();hlPlay(1);});
 $('hlBtnG2').addEventListener('click',e=>{e.stopPropagation();hlPlay(1);});
+$('ebHome').addEventListener('click',e=>{e.stopPropagation();toMenu();});   // 온라인 경기 끝 화면 → 로비(홈)로
 $('hlCam').addEventListener('click',e=>{e.stopPropagation();hlCam=hlCam?0:1;R.lx=undefined;$('hlCam').textContent=hlCam?'📷 기본 시점':'🥅 골대 시점';});
 $('hlBtn2').addEventListener('click',e=>{e.stopPropagation();hlPlay(0);});
 $('hlClose').addEventListener('click',e=>{e.stopPropagation();hlClose();});
