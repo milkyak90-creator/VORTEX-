@@ -365,6 +365,23 @@ img.ttb{width:24px;height:24px;vertical-align:middle;margin:-4px 4px -2px 0}
 .ptTag b{font-size:13px;color:#fff;text-shadow:0 1px 3px #000;padding:2px 8px;border-radius:9px;background:rgba(8,14,32,.72)}.ptTag i{font-style:normal;font-size:11px;color:#ffd23a;font-weight:800}.ptTag em{font-style:normal;font-size:11px;font-weight:900;padding:1px 7px;border-radius:8px;background:#2a3550;color:#9db3de}.ptTag em.on{background:#3fd97a;color:#06200f}
 .ptPlus{position:absolute;z-index:4;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;background:rgba(16,32,66,.55);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55);cursor:pointer}
 .ptPlus:active{transform:translate(-50%,-50%) scale(.94)}
+#pfPop{position:fixed;inset:0;z-index:100002;display:none;align-items:center;justify-content:center;background:rgba(3,6,16,.78)}
+#pfPop .pc{position:relative;width:min(92vw,760px);max-height:92vh;overflow:auto;border-radius:22px;padding:18px 20px 16px;color:#fff;background:linear-gradient(160deg,#1b2f62,#0b1430 60%,#0a1024);box-shadow:inset 0 0 0 2px rgba(255,210,58,.55),0 20px 60px rgba(0,0,0,.6)}
+#pfPop .x{position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:22px;font-weight:900}
+#pfPop .hd{display:flex;gap:16px;align-items:center}
+#pfPop .av{width:96px;height:96px;border-radius:22px;overflow:hidden;flex:none;box-shadow:0 0 0 3px #ffd23a;background:#0b1730;display:flex;align-items:center;justify-content:center}
+#pfPop .av img{width:100%;height:100%;object-fit:cover}#pfPop .av .pvi{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#pfPop .nm{font-size:28px;font-weight:900;line-height:1.1}#pfPop .sub{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+#pfPop .chip{padding:4px 10px;border-radius:10px;font-size:13px;font-weight:800;background:rgba(255,255,255,.1)}#pfPop .chip.lv{background:#ffd23a;color:#1a0d00}
+#pfPop .st{display:flex;align-items:center;gap:6px;font-size:13px;color:#9db3de;margin-top:6px}
+#pfPop .sec{margin:16px 0 8px;font-size:14px;font-weight:900;color:#ffd23a}
+#pfPop .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#pfPop .tc{border-radius:14px;padding:8px 6px;text-align:center;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#pfPop .tc small{display:block;font-size:11px;color:#9db3de;font-weight:800}#pfPop .tc b{display:block;font-size:13px;margin-top:2px}#pfPop .tc i{font-style:normal;font-size:11px;color:#ffd23a}
+#pfPop .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#pfPop .sb{border-radius:12px;padding:8px 4px;text-align:center;background:rgba(255,255,255,.06)}#pfPop .sb b{display:block;font:900 20px Oswald,sans-serif}#pfPop .sb small{font-size:11px;color:#9db3de}
+#pfPop .btns{display:flex;gap:8px;margin-top:16px}#pfPop .btns button{flex:1;height:48px;border-radius:14px;font-size:16px;font-weight:900;color:#1a0d00;background:linear-gradient(#ffe066,#ffb02e)}
+#pfPop .btns button.g{color:#fff;background:#24345c}#pfPop .note{margin-top:10px;font-size:12px;color:#9db3de;text-align:center}
 #ptyBar{position:absolute;left:590px;top:104px;width:146px;box-sizing:border-box;z-index:6;display:none;flex-direction:column;gap:4px;padding:8px 10px;border-radius:14px;background:linear-gradient(90deg,rgba(10,20,44,.94),rgba(16,32,66,.88));box-shadow:inset 0 0 0 2px #ffd23a,0 6px 18px rgba(0,0,0,.35);color:#fff;font-size:12px}
 #ptyBar b{font-size:13px;color:#ffd23a}#ptyBar .pm{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden}#ptyBar .pm i{font-style:normal;color:#9db3de}#ptyBar button{margin-top:2px;height:26px;border-radius:8px;background:#24345c;color:#fff;font-size:12px;font-weight:800}
 #frdBtn{left:606px;top:12px;width:168px;height:84px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:18px;text-align:left;background:linear-gradient(90deg,rgba(10,20,44,.92),rgba(16,32,66,.85));box-shadow:inset 0 0 0 2px var(--ln),0 6px 18px rgba(0,0,0,.35)}
@@ -596,7 +613,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 <script src="player.js?v=56"></script>
 <script src="vxecon.js?v=63"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="vxnet.js?v=59"></script>
+<script src="vxnet.js?v=60"></script>
 <script>
 /* ★ 온라인 서버는 Supabase 예요. 주소와 키는 vxnet.js 맨 위(VX_SUPA)에 넣어요 */
 /* 로그인 화면: false면 숨기고 익명 계정으로 온라인을 해요. 출시 때 true로 바꾸세요 (Supabase에서 Email 로그인을 켜고 Confirm email은 꺼 두세요) */
@@ -673,7 +690,7 @@ $('cards').onclick=e=>{const b=e.target.closest('.cd');if(!b)return;const m=MODE
 (function(){try{const sn=localStorage.getItem('ss_nick');if(sn)$('nm').textContent=sn;}catch(e){}})();
 function dest(m){if(m.k==='shoot')return 'prac';if(m.k==='gk')return 'gk';if(m.k==='tut')return 'tut';return (m.tab===1||m.rk)?'online':'solo';}
 let ifr=null,kitHex='2f56d6';
-function closeGame(){try{window.VXN&&VXN.rkClose&&VXN.rkClose();}catch(e){}try{window.vxFrState&&vxFrState('lobby');}catch(e){}if(ifr){try{rkLeaveCheck(true);}catch(e){}try{ifr.contentWindow.__vxLeave&&ifr.contentWindow.__vxLeave();}catch(e){}ifr.remove();ifr=null;try{localStorage.setItem('vx_last','null');}catch(e){}}window.__pause=false;wakeOff();renderCareer();setTimeout(lbgm,300);}
+function closeGame(){try{window.VXN&&VXN.rkClose&&VXN.rkClose();}catch(e){}try{window.vxProfPush&&vxProfPush();}catch(e){}try{window.vxFrState&&vxFrState('lobby');}catch(e){}if(ifr){try{rkLeaveCheck(true);}catch(e){}try{ifr.contentWindow.__vxLeave&&ifr.contentWindow.__vxLeave();}catch(e){}ifr.remove();ifr=null;try{localStorage.setItem('vx_last','null');}catch(e){}}window.__pause=false;wakeOff();renderCareer();setTimeout(lbgm,300);}
 function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   closeGame();
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
@@ -1602,27 +1619,84 @@ function ptFollow(p){if(typeof ifr!=='undefined'&&ifr)closeGame();
 function stTxt(uid){const o=ON[uid];return o?(o.st==='game'?'<i class="fon g"></i>경기 중':'<i class="fon"></i>로비에 있어요'):'<i class="foff"></i>오프라인';}
 function render(){const ok=FL.filter(f=>f.kind==='ok').sort((a,b)=>(ON[b.uid]?1:0)-(ON[a.uid]?1:0)),inn=FL.filter(f=>f.kind==='in'),out=FL.filter(f=>f.kind==='out');
   $('frL').innerHTML='<div class="frme"><small>내 닉네임</small><b>'+E(myNick())+'</b><small>친구가 이 이름으로 찾아요</small></div>'
-    +'<div class="frsec">친구 추가</div><input class="cin" id="frQ" maxlength="10" placeholder="친구 닉네임" autocomplete="off"><button class="cbtn" id="frAdd">친구 요청 보내기</button><p class="frmsg" id="frMsg"></p>'
+    +'<div class="frsec">친구 추가</div><input class="cin" id="frQ" maxlength="10" placeholder="친구 닉네임" autocomplete="off"><button class="cbtn" id="frAdd">찾아보기 · 정보 보고 친구 요청</button><p class="frmsg" id="frMsg"></p>'
     +'<div class="frsec">받은 요청 '+(inn.length?'<em>'+inn.length+'</em>':'')+'</div>'
-    +(inn.length?inn.map(f=>'<div class="crow"><span class="nm">'+E(f.nick)+'</span><button data-ok="'+f.uid+'">수락</button><button class="nb" data-del="'+f.uid+'">거절</button></div>').join(''):'<div class="frnone">받은 요청이 없어요</div>');
+    +(inn.length?inn.map(f=>'<div class="crow"><span class="nm" data-pf="'+f.uid+'" style="cursor:pointer">'+E(f.nick)+'<small>정보 보기</small></span><button data-ok="'+f.uid+'">수락</button><button class="nb" data-del="'+f.uid+'">거절</button></div>').join(''):'<div class="frnone">받은 요청이 없어요</div>');
   $('frR').innerHTML='<div class="frsec">내 친구 '+ok.length+'명 <small>· 접속 '+ok.filter(f=>ON[f.uid]).length+'명</small></div>'
-    +(ok.length?ok.map(f=>'<div class="crow"><span class="ce" style="background:linear-gradient(160deg,#2f56d6,#0b1730)">'+(window.VXI?VXI.icon('run',''):'')+'</span><span class="nm">'+E(f.nick)+'<small>'+stTxt(f.uid)+'</small></span>'
+    +(ok.length?ok.map(f=>'<div class="crow"><span class="ce" data-pf="'+f.uid+'" style="background:linear-gradient(160deg,#2f56d6,#0b1730);cursor:pointer">'+(window.VXI?VXI.icon('run',''):'')+'</span><span class="nm" data-pf="'+f.uid+'" style="cursor:pointer">'+E(f.nick)+'<small>'+stTxt(f.uid)+' · 정보 보기</small></span>'
       +(ON[f.uid]&&ON[f.uid].st!=='game'?'<button data-inv="'+f.uid+'">파티 초대</button>':'')+'<button class="nb" data-rm="'+f.uid+'">삭제</button></div>').join(''):'<div class="cmsg">아직 친구가 없어요<br>왼쪽에서 닉네임으로 친구를 추가해 보세요</div>')
     +(out.length?'<div class="frsec">보낸 요청</div>'+out.map(f=>'<div class="crow"><span class="nm">'+E(f.nick)+'<small>수락 기다리는 중</small></span><button class="nb" data-del="'+f.uid+'">취소</button></div>').join(''):'');
   $('frAdd').onclick=add;$('frQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();}};
   if(window.VXI)VXI.fix($('frdV'));}
 async function add(){if(busy)return;const n=$('frQ').value.trim();const m=$('frMsg');
   if(!/^[0-9A-Za-z가-힣_]{2,10}$/.test(n)){m.textContent='닉네임을 정확히 써 주세요';return;}
+  if(n.toLowerCase()===myNick().toLowerCase()){m.textContent='내 닉네임이에요';return;}
   busy=true;m.textContent='찾는 중...';
-  try{const r=await VXN.friendReq(n);m.textContent={sent:n+' 님에게 친구 요청을 보냈어요',ok:n+' 님과 친구가 됐어요!',nouser:'그 닉네임을 가진 사람이 없어요',self:'내 닉네임이에요',already:'이미 친구이거나 요청을 보냈어요',full:'친구는 100명까지예요'}[r]||r;
-    if(r==='sent'||r==='ok'){try{VXE.sfx('reward');}catch(e){}$('frQ').value='';await load();}}
+  try{const P=await VXN.profByNick(n);busy=false;if(!P){m.textContent='그 닉네임을 가진 사람이 없어요';return;}m.textContent='';pfShow(P.uid,P.nick,P);return;}
+  catch(e){busy=false;m.textContent='찾지 못했어요 · '+(e.msg||e.code||'');return;}
+}
+async function sendReq(n){if(busy)return;const m=$('frMsg')||{};busy=true;
+  try{const r=await VXN.friendReq(n);m.textContent={sent:n+' 님에게 친구 요청을 보냈어요',ok:n+' 님과 친구가 됐어요!',nouser:'그 닉네임을 가진 사람이 없어요',self:'내 닉네임이에요',already:'이미 친구이거나 요청을 보냈어요',full:'친구는 100명까지예요'}[r]||r;toast(m.textContent,2200);
+    if(r==='sent'||r==='ok'){try{VXE.sfx('reward');}catch(e){}if($('frQ'))$('frQ').value='';await load();}}
   catch(e){m.textContent='요청하지 못했어요 · '+(e.msg||e.code||'');}busy=false;}
+/* ===== 프로필 카드 (브롤·모배처럼): 닉네임 · 레벨 · 칭호 · 클럽 · 모드별 티어 · 기록 ===== */
+function profData(){let c={};try{c=JSON.parse(localStorage.getItem('vx_career')||'{}')||{};}catch(e){}
+  let av=null;try{av=JSON.parse(localStorage.getItem('vx_avatar')||'null');}catch(e){}
+  if(!av||av.t==='me'){const f=window.vxFace&&vxFace();av=f?{t:'img',d:f}:{t:'me'};}
+  const rk={};for(const k of VXE.RKS){const R=VXE.rank(k);rk[k]={pt:R.pt|0,best:R.best|0,pl:VXE.placing(R)?(R.pl|0):-1,n:R.n|0,w:R.w|0};}
+  let C=null;try{C=JSON.parse(localStorage.getItem('vx_club')||'null');}catch(e){}const hn=VXE.honor('tp');
+  return {nick:myNick(),lv:VXE.accLevel().lv,tt:hn.tt|0,tro:hn.tr|0,av,lk:typeof look==='object'?look:null,rk,
+    rec:{n:c.n|0,w:c.w|0,d:c.d|0,l:c.l|0,g:c.g|0,a:c.a|0,mvp:c.mvp|0,rs:+c.rs||0,on:c.on|0,ow:c.ow|0},club:C&&C.id?{nm:C.nm,em:C.em|0,c:C.c|0}:null};}
+let profSig='';
+async function profPush(){if(!(window.VXN&&VXN.ok()))return;let d;try{d=profData();}catch(e){return;}const sg=JSON.stringify(d);if(sg===profSig)return;
+  try{await VXN.profPut(d);profSig=sg;}catch(e){console.warn('프로필 올리기',e);}}
+window.vxProfPush=()=>setTimeout(profPush,1500);
+const RKN={tp:'3인칭 5대5',fp:'1인칭 5대5',tp3:'3인칭 3대3',fp3:'1인칭 3대3'};
+async function pfShow(uid,nick,pre){let el=$('pfPop');if(!el){el=document.createElement('div');el.id='pfPop';document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el)el.style.display='none';});}
+  el.innerHTML='<div class="pc"><div class="note">정보 불러오는 중…</div></div>';el.style.display='flex';
+  const me=VXN.uid();let P=pre||null,err=pre&&pre.err||'';
+  if(uid===me)P={data:profData(),at:new Date().toISOString()};
+  else if(!P){try{P=await VXN.profGet(uid);}catch(e){err=e.code||'x';}}
+  const d=(P&&P.data)||{},nm=nick||d.nick||'PLAYER',f=FL.find(x=>x.uid===uid),o=ON[uid],r=d.rec||{};
+  const avh=d.av&&(d.av.t==='img'||d.av.t==='p')&&window.avHTML41?avHTML41(d.av):'<div class="pvi">'+(window.VXI?VXI.icon('face',''):'')+'</div>';
+  const st=uid===me?'<i class="fon"></i>나':o?(o.st==='game'?'<i class="fon g"></i>경기 중':'<i class="fon"></i>접속 중'):'<i class="foff"></i>오프라인'+(P&&P.at?' · 마지막 '+new Date(P.at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}):'');
+  let h='<div class="pc"><button class="x" id="pfX">×</button><div class="hd"><div class="av">'+avh+'</div><div><div class="nm">'+E(nm)+'</div><div class="sub">'
+    +(d.lv?'<span class="chip lv">Lv.'+(d.lv|0)+'</span>':'')+(d.tt&&VXE.TITLES[d.tt]?'<span class="chip">'+E(VXE.TITLES[d.tt])+'</span>':'')
+    +(d.club?'<span class="chip">클럽 · '+E(d.club.nm)+'</span>':'')+(d.tro?'<span class="chip">트로피 '+(d.tro|0)+'</span>':'')+'</div><div class="st">'+st+'</div></div></div>';
+  if(!P||!P.data){h+='<div class="note" style="margin-top:18px">'+(err?'상세 정보는 서버에 프로필 표(vx_prof)를 만들어야 보여요':'이 사람은 아직 정보를 올리지 않았어요 · 접속하면 자동으로 보여요')+'</div>';}
+  else{h+='<div class="sec">경쟁전 티어</div><div class="tiers">';
+    for(const k of ['tp','fp','tp3','fp3']){const x=d.rk&&d.rk[k];
+      if(!x||(!(x.n|0)&&!(x.pt|0)))h+='<div class="tc"><small>'+RKN[k]+'</small><div style="height:54px;display:flex;align-items:center;justify-content:center;color:#5b6b8f;font-size:12px">기록 없음</div></div>';
+      else if((x.pl|0)>=0)h+='<div class="tc"><small>'+RKN[k]+'</small><div style="height:54px;display:flex;align-items:center;justify-content:center;font:900 22px Oswald,sans-serif;color:#ffd23a">'+(x.pl|0)+'/'+VXE.PLN+'</div><b>배치고사</b></div>';
+      else{const pt=x.pt|0;h+='<div class="tc"><small>'+RKN[k]+'</small>'+VXE.emblem(VXE.tierOf(pt),VXE.divOf(pt),54)+'<b>'+VXE.tierName(pt)+'</b><i>'+pt+'점'+(x.n?' · '+Math.round((x.w|0)/x.n*100)+'%':'')+'</i></div>';}}
+    const n=r.n|0;h+='</div><div class="sec">경기 기록</div><div class="stats">'
+      +[['경기',n],['승률',n?Math.round((r.w|0)/n*100)+'%':'-'],['골',r.g|0],['도움',r.a|0],['MVP',r.mvp|0],['평균 평점',n&&r.rs?(r.rs/n).toFixed(1):'-']].map(x=>'<div class="sb"><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join('')+'</div>';}
+  h+='<div class="btns">';
+  if(uid!==me){
+    if(f&&f.kind==='ok'){if(o&&o.st!=='game')h+='<button data-pa="inv">파티 초대</button>';h+='<button class="g" data-pa="rm">친구 삭제</button>';}
+    else if(f&&f.kind==='in')h+='<button data-pa="ok">친구 수락</button><button class="g" data-pa="del">거절</button>';
+    else if(f&&f.kind==='out')h+='<button class="g" data-pa="del">요청 취소</button>';
+    else h+='<button data-pa="req">친구 요청 보내기</button>';}
+  h+='<button class="g" data-pa="close">닫기</button></div></div>';
+  el.innerHTML=h;if(window.VXI)VXI.fix(el);
+  el.querySelector('#pfX').onclick=()=>{el.style.display='none';};
+  el.querySelectorAll('[data-pa]').forEach(b=>b.onclick=async()=>{const a=b.dataset.pa;
+    if(a==='close'){el.style.display='none';return;}
+    try{if(a==='req'){await sendReq(nm);}
+      else if(a==='inv'){invite(uid);}
+      else if(a==='ok'){await VXN.friendOk(uid);toast(nm+' 님과 친구가 됐어요!');}
+      else if(a==='del'){await VXN.friendDel(uid);}
+      else if(a==='rm'){vxAsk(E(nm)+' 님을 친구에서 삭제할까요?','삭제','취소',async()=>{try{await VXN.friendDel(uid);}catch(e){}el.style.display='none';load();});return;}
+    }catch(e){toast('처리하지 못했어요 · 잠시 뒤 다시');}
+    el.style.display='none';load();});}
+window.vxProfile=pfShow;
 function openFr(){$('frdV').style.display='block';$('frWal').innerHTML=typeof walHTML==='function'?walHTML():'';
   if(!(window.VXN&&VXN.ok())){$('frL').innerHTML='';$('frR').innerHTML='<div class="cmsg">친구는 온라인에 연결돼야 쓸 수 있어요<br><small class="dg">원인 확인 중…</small></div>';vxDiagFill();return;}
   render();load();goOnline();}
 try{$('frdBtn').querySelector('.fic').innerHTML=window.VXI?VXI.icon('crowd',''):'';}catch(e){}
 $('frdBtn').onclick=openFr;$('frdV').querySelector('[data-x]').onclick=()=>{$('frdV').style.display='none';};
-$('frdV').addEventListener('click',async e=>{const b=e.target.closest('[data-ok],[data-del],[data-rm],[data-inv]');if(!b)return;
+$('frdV').addEventListener('click',async e=>{const pf=e.target.closest('[data-pf]');if(pf){const f=FL.find(x=>x.uid===pf.dataset.pf);pfShow(pf.dataset.pf,f&&f.nick);return;}
+  const b=e.target.closest('[data-ok],[data-del],[data-rm],[data-inv]');if(!b)return;
   try{if(b.dataset.ok){await VXN.friendOk(b.dataset.ok);try{VXE.sfx('reward');}catch(_){}toast('친구가 됐어요!');}
     else if(b.dataset.del)await VXN.friendDel(b.dataset.del);
     else if(b.dataset.rm){const f=FL.find(x=>x.uid===b.dataset.rm);vxAsk((f?E(f.nick)+' 님을 ':'')+'친구에서 삭제할까요?','삭제','취소',async()=>{try{await VXN.friendDel(b.dataset.rm);}catch(e){}load();});return;}
@@ -1632,7 +1706,7 @@ $('frdV').addEventListener('click',async e=>{const b=e.target.closest('[data-ok]
 // 경기 중/로비 표시
 window.vxFrState=st=>{if(onl)onl.set({st,nick:myNick()});};
 // 시작할 때: 접속 표시 켜고 목록 불러오기 · 1분마다 새로고침
-(window.vortexAuthReady||Promise.resolve()).then(u=>{if(!u)return;load();setTimeout(goOnline,800);setInterval(load,60000);});
+(window.vortexAuthReady||Promise.resolve()).then(u=>{if(!u)return;load();setTimeout(goOnline,800);setInterval(load,60000);setTimeout(profPush,4000);setInterval(profPush,120000);});
 })();
 
 /* ===== 경쟁전 랭크 화면 (모바일 배그 스타일) ===== */
@@ -1765,6 +1839,7 @@ window.avHTML41=a=>avHTML(a);function avHTML(a){a=a||avatar();
   if(a.t==='p'){const p=AVP[a.i|0]||AVP[0];return '<div class="pvi" style="background:linear-gradient(160deg,'+p[1]+',#0b1730)">'+IC(p[0])+'</div>';}
   if(!faceURL&&Date.now()-faceT>1500){faceT=Date.now();faceURL=faceSnap();}
   return faceURL?'<img src="'+faceURL+'" alt="">':'<div class="pvi">'+IC('face')+'</div>';}
+window.vxFace=()=>{if(!faceURL)faceURL=faceSnap();return faceURL;};
 window.vxAvatarRefresh=()=>{faceURL=null;faceT=0;setTimeout(()=>{faceURL=faceSnap();lobby41();},120);};
 
 /* ---------- 로비 칩 · 카드 ---------- */
