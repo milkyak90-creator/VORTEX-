@@ -820,7 +820,7 @@ window.PTV=(function(){
     for(let i=0;i<4;i++){const s=S[i],m=M[i];
       if(m){model(i);const k=JSON.stringify([m.lk,m.nick]);if(k!==s.key){s.key=k;dress(s,m.lk,m.nick);}s.H.root.visible=true;
         s.tg.innerHTML='<b>'+(m.lead?'★ ':'')+E(m.nick)+'</b><i>'+E(m.tn||'')+'</i>'+(m.lead?'<em class="on">파티장</em>':'<em class="'+(m.ready?'on':'')+'">'+(m.ready?'준비 완료':'준비 중')+'</em>');s.tg.style.display='flex';s.pl.style.display='none';}
-      else{if(s.H)s.H.root.visible=false;s.tg.style.display='none';s.pl.style.display=canInv&&i===M.length&&i<2?'flex':'none';}}}
+      else{if(s.H)s.H.root.visible=false;s.tg.style.display='none';s.pl.style.display=canInv&&i<2?'flex':'none';}}}
   function frame(t){if(!on||!R2)return;for(let i=0;i<4;i++){const s=S[i];if(!s.H||!s.H.root.visible)continue;s.H.body.position.y=Math.sin(t*2.2+i*1.3)*.006;s.H.head.rotation.y=Math.sin(t*.8+i)*.2;}
     R2.render(sc2,cam2);}
   return {update,frame,size};})();
