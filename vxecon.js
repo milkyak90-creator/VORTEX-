@@ -234,7 +234,7 @@ const PLN=5,PLB=[0,120,280,480,720,1000];
 const placing=R=>(R.pl|0)<PLN;
 /* 탈주: 경쟁전 중에 나가면 패배 처리 · 1·2번째는 경고, 3번째 3분, 4번째부터 5분 금지 (5판 끝까지 하면 다시 3분부터) · 경쟁전은 선수 레벨 5부터 */
 const RK_LV=5,LEAVE_FORGIVE=5;
-/* 매칭: 티어대별로 방을 나눠요 (0 유스~프로 · 1 스타~월드클래스 · 2 레전드~) · 높을수록 사람을 더 오래 기다려요 */
+/* 매칭: 모든 티어가 한 대기열 · 티어대(0 유스~프로 · 1 스타~월드클래스 · 2 레전드~)가 높을수록 사람을 더 오래 기다려요 */
 function rkBand(v){const t=tierOf(rank(v).pt|0);return t>=7?2:t>=4?1:0;}
 const rkWait=b=>[60,90,120][b|0]||60;
 function rkBan(){const b=J('vx_rk_ban');return b&&b.u>Date.now()?b.u-Date.now():0;}

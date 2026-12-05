@@ -1565,7 +1565,7 @@ async function join(roomName){
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=57"></script>
+<script src="vxecon.js?v=58"></script>
 <script>
 (function(){
 'use strict';
@@ -2615,7 +2615,7 @@ function lobbyReady(dt){
   lobbyInfo.rk=0;
   return list.length>0&&(picked===list.length||lobbyT>25)&&slotPeer.some(Boolean);
 }
-function rkWaitSec(){const m=/^rkf?-b(\d)-/.exec(net.code||'');const b=m?+m[1]:0;try{if(window.VXE&&VXE.rkWait)return VXE.rkWait(b);}catch(e){}return [60,90,120][b]||60;}
+function rkWaitSec(){try{if(window.VXE&&VXE.rkWait)return VXE.rkWait(VXE.rkBand(net.view||'tp'));}catch(e){}return 60;}   // 방장(호스트) 티어 기준: 높을수록 오래 기다림
 function newMatch(){aiLvSet();applyTeamLays();try{if(!practice&&!tut)$('qcBtn').classList.remove('hidden');}catch(e){}if(window.VXE)VXE.musicStop(0.3);bgmBack();statReset();goalLog.length=0;HLS.length=0;HLP.pend=null;pickEnv();for(const q of players){q.stam=1;q.tired=false;q.sprinting=false;}score=[0,0];clockT=0;lastMin=-1;matchNo++;half=1;koPk=null;koET=false;penRun=false;firstKick=Math.random()<0.5?0:1;kickoff(firstKick,'전반전 킥오프!');drawScreen(0);}
 function give(p,hands){
   statOwn(p);p.setPiece=false;
