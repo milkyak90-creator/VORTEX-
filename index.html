@@ -678,7 +678,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=58"></script>
-<script src="vxecon.js?v=96"></script>
+<script src="vxecon.js?v=97"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=66"></script>
 <script>
@@ -765,7 +765,7 @@ function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
-  ifr.src='game.html?v=122';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
+  ifr.src='game.html?v=123';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
   wakeOn();
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||!ifr||e.source!==ifr.contentWindow)return;if(e.data&&e.data.starLobby)closeGame();});
@@ -1363,6 +1363,12 @@ function lcPose(p,cs){const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
       r.armL.a.rotation.set(-1.55,0,0.2);r.armL.b.rotation.x=0;r.armR.a.rotation.set(-1.55+pull*0.2,0,-0.2-pull*0.6);r.armR.b.rotation.x=-2.2*pull;
       if(shot){r.armR.a.rotation.set(-0.4,0,-1.4);r.armR.b.rotation.x=-0.2;}
       r.legL.a.rotation.x=-0.25;r.legR.a.rotation.x=0.3;r.legR.b.rotation.x=0.2;
+    }else if(cs.st===12){  // 찰칵: 멈춰 서서 살짝 앉고 두 손으로 얼굴 앞에 사각 카메라를 만들어 '찰칵'
+      const hd=p.head,u=clamp(t/0.4,0,1),cl=t>0.9?Math.max(0,1-Math.abs(((t-0.9)%1.1)-0.08)/0.08):0;   // 1.1초마다 셔터
+      body.rotation.set(0.12*u,0,0);body.position.y=-0.16*u;p.root.position.y=0;
+      r.legL.a.rotation.x=-0.55*u;r.legR.a.rotation.x=-0.35*u;r.legL.b.rotation.x=0.95*u;r.legR.b.rotation.x=0.75*u;
+      r.armL.a.rotation.set(-1.25*u,0,0.55*u);r.armR.a.rotation.set(-1.25*u,0,-0.55*u);r.armL.b.rotation.set(-1.15*u,0,-0.9*u);r.armR.b.rotation.set((-1.15-0.35*cl)*u,0,0.9*u);   // 오른손 검지로 셔터
+      if(hd)hd.rotation.set(-0.05*u,0.12*u,0);
     }else if(cs.st===11){  // 포효: 관중석으로 달려가며 두 손으로 머리를 계속 내려침 · 소리치며 몸을 들썩
       const hd=p.head,w=t,rn=cs.run?1:0.35,rp=w*10.5;
       p.root.position.y=Math.abs(Math.sin(rp))*0.1*rn;r.legL.a.rotation.x=Math.sin(rp)*0.85*rn;r.legR.a.rotation.x=-Math.sin(rp)*0.85*rn;r.legL.b.rotation.x=0.25+Math.max(0,-Math.sin(rp))*1.2*rn;r.legR.b.rotation.x=0.25+Math.max(0,Math.sin(rp))*1.2*rn;
