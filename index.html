@@ -616,8 +616,8 @@ const TABS=[['⚽','AI 대전'],['🌐','일반전'],['🏆','경쟁전'],['🎯
 const MODES=[
 {n:5,tab:0,e:'⚽',t:'AI와 연습',d:'빈 자리는 AI가 채워요. 포지션은 경기 전에 골라요.',k:'m'},
 {n:3,tab:0,e:'⚽',t:'AI와 연습',d:'작은 경기장에서 3 대 3. 짧고 빠른 경기예요.',k:'m'},
-{n:5,tab:1,e:'🌐',t:'일반전',d:'방 코드로 친구와 함께. 빈 자리는 AI가 채워요.',k:'m'},
-{n:3,tab:1,e:'🌐',t:'일반전',d:'방 코드로 친구와 3 대 3. 6명이면 꽉 차요.',k:'m'},
+{n:5,tab:1,e:'🌐',t:'일반전',d:'빠른 매칭은 사람만 · 10명이 모이면 시작해요. 친구와는 방 코드로.',k:'m'},
+{n:3,tab:1,e:'🌐',t:'일반전',d:'빠른 매칭은 사람만 · 6명이 모이면 시작해요. 친구와는 방 코드로.',k:'m'},
 {n:5,tab:2,e:'🏆',t:'경쟁전',d:'이기면 점수가 올라 티어가 올라가요. 시즌이 끝나면 티어 트로피를 받아요.',k:'m',rk:1},
 {n:3,tab:2,e:'🏆',t:'경쟁전',d:'3 대 3 경쟁전. 이기면 점수가 올라 티어가 올라가요.',k:'m',rk:1},
 {n:0,tab:3,e:'🎯',t:'슛 연습',d:'혼자 슛 감각을 끌어올려요.',k:'shoot'},
@@ -669,7 +669,7 @@ function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
-  ifr.src='game.html?v=64';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
+  ifr.src='game.html?v=65';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
   wakeOn();
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||!ifr||e.source!==ifr.contentWindow)return;if(e.data&&e.data.starLobby)closeGame();});

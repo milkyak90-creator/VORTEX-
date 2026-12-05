@@ -2610,9 +2610,11 @@ function lobbyReady(dt){
   lobbyInfo=[picked,list.length];
   if(picked>0||net.ranked)lobbyT+=dt;   // 경쟁전은 들어오자마자 기다림 시작
   if(net.ranked&&list.length<TS*2){   // 경쟁전: 티어대에 따라 60~120초 동안 사람을 기다렸다가 빈 자리는 AI로
-    const RW=rkWaitSec();lobbyInfo.rk=Math.max(0,Math.ceil(RW-lobbyT));
+    const RW=rkWaitSec();lobbyInfo[2]=Math.max(0,Math.ceil(RW-lobbyT));
     return list.length>0&&lobbyT>RW&&(picked===list.length||lobbyT>RW+15)&&slotPeer.some(Boolean);}
-  lobbyInfo.rk=0;
+  lobbyInfo[2]=0;lobbyInfo[3]=0;
+  if(!net.ranked&&net.code==='random'){   // 일반전 빠른 매칭: 사람만 · 꽉 찰 때까지 기다림 (AI 없음)
+    lobbyInfo[3]=NF;if(list.length<NF)return false;}
   return list.length>0&&(picked===list.length||lobbyT>25)&&slotPeer.some(Boolean);
 }
 function rkWaitSec(){try{if(window.VXE&&VXE.rkWait)return VXE.rkWait(VXE.rkBand(net.view||'tp'));}catch(e){}return 60;}   // 방장(호스트) 티어 기준: 높을수록 오래 기다림
@@ -4087,7 +4089,7 @@ function applySnapshot(s,dt){
   if(!s||!Array.isArray(s.p)||s.p.length<NP*6)return;
   const fresh=s!==net.lastSnap;
   if(fresh){net.lastSnap=s;net.snapT=time;netBufPush(s);
-    if(Array.isArray(s.lb))lobbyInfo=[+s.lb[0]||0,+s.lb[1]||0];
+    if(Array.isArray(s.lb))lobbyInfo=[+s.lb[0]||0,+s.lb[1]||0,+s.lb[2]||0,+s.lb[3]||0];
     if(Array.isArray(s.en)){ENV.ph=clamp(+s.en[0]||0,0,2);ENV.rain=s.en[1]?1:0;}
     score=Array.isArray(s.sc)?s.sc.slice(0,2).map(n=>+n||0):score;clockT=+s.c||0;half=s.h===2?2:1;koWait=!!s.kw;koTeam=s.kt|0;gkHold=typeof s.gh==='number'?s.gh:-1;
     if(state!==s.s){if(s.s==='kickoff'&&state==='lobby'){state='kickoff';lineupIntro();}else if(s.s==='play'&&LU)luEnd();state=String(s.s);}
@@ -5083,8 +5085,8 @@ function updateHUD(dt){
   if(sv!==hudC.st){hudC.st=sv;hudSI.style.transform='scaleX('+sv+')';}
   if(scol!==hudC.sc){hudC.sc=scol;hudSI.style.background=scol;}
   if(run!==hudC.run){hudC.run=run;hudSp.classList.toggle('run',run);}
-  const m=curMin(),hk=state==='lobby'?1000+lobbyInfo[0]*64+lobbyInfo[1]+(lobbyInfo.rk|0)*4096:m*4+half+(extraLbl()||'');
-  if(hk!==lastHudMin){lastHudMin=hk;$('clock').textContent=state==='lobby'?(mode==='online'?(lobbyInfo.rk?`상대 찾는 중 · ${lobbyInfo.rk}초 뒤 빈 자리는 AI`:`대기 중 · ${lobbyInfo[0]}/${lobbyInfo[1]}명 선택`):'포지션 선택 대기'):(half===1?'전반 ':half===2?'후반 ':half===3?'연장 전반 ':'연장 후반 ')+(extraLbl()||m)+"'";}
+  const m=curMin(),hk=state==='lobby'?1000+lobbyInfo[0]*64+lobbyInfo[1]+(lobbyInfo[2]|0)*4096+(lobbyInfo[3]|0)*524288:m*4+half+(extraLbl()||'');
+  if(hk!==lastHudMin){lastHudMin=hk;$('clock').textContent=state==='lobby'?(mode==='online'?(lobbyInfo[2]?`상대 찾는 중 · ${lobbyInfo[2]}초 뒤 빈 자리는 AI`:lobbyInfo[3]&&lobbyInfo[1]<lobbyInfo[3]?`사람 모으는 중 · ${lobbyInfo[1]}/${lobbyInfo[3]}명 (꽉 차면 시작)`:`대기 중 · ${lobbyInfo[0]}/${lobbyInfo[1]}명 선택`):'포지션 선택 대기'):(half===1?'전반 ':half===2?'후반 ':half===3?'연장 전반 ':'연장 후반 ')+(extraLbl()||m)+"'";}
   if(half!==updateHUD.half){updateHUD.half=half;if(mySlot>=0){camDefault=sOf(mySlot<TS?0:1)>0?0:Math.PI;camYaw=camDefault;}}
   const scK=score[0]*10000+score[1];if(m!==lastMin||scK!==updateHUD.sc){lastMin=m;updateHUD.sc=scK;drawScreen(m);popNum($('s0'),score[0]);popNum($('s1'),score[1]);}
   const have=iOwn();
