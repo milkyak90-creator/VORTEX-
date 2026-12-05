@@ -594,7 +594,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=62"></script>
+<script src="vxecon.js?v=63"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=59"></script>
 <script>
@@ -1671,7 +1671,7 @@ async function renderBoard(v,R){
       if(!myNo){try{myNo=(await VXN.rankAbove(key,R.pt|0))+1;}catch(e){myNo=0;}}
       h+='<div id="lbMe">'+row(myNo,{nm:$('nm').textContent,pt:R.pt|0,t:R.tier,d:VXE.divOf(R.pt|0)},true).replace('<span class="no">-</span>','<span class="no" style="font-size:13px">100+</span>')+'</div>';
     }else h+='<div class="lbmsg" style="padding:12px">경쟁전을 한 판 하면 내 순위가 나와요</div>';
-    h+='<p class="hist" style="margin-top:8px">시즌 '+R.s+' · '+vname(v)+' 순위 · 30초마다 새로고침</p>';
+    h+='<p class="hist" style="margin-top:8px">'+VXE.seasonName(R.s)+' · '+vname(v.replace('3',''))+' '+(/3$/.test(v)?'3대3':'5대5')+' 순위 · 30초마다 새로고침</p>';
     box.innerHTML=h;
   }catch(e){console.warn('순위 불러오기 실패',e);box.innerHTML=rkTabsHTMLv()+'<div class="lbmsg">순위를 불러오지 못했어요<br><small class="dg">원인 확인 중…</small></div>';vxDiagFill();}
 }
@@ -1682,8 +1682,8 @@ function renderRank(){
     +'<div class="rkbar"><i style="width:0;background:linear-gradient(90deg,'+T.c2+','+T.c+')"></i></div>'
     +'<div class="nx"><span>'+(N?fmtN(N.from)+'':'')+'</span><span>'+(N?N.name+'까지 '+N.need+'점':'최고 티어 달성!')+'</span><span>'+(N?fmtN(N.to):'')+'</span></div>'
     +(VXE.promo(v)?'<div class="promo">🔥 승급전! '+VXE.promo(v).name+'까지 '+VXE.promo(v).need+'점 · 올라가면 보너스 🪙 '+fmtN(VXE.promo(v).bonus)+'</div>':'')
-    +'<div class="ss">시즌 '+R.s+' · '+VXE.daysLeft()+'일 남음</div>';
-  if(VXE.placing(R))$('rkL').innerHTML='<div class="emw" style="height:200px;display:flex;align-items:center;justify-content:center;font:900 64px Oswald,sans-serif;color:#ffd23a">'+(R.pl|0)+' / '+VXE.PLN+'</div><h2 style="color:#ffd23a">배치고사</h2><div style="display:flex;justify-content:center;margin:8px 0" id="rkPd">'+rkDots(R)+'</div><div class="ss" style="line-height:1.5">'+VXE.PLN+'판의 <b>실력</b>(경기 평점이 가장 크게 · 승패·MVP 조금)으로 시작 티어가 정해져요<br>평균 평점 7이면 루키 · 9면 세미프로 정도에서 시작 + 지난 시즌 점수 절반'+((R.pl|0)>0?'<br>지금까지 평균 평점 <b style="color:#ffd23a">'+VXE.placeAvg(R)+'</b>':'')+'</div><div class="ss">시즌 '+R.s+' · '+VXE.daysLeft()+'일 남음</div>';
+    +'<div class="ss">'+VXE.seasonName(R.s)+' · '+VXE.daysLeft()+'일 남음</div>';
+  if(VXE.placing(R))$('rkL').innerHTML='<div class="emw" style="height:200px;display:flex;align-items:center;justify-content:center;font:900 64px Oswald,sans-serif;color:#ffd23a">'+(R.pl|0)+' / '+VXE.PLN+'</div><h2 style="color:#ffd23a">배치고사</h2><div style="display:flex;justify-content:center;margin:8px 0" id="rkPd">'+rkDots(R)+'</div><div class="ss" style="line-height:1.5">'+VXE.PLN+'판의 <b>실력</b>(경기 평점이 가장 크게 · 승패·MVP 조금)으로 시작 티어가 정해져요<br>평균 평점 7이면 루키 · 9면 세미프로 정도에서 시작 + 지난 시즌 점수 절반'+((R.pl|0)>0?'<br>지금까지 평균 평점 <b style="color:#ffd23a">'+VXE.placeAvg(R)+'</b>':'')+'</div><div class="ss">'+VXE.seasonName(R.s)+' · '+VXE.daysLeft()+'일 남음</div>';
   requestAnimationFrame(()=>{const b=document.querySelector('#rkL .rkbar i');if(b)b.style.width=Math.round((N?N.frac:1)*100)+'%';});
   const wr=R.n?Math.round(R.w/R.n*100):0,best=VXE.TIERS[R.best|0];
   if(rkTab==='lb'){renderBoard(v,R);return;}
@@ -1774,7 +1774,7 @@ function lobby41(){
     const v=typeof view!=='undefined'?view:'tp',R0=VXE.rank(v),hn=VXE.honor(v),A=VXE.accLevel(),PS=VXE.pass();
     const CO=VXE.cos();q('avSm').className='av fr-'+CO.fr;q('ncard').className='a nc-'+CO.nc;q('avSm').innerHTML=avHTML();q('lvHex').textContent=A.lv;q('pNm').textContent=myName();
     q('pSub').innerHTML=VXE.emblem(R0.tier,VXE.divOf(R0.pt|0),30)+IC('trophy')+' '+fmt(hn.tr)+' <small>'+esc(VXE.tierName(R0.pt|0))+'</small>';
-    q('psLv').textContent=PS.lv;q('psSe').textContent=PS.s.replace(/^(\d+)-0?(\d+)$/,'$2월')+' · '+VXE.daysLeft()+'일';
+    q('psLv').textContent=PS.lv;q('psSe').textContent=PS.s.replace(/^(\d+)-0?(\d+)$/,'$2월')+' · '+VXE.monthLeft()+'일';
     let bar='';const seg=10,on=Math.round(PS.into/PS.need*seg);for(let i=0;i<seg;i++)bar+='<i class="'+(i<on?'on':'')+'"></i>';q('psBar').innerHTML=bar;
     q('psXp').textContent=PS.lv>=PS.max?'최고 레벨 달성!':fmt(PS.into)+' / '+fmt(PS.need)+' XP';
     q('passBtn').classList.toggle('dot',PS.ready>0);q('psDot').textContent=PS.ready;
@@ -1860,7 +1860,7 @@ function rwHTML(r){if(r.it)return IC('gift')+esc(r.n);if(r.d)return IC('gem')+r.
 function openPass(){open('passV');renderPass();}
 function renderPass(){
   q('psWal').innerHTML=walHTML();const PS=VXE.pass();
-  q('psL').innerHTML='<div style="font-size:15px;color:#9db3de;font-weight:700">'+PS.s.replace(/^(\d+)-0?(\d+)$/,'$1년 $2월')+' 시즌 · '+VXE.daysLeft()+'일 남음</div><div class="big">Lv '+PS.lv+'</div>'
+  q('psL').innerHTML='<div style="font-size:15px;color:#9db3de;font-weight:700">'+PS.s.replace(/^(\d+)-0?(\d+)$/,'$1년 $2월')+' 시즌 · '+VXE.monthLeft()+'일 남음</div><div class="big">Lv '+PS.lv+'</div>'
     +'<div class="lvbar" style="height:16px"><u style="width:'+Math.round(PS.into/PS.need*100)+'%;background:linear-gradient(90deg,#ffd23a,#ff8a2e)"></u></div><div style="font:700 16px Oswald,Noto Sans KR">'+(PS.lv>=PS.max?'최고 레벨!':fmt(PS.into)+' / '+fmt(PS.need)+' XP')+'</div>'
     +'<div class="kv2" style="margin-top:14px"><span>경기 승리</span><span>+120 XP</span></div><div class="kv2"><span>무승부 · 패배</span><span>+80 · +60 XP</span></div><div class="kv2"><span>골 (3골까지) · MVP</span><span>+20 · +40 XP</span></div><div class="kv2"><span>미션 보상 받기 · 경쟁전</span><span>+50 · +30 XP</span></div>'
     +'<button class="cbtn" id="psAll"'+(PS.ready?'':' disabled style="opacity:.5"')+'>'+(PS.ready?'받을 보상 '+PS.ready+'개 모두 받기':'레벨을 올리면 보상을 받아요')+'</button>';
