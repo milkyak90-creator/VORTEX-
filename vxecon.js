@@ -339,7 +339,7 @@ function stAward(v,sid,place,t,pt){const d=stData(),b=sid+'_'+v;if(d.chk[b])retu
   const cq=place>0&&place<=500&&t>=6;
   push('sn',{t,r:place>0?place:0,pt:pt|0,cq:cq?1:0});   // 시즌 끝 칭호: 모드 · 티어 · 순위 한 줄
   if(cq)push('cq',{r:place});   // 그라운드 킹 횟수 세기용
-  d.got=d.got.slice(-60);S('vx_stt',d);if(add.length)changed();return add.map(stOne);}
+  d.got=d.got.slice(-60);S('vx_stt',d);if(add.length)changed();return add.map(stOne).filter(Boolean);}
 function stOne(g){const S2='S'+(g.n|0)+' '+(STS[g.v]||'')+' ';
   if(g.k==='sn'){const t=g.t|0,tn=g.cq?'그라운드 킹':(g.pt?tierName(g.pt|0):TIERS[t].n),r=g.r|0,
       gr=g.cq?6:(r>0&&r<=100)?5:t>=8?4:t>=6?3:t>=4?2:1;
