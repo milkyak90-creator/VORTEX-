@@ -1565,7 +1565,7 @@ async function join(roomName){
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=59"></script>
+<script src="vxecon.js?v=60"></script>
 <script>
 (function(){
 'use strict';
@@ -2303,7 +2303,7 @@ function pushEv(kind,team,text){if(net.predicting)return;evN++;ev=[evN,kind,team
 function showEv(e){
   const [,kind,team,text]=e;
   if(kind==='goal'){celeb={team:team,name:String(text||'').trim(),t0:time};celeb.sc=players.find(q=>q.team===team&&q.nm===celeb.name)||null;if(celeb.sc&&celeb.sc.fxL&&celeb.sc.fxL.gx!=='none')setTimeout(()=>gxRun(celeb&&celeb.sc&&celeb.sc.fxL?celeb.sc.fxL.gx:'none'),120);if(celeb.sc&&celeb.sc===me()){celeb.st=celebPick;showCelebUI();}else celeb.st=Math.floor(Math.random()*3);$('gcName').textContent=text;$('gcSide').style.background=team===0?'#a8283f':'#2f56d6';try{$('gcSide').innerHTML=gcPic(celeb.sc);}catch(e){bad(e);}$('goalCard').classList.add('show');sCheer();sWhistle(1);goalLog.push({team:team,name:String(text||'').trim(),min:curMin()});goalFx(team);}
-  else if(kind==='ko'){try{if(mode==='online'&&net.ranked)localStorage.setItem('vx_rk_live',JSON.stringify({v:net.view,t:Date.now()}));}catch(e){}hideStats();R.buf.length=0;R.last=-1;$('goalCard').classList.remove('show');$('c').classList.remove('gray');$('endBox').classList.add('hidden');$('goalBig').classList.remove('show');toast(text);kickoffFx(text);}
+  else if(kind==='ko'){try{if(mode==='online'&&net.ranked)localStorage.setItem('vx_rk_live',JSON.stringify({v:net.view+(TS===3?'3':''),t:Date.now()}));}catch(e){}hideStats();R.buf.length=0;R.last=-1;$('goalCard').classList.remove('show');$('c').classList.remove('gray');$('endBox').classList.add('hidden');$('goalBig').classList.remove('show');toast(text);kickoffFx(text);}
   else if(kind==='end'){sWhistle(3,true);showEnd();}
   else if(kind==='half'){sWhistle(2,true);toast(text,3500);banner('HALF TIME',score[0]+' : '+score[1],2600);}
   else if(kind==='add'){toast('⏱ '+text,2600);}
@@ -2341,7 +2341,7 @@ function careerRecord(){
         // 팀 평균 점수 (사람만): 우리 팀 vs 상대 팀 → 점수 보정
         const avg=tm=>{let s=0,n=0;for(let i=0;i<NF;i++){const q=players[i];if(q.team!==tm||!(i===mySlot||slotPeer[i]))continue;const h=honorOf(q);if(h&&typeof h.rp==='number'){s+=h.rp;n++;}}return n?s/n:null;};
         const mine=avg(t),opp=avg(1-t);
-        try{localStorage.removeItem('vx_rk_live');}catch(e){}const rr=VXE.rankRecord(res,{mvp:isMvp,aiOnly:!hum,mine,opp},net.view);HE.rd=rr.d;HE.rn=rr.placing&&!rr.done?'배치고사 '+rr.pl+'/'+VXE.PLN:rr.name;msg+=' · '+(net.view==='fp'?'1인칭':'3인칭')+' 경쟁전 '+(rr.d>=0?'+':'')+rr.d+'점 ('+rr.name+' '+rr.pt+'점)';setTimeout(()=>rankResult(rr),2400+mvD);}
+        try{localStorage.removeItem('vx_rk_live');}catch(e){}const rr=VXE.rankRecord(res,{mvp:isMvp,aiOnly:!hum,mine,opp},net.view+(TS===3?'3':''));HE.rd=rr.d;HE.rn=rr.placing&&!rr.done?'배치고사 '+rr.pl+'/'+VXE.PLN:rr.name;msg+=' · '+(net.view==='fp'?'1인칭':'3인칭')+' '+TS+'대'+TS+' 경쟁전 '+(rr.d>=0?'+':'')+rr.d+'점 ('+rr.name+' '+rr.pt+'점)';setTimeout(()=>rankResult(rr),2400+mvD);}
       try{VXE.histAdd(HE);}catch(e){}
       setTimeout(()=>{toast(msg,3200);if(window.VXE)VXE.sfx('coin',0.7);},2600+mvD);
     }
@@ -2618,7 +2618,7 @@ function lobbyReady(dt){
     lobbyInfo[3]=NF;if(list.length<NF)return false;}
   return list.length>0&&(picked===list.length||lobbyT>25)&&slotPeer.some(Boolean);
 }
-function rkWaitSec(){try{if(window.VXE&&VXE.rkWait)return VXE.rkWait(VXE.rkBand(net.view||'tp'));}catch(e){}return 60;}   // 방장(호스트) 티어 기준: 높을수록 오래 기다림
+function rkWaitSec(){try{if(window.VXE&&VXE.rkWait)return VXE.rkWait(VXE.rkBand((net.view||'tp')+(TS===3?'3':'')));}catch(e){}return 60;}   // 방장(호스트) 티어 기준: 높을수록 오래 기다림
 function newMatch(){aiLvSet();applyTeamLays();try{if(!practice&&!tut)$('qcBtn').classList.remove('hidden');}catch(e){}if(window.VXE)VXE.musicStop(0.3);bgmBack();statReset();goalLog.length=0;HLS.length=0;HLP.pend=null;pickEnv();for(const q of players){q.stam=1;q.tired=false;q.sprinting=false;}score=[0,0];clockT=0;lastMin=-1;matchNo++;half=1;koPk=null;koET=false;penRun=false;firstKick=Math.random()<0.5?0:1;kickoff(firstKick,'전반전 킥오프!');drawScreen(0);}
 function give(p,hands){
   statOwn(p);p.setPiece=false;
@@ -3359,7 +3359,7 @@ function gkBoxClamp(p){   // 키퍼가 손으로 공을 잡고 있는 동안은 
 /* AI 대전 난이도: 내 경쟁전 티어가 높을수록 상대 AI가 빠르고 정확함 (AILV 0~1) */
 let AILV=0.5;
 function aiK(p){return mode==='solo'&&!practice&&!tut&&p.ctrl==='ai'&&mySlot>=0&&p.team!==(mySlot<TS?0:1);}
-function aiLvSet(){if(!window.VXE||mode!=='solo'||practice)return;try{const t=VXE.tierOf(VXE.rank(fpv?'fp':'tp').pt|0);AILV=clamp(t/7,0,1);if(!tut)setTimeout(()=>{if(mode==='solo'&&!practice)toast('🤖 AI 실력 · '+VXE.TIERS[Math.min(t,9)].n+' 수준 (내 티어에 맞춤)',2200);},400);}catch(e){AILV=0.5;}}
+function aiLvSet(){if(!window.VXE||mode!=='solo'||practice)return;try{const t=VXE.tierOf(VXE.rank((fpv?'fp':'tp')+(TS===3?'3':'')).pt|0);AILV=clamp(t/7,0,1);if(!tut)setTimeout(()=>{if(mode==='solo'&&!practice)toast('🤖 AI 실력 · '+VXE.TIERS[Math.min(t,9)].n+' 수준 (내 티어에 맞춤)',2200);},400);}catch(e){AILV=0.5;}}
 function integrate(p,dt,k){
   if(p.tackleT>0)p.vel.multiplyScalar(Math.exp(-2.6*dt));
   else if(p.diveT>0)p.vel.multiplyScalar(Math.exp(-2.5*dt));
@@ -4298,7 +4298,7 @@ const TITLES={on:(window.VXE&&VXE.TITLES)||['','온라인 루키','온라인 단
 // 칭호 등급(색): 1 초록 · 2 파랑 · 3 보라 · 4 최고(무지개)
 function ttRank(h){const t=h.tt,top=TITLES[h.k].length-1;return t===top?4:t>=top-2?3:t>=top-4?2:1;}
 function myHonor(){
-  if(window.VXE)return VXE.honor(net.view||((/(?:^|;)v=(fp|tp)/.exec(window.name||'')||[])[1])||(fpv?'fp':'tp'));
+  if(window.VXE)return VXE.honor((net.view||((/(?:^|;)v=(fp|tp)/.exec(window.name||'')||[])[1])||(fpv?'fp':'tp'))+(TS===3?'3':''));
   let c=null;try{c=JSON.parse(lsGet('vx_career')||'null');}catch(e){}c=c||{};
   const tt=(c.ow|0)>=100?6:(c.omvp|0)>=20?5:(c.obst|0)>=5?4:(c.og|0)>=50?3:(c.on|0)>=50?2:(c.ow|0)>=1?1:0;
   return {tr:Math.min(999,c.omvp|0),tt,rk:-1};
@@ -4460,7 +4460,7 @@ function lineupIntro(){
   if(!(mode==='solo'||mode==='online')||practice||tut||lsGet('vx_intro')==='0')return;
   if(LU)luEnd();
   const myT=mySlot>=0?(mySlot<TS?0:1):0;
-  if(mode==='online'&&net.ranked&&window.VXE){const pr=VXE.promo(net.view);if(pr)setTimeout(()=>toast('🔥 승급전! 이기면 '+pr.name+' 승급 + 보너스 🪙'+pr.bonus,3200),700);}
+  if(mode==='online'&&net.ranked&&window.VXE){const pr=VXE.promo(net.view+(TS===3?'3':''));if(pr)setTimeout(()=>toast('🔥 승급전! 이기면 '+pr.name+' 승급 + 보너스 🪙'+pr.bonus,3200),700);}
   LU={step:0,t:0,teams:[myT,1-myT],dur:0};LU.snd=gPlay('intro',0.6);if(mode==='solo')paused=true;   // 온라인은 멈추지 않고, 호스트가 킥오프를 라인업 길이만큼 늦춤
   const c0=VXH.hex(KITD[myT].c);$('luWipe').style.setProperty('--lc',c0);
   $('lineup').classList.remove('hidden');$('lineup').innerHTML='';luWipe();
@@ -4606,7 +4606,7 @@ function rankResult(rr){
       setTimeout(()=>{bar.style.width=Math.round((N?N.frac:1)*100)+'%';},60);},1600);
   }
   if(!up&&rr.promo&&!rr.promo.won)setTimeout(()=>{el.querySelector('.rk-tag').textContent='승급전 실패 · 다시 도전!';card.classList.add('tagon');},1500);
-  else if(!up&&!dn&&window.VXE&&VXE.promo(net.view))setTimeout(()=>{el.querySelector('.rk-tag').textContent='🔥 다음 경기는 승급전!';card.classList.add('tagon');},1500);
+  else if(!up&&!dn&&window.VXE&&VXE.promo(net.view+(TS===3?'3':'')))setTimeout(()=>{el.querySelector('.rk-tag').textContent='🔥 다음 경기는 승급전!';card.classList.add('tagon');},1500);
   clearTimeout(rankResult.h);rankResult.h=setTimeout(()=>el.classList.remove('on'),up||dn?7500:6000);
 }
 
