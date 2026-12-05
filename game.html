@@ -33,6 +33,7 @@
 #net{display:none!important}   /* 오른쪽 위 온라인 인원·방·내 자리 표시는 숨김 */
 #mmOv .mm-c .ps.tt{display:flex;align-items:center;justify-content:center;gap:3px;color:#1a0d00!important;background:linear-gradient(90deg,#b8862b,#ffe08a,#b8862b);clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}#mmOv .mm-c .ps.tt img{height:14px;width:auto}#mmOv .mm-c .ps.tt.g1{background:linear-gradient(90deg,#0d6b5a,#3fe0b8 50%,#0d6b5a)}#mmOv .mm-c .ps.tt.g1{color:#04201a!important}#mmOv .mm-c .ps.tt.g2{background:linear-gradient(90deg,#1a4fc0,#5fb4ff 50%,#1a4fc0);color:#fff!important}#mmOv .mm-c .ps.tt.g3{background:linear-gradient(90deg,#6a2bd0,#c78bff 50%,#6a2bd0);color:#fff!important}#mmOv .mm-c .ps.tt.g4{background:linear-gradient(90deg,#ff5f6d,#ffc371,#6dffb0,#5fb4ff,#c78bff,#ff5f6d);background-size:300% 100%;color:#1a1020!important;animation:luTT 2.4s linear infinite}#mmOv .gkTx{background:linear-gradient(90deg,#ff3b3b,#ffd23a,#fff6c8,#ffd23a,#ff3b3b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:900;animation:luTT 2s linear infinite}#mmOv .mm-c .nm .clt{display:block;font-size:9px;color:#7fd8ff;font-weight:800;line-height:1.1}#mmOv .mm-c .ps.tt.g5{background:linear-gradient(90deg,#b0360c,#ff9a3a 50%,#b0360c);color:#fff!important}#mmOv .mm-c .ps.tt.g7{background:linear-gradient(90deg,#2a0a7a,#6a2bff,#00b8d4,#c21fb8,#2a0a7a);background-size:400% 100%;color:#fff!important;text-shadow:0 0 4px #3a0ca3,0 1px 0 #10002a;animation:luTT 1.8s linear infinite;box-shadow:0 0 10px rgba(0,229,255,.6)}#mmOv .mm-c .ps.tt.g6{background:linear-gradient(90deg,#8a0f0f,#ff3b3b,#ffd23a,#ff3b3b,#8a0f0f);background-size:300% 100%;color:#fff!important;text-shadow:0 1px 0 #3a0000;animation:luTT 2s linear infinite}#mmOv .mm-c .ps.tt i{font-style:normal;font-size:9px;padding:0 3px;border-radius:3px;background:rgba(0,0,0,.25);color:#fff}#mmOv .mm-c .ps:not(.tt){background:transparent}
 #hint{display:none!important}   /* 화면 하단 흰 설명 글씨 숨김 */
+#zCam span,#zKick span{display:none!important}#zCam,#zKick{background:none!important}   /* 화면 위 흰 안내 글씨 (마르세유 턴 등) 숨김 */
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1687,7 +1688,7 @@ const canvas=$('c');
 const DPR=window.devicePixelRatio||1;
 // 코어·메모리가 적은 모바일은 그림자 필터와 시작 해상도를 한 단계 낮춰 시작 (실행 중엔 프레임 시간에 맞춰 해상도를 자동 조절)
 const LOW=isTouch&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3);
-const PR_MAX=Math.min(DPR,LOW?1.25:1.5),PR_MIN=Math.min(DPR,0.7);
+const PR_MAX=Math.min(DPR,LOW?1.75:2.25),PR_MIN=Math.min(DPR,1.1);   // 선명도: 폰 고해상도 화면에서 흐릿하지 않게 (느릴 땐 1.1까지 낮춤)
 let pr=PR_MAX,ctxLost=false,needRender=3,pitchPre=null,spotCast=[],spotFlip=0;
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,stencil:false,powerPreference:'high-performance'});}
@@ -1930,13 +1931,13 @@ const VXH=window.VXK;
 const ST=VXH.loadStadium();   // 로비 꾸미기 > 경기장 에서 고른 값
 
 function drawTag(sp,text,mode){
-  const g=sp.userData.g;g.clearRect(0,0,256,64);
-  g.font='600 30px Oswald, Noto Sans KR, sans-serif';g.textAlign='center';g.textBaseline='middle';
+  const g=sp.userData.g;g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,256,64);
+  g.font='700 30px Oswald, Noto Sans KR, sans-serif';g.textAlign='center';g.textBaseline='middle';
   if(mode==='call'){const w=g.measureText(text).width+34;g.fillStyle='#fff';g.fillRect(128-w/2,8,w,48);g.fillStyle='#16c46b';g.fillRect(128-w/2,8,7,48);g.fillStyle='#111';g.fillText(text,132,33);}
   else{g.lineWidth=6;g.strokeStyle='rgba(0,0,0,.55)';g.strokeText(text,128,33);g.fillStyle=mode==='me'?'#ffd23a':mode==='bot'?'#d8dde6':'#ffffff';g.fillText(text,128,33);}
   sp.material.map.needsUpdate=true;
 }
-function makeTag(){const [c,g]=mkCanvas(256,64);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(c,true),depthTest:false,transparent:true}));sp.userData.g=g;sp.scale.set(1.7,0.425,1);sp.renderOrder=10;return sp;}
+function makeTag(){const [c,g]=mkCanvas(512,128);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(c,true),depthTest:false,transparent:true}));sp.userData.g=g;sp.scale.set(2.2,0.55,1);sp.renderOrder=10;return sp;}
 const players=[];
 // 팀 유니폼 재질 (팀마다 하나 · 색만 바꾸면 그 팀 선수 전체가 바뀜). 상의 몸통은 선수마다 등번호 텍스처
 const kmat=()=>({sl:new THREE.MeshLambertMaterial({color:0xffffff}),sh:new THREE.MeshLambertMaterial({color:0xf4f4f4}),so:new THREE.MeshLambertMaterial({color:0xffffff})});
@@ -2005,7 +2006,7 @@ function setTitleTag(p){   // 선수 머리 위 칭호 (이름표 위)
   let ti=null;try{const h=honorOf(p);ti=h&&window.VXE&&VXE.ttInfo?VXE.ttInfo(h):null;}catch(e){}
   const key=ti?ti.n+'|'+ti.g:'';if(key===p.ttKey)return;p.ttKey=key;
   if(!ti){if(p.ttTag)p.ttTag.visible=false;return;}
-  if(!p.ttTag){const [c,g]=mkCanvas(512,72);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(c,true),depthTest:false,transparent:true}));sp.userData.g=g;sp.scale.set(2.4,0.34,1);sp.renderOrder=10;sp.position.y=2.62;p.root.add(sp);p.ttTag=sp;}
+  if(!p.ttTag){const [c,g]=mkCanvas(512,72);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(c,true),depthTest:false,transparent:true}));sp.userData.g=g;sp.scale.set(2.4,0.34,1);sp.renderOrder=10;sp.position.y=2.72;p.root.add(sp);p.ttTag=sp;}
   const sp=p.ttTag,g=sp.userData.g,C=TT_COL[ti.g]||TT_COL[3];g.clearRect(0,0,512,72);g.font='900 34px Noto Sans KR, sans-serif';g.textAlign='center';g.textBaseline='middle';
   const w=Math.min(500,g.measureText(ti.n).width+60),x0=256-w/2,gr=g.createLinearGradient(x0,0,x0+w,0);gr.addColorStop(0,C[0]);gr.addColorStop(.5,C[1]);gr.addColorStop(1,C[0]);
   g.fillStyle=gr;g.beginPath();g.moveTo(x0+16,8);g.lineTo(x0+w-16,8);g.lineTo(x0+w,36);g.lineTo(x0+w-16,64);g.lineTo(x0+16,64);g.lineTo(x0,36);g.closePath();g.fill();
