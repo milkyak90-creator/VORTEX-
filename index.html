@@ -360,10 +360,10 @@ img.ttb{width:24px;height:24px;vertical-align:middle;margin:-4px 4px -2px 0}
 /* 전체 화면들 */
 #frL{left:36px;top:86px;width:360px;height:430px;overflow:auto;padding:14px 18px;background:linear-gradient(#17315a,#0f1d3a);text-align:center}
 #frR{left:412px;top:86px;width:722px;height:430px;padding:14px 18px;background:linear-gradient(#17315a,#0f1d3a);overflow:auto}
-#ptCv{left:220px;top:26px;width:600px;height:420px;pointer-events:none;display:none}
-.ptTag{position:absolute;z-index:4;transform:translate(-50%,-100%);display:none;flex-direction:column;align-items:center;gap:2px;pointer-events:none;white-space:nowrap}
+#ptCv{left:220px;top:26px;width:600px;height:420px;display:none;cursor:grab;touch-action:none}
+.ptTag{position:absolute;z-index:3;transform:translate(-50%,-100%);display:none;flex-direction:column;align-items:center;gap:2px;pointer-events:none;white-space:nowrap}
 .ptTag b{font-size:13px;color:#fff;text-shadow:0 1px 3px #000;padding:2px 8px;border-radius:9px;background:rgba(8,14,32,.72)}.ptTag i{font-style:normal;font-size:11px;color:#ffd23a;font-weight:800}.ptTag em{font-style:normal;font-size:11px;font-weight:900;padding:1px 7px;border-radius:8px;background:#2a3550;color:#9db3de}.ptTag em.on{background:#3fd97a;color:#06200f}
-.ptPlus{position:absolute;z-index:4;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;background:rgba(16,32,66,.55);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55);cursor:pointer}
+.ptPlus{position:absolute;z-index:3;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;background:rgba(16,32,66,.55);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55);cursor:pointer}
 .ptPlus:active{transform:translate(-50%,-50%) scale(.94)}
 #pfPop{position:fixed;inset:0;z-index:100002;display:none;align-items:center;justify-content:center;background:rgba(3,6,16,.78)}
 #pfPop .pc{position:relative;width:min(92vw,760px);max-height:92vh;overflow:auto;border-radius:22px;padding:18px 20px 16px;color:#fff;background:linear-gradient(160deg,#1b2f62,#0b1430 60%,#0a1024);box-shadow:inset 0 0 0 2px rgba(255,210,58,.55),0 20px 60px rgba(0,0,0,.6)}
@@ -383,7 +383,7 @@ img.ttb{width:24px;height:24px;vertical-align:middle;margin:-4px 4px -2px 0}
 #pfPop .sb{border-radius:12px;padding:8px 4px;text-align:center;background:rgba(255,255,255,.06)}#pfPop .sb b{display:block;font:900 20px Oswald,sans-serif}#pfPop .sb small{font-size:11px;color:#9db3de}
 #pfPop .btns{display:flex;gap:8px;margin-top:16px}#pfPop .btns button{flex:1;height:48px;border-radius:14px;font-size:16px;font-weight:900;color:#1a0d00;background:linear-gradient(#ffe066,#ffb02e)}
 #pfPop .btns button.g{color:#fff;background:#24345c}#pfPop .note{margin-top:10px;font-size:12px;color:#9db3de;text-align:center}
-#ptyBar{position:absolute;left:590px;top:104px;width:146px;box-sizing:border-box;z-index:6;display:none;flex-direction:column;gap:4px;padding:8px 10px;border-radius:14px;background:linear-gradient(90deg,rgba(10,20,44,.94),rgba(16,32,66,.88));box-shadow:inset 0 0 0 2px #ffd23a,0 6px 18px rgba(0,0,0,.35);color:#fff;font-size:12px}
+#ptyBar{position:absolute;left:590px;top:104px;width:146px;box-sizing:border-box;z-index:3;display:none;flex-direction:column;gap:4px;padding:8px 10px;border-radius:14px;background:linear-gradient(90deg,rgba(10,20,44,.94),rgba(16,32,66,.88));box-shadow:inset 0 0 0 2px #ffd23a,0 6px 18px rgba(0,0,0,.35);color:#fff;font-size:12px}
 #ptyBar b{font-size:13px;color:#ffd23a}#ptyBar .pm{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden}#ptyBar .pm i{font-style:normal;color:#9db3de}#ptyBar button{margin-top:2px;height:26px;border-radius:8px;background:#24345c;color:#fff;font-size:12px;font-weight:800}
 #frdBtn{left:606px;top:12px;width:168px;height:84px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:18px;text-align:left;background:linear-gradient(90deg,rgba(10,20,44,.92),rgba(16,32,66,.85));box-shadow:inset 0 0 0 2px var(--ln),0 6px 18px rgba(0,0,0,.35)}
 #frdBtn .fic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#3fd97a,#1a7a46)}#frdBtn .fic svg.vxi{width:30px!important;height:30px!important}
@@ -848,7 +848,17 @@ window.PTV=(function(){
       if(m){model(i);const k=JSON.stringify([m.lk,m.nick]);if(k!==s.key){s.key=k;dress(s,m.lk,m.nick);}s.H.root.visible=true;
         s.tg.innerHTML='<b>'+(m.lead?'★ ':'')+E(m.nick)+'</b><i>'+E(m.tn||'')+'</i>'+(m.lead?'<em class="on">파티장</em>':'<em class="'+(m.ready?'on':'')+'">'+(m.ready?'준비 완료':'준비 중')+'</em>');s.tg.style.display='flex';s.pl.style.display='none';}
       else{if(s.H)s.H.root.visible=false;s.tg.style.display='none';s.pl.style.display=canInv&&i<2?'flex':'none';}}}
-  function frame(t){if(!on||!R2)return;for(let i=0;i<4;i++){const s=S[i];if(!s.H||!s.H.root.visible)continue;s.H.body.position.y=Math.sin(t*2.2+i*1.3)*.006;s.H.head.rotation.y=Math.sin(t*.8+i)*.2;}
+  // 팀원 쪽을 끌면 그 팀원이 돌아가요 (놓으면 천천히 원래 방향으로)
+  let dg=-1,lx=0;const rot=[0,0,0,0],vel=[0,0,0,0];
+  const sx=[];function slotX(i){if(sx[i]==null&&cam2){const v=new THREE.Vector3(POS[i][0],1.1,POS[i][1]).project(cam2);sx[i]=(v.x+1)/2*W2;}return sx[i];}
+  cvs.addEventListener('pointerdown',e=>{if(!on)return;const r=cvs.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W2;let b=-1,bd=95;
+    for(let i=0;i<4;i++){if(!S[i].H||!S[i].H.root.visible)continue;const d=Math.abs(slotX(i)-x);if(d<bd){bd=d;b=i;}}
+    if(b<0)return;dg=b;lx=e.clientX;try{cvs.setPointerCapture(e.pointerId);}catch(_){}});
+  cvs.addEventListener('pointermove',e=>{if(dg<0)return;const d=(e.clientX-lx)/(typeof K==='number'&&K?K:1);lx=e.clientX;rot[dg]+=d*.012;vel[dg]=d*.012;});
+  const up=()=>{dg=-1;};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
+  function frame(t){if(!on||!R2)return;for(let i=0;i<4;i++){const s=S[i];if(!s.H||!s.H.root.visible)continue;s.H.body.position.y=Math.sin(t*2.2+i*1.3)*.006;s.H.head.rotation.y=Math.sin(t*.8+i)*.2;
+      if(dg!==i){vel[i]*=.94;rot[i]+=vel[i];if(Math.abs(vel[i])<.002)rot[i]+=Math.atan2(Math.sin(-rot[i]),Math.cos(-rot[i]))*.03;}
+      s.H.root.rotation.y=(POS[i][0]<0?0.38:-0.38)+rot[i];}
     R2.render(sc2,cam2);}
   return {update,frame,size};})();
 
@@ -1554,7 +1564,12 @@ async function goOnline(){if(onl||!(window.VXN&&VXN.ok()))return;
     onl.onInvite(p=>{const f=FL.find(x=>x.uid===p.from&&x.kind==='ok');if(!f)return;   // 친구가 보낸 초대만
       if(p.t==='pgo'){if(PT&&p.pid===PT.id&&p.from===PT.lead)ptFollow(p);return;}
       if(p.t==='party'){try{VXE.sfx('reward');}catch(e){}
-        vxAsk('<b>'+E(p.nick||f.nick)+'</b> 님이 파티에 초대했어요<br><small style="font-size:14px;color:#9db3de">파티장이 일반전·경쟁전을 시작하면 같은 팀으로 같이 들어가요</small>','파티 들어가기','거절',()=>{PT={id:p.pid,lead:p.from};ptSet();toast('파티에 들어갔어요 · 파티장이 시작하면 같이 들어가요',2600);});return;}
+        const KN={tp:'3인칭 5대5',fp:'1인칭 5대5',tp3:'3인칭 3대3',fp3:'1인칭 3대3'},avh=p.av&&(p.av.t==='img'&&/^data:image\//.test(p.av.d||'')||p.av.t==='p')&&window.avHTML41?avHTML41(p.av):'';
+        vxAsk('<div style="display:flex;align-items:center;gap:14px;justify-content:center;margin-bottom:8px">'+(avh?'<div style="width:72px;height:72px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px #ffd23a;flex:none">'+avh.replace('<img ','<img style="width:100%;height:100%;object-fit:cover" ')+'</div>':'')
+          +'<div style="text-align:left"><b style="font-size:22px">'+E(p.nick||f.nick)+'</b><div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap"><span style="padding:2px 9px;border-radius:9px;background:#ffd23a;color:#1a0d00;font-size:13px;font-weight:900">Lv.'+(p.lv|0||1)+'</span>'
+          +(p.tn?'<span style="padding:2px 9px;border-radius:9px;background:rgba(255,255,255,.12);font-size:13px;font-weight:800">'+E(p.tn)+(KN[p.tk]?' · '+KN[p.tk]:'')+'</span>':'')
+          +(p.tt&&VXE.TITLES[p.tt]?'<span style="padding:2px 9px;border-radius:9px;background:rgba(255,210,58,.18);color:#ffd23a;font-size:13px;font-weight:800">칭호 · '+E(VXE.TITLES[p.tt])+'</span>':'')+'</div></div></div>'
+          +'님이 <b>파티</b>에 초대했어요<br><small style="font-size:14px;color:#9db3de">파티장이 일반전·경쟁전을 시작하면 같은 팀으로 같이 들어가요</small>','파티 들어가기','거절',()=>{PT={id:p.pid,lead:p.from};ptSet();toast('파티에 들어갔어요 · 파티장이 시작하면 같이 들어가요',2600);});return;}
       try{VXE.sfx('reward');}catch(e){}
       vxAsk('<b>'+E(p.nick||f.nick)+'</b> 님이 같이 하자고 해요<br><small style="font-size:14px;color:#9db3de">'+(p.sz|0||5)+' 대 '+(p.sz|0||5)+' 친선 경기</small>','같이 하기','거절',()=>join(p.code,p.sz));});
   }catch(e){console.warn('접속 표시',e);onl=null;}}
@@ -1564,7 +1579,9 @@ function invite(uid){const f=FL.find(x=>x.uid===uid);if(!f||!onl)return;const me
   if(PT&&PT.lead!==me){toast('파티장만 초대할 수 있어요');return;}
   if(ptMembers().length>=5){toast('파티는 5명까지예요');return;}
   if(!PT)PT={id:'p'+Math.random().toString(36).slice(2,8),lead:me};ptSet();
-  onl.invite(uid,{t:'party',pid:PT.id,nick:myNick()});toast(f.nick+' 님에게 파티 초대를 보냈어요');}
+  let av=null;try{av=profData().av;if(av&&av.t==='img'&&av.d&&av.d.length>40000)av=null;}catch(e){}
+  const k=rkv(),R=VXE.rank(k),tn=VXE.placing(R)?'배치고사':VXE.tierName(R.pt|0);
+  onl.invite(uid,{t:'party',pid:PT.id,nick:myNick(),lv:VXE.accLevel().lv,tn,tk:k,tt:VXE.honor('tp').tt|0,av});toast(f.nick+' 님에게 파티 초대를 보냈어요');}
 /* ===== 파티: 친구 2~5명이 같은 팀으로 일반전·경쟁전 (경쟁전은 파티원 티어 차이 2단계까지) ===== */
 let PT=null;
 const myTr=()=>({tp:VXE.rkTier('tp'),fp:VXE.rkTier('fp'),tp3:VXE.rkTier('tp3'),fp3:VXE.rkTier('fp3')});
