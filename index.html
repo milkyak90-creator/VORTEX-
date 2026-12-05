@@ -227,6 +227,13 @@ img.ttb{width:24px;height:24px;vertical-align:middle;margin:-4px 4px -2px 0}
 .lvr.got{opacity:.45}.lvr.rdy{box-shadow:inset 0 0 0 2px #ffd23a;background:rgba(255,210,58,.12)}.lvr.rdy u{color:#ffd23a}
 .lvAll{margin-top:10px;padding:11px;border:0;border-radius:12px;background:linear-gradient(#ffe066,#ffb02e);color:#1a0d00;font:900 17px 'Noto Sans KR',sans-serif}.lvAll[disabled]{opacity:.45}
 .lvX{margin-top:6px;padding:9px;border:0;border-radius:12px;background:#2a3a5c;color:#dbe6ff;font:900 15px 'Noto Sans KR',sans-serif}.lvBx p{margin:8px 0 0;font-size:11px;color:#9db3de;text-align:center}
+.pinf{display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle;font-weight:800}.pinf i{font-style:normal;font-size:11px;color:#1a0d00;background:#ffd23a;border-radius:6px;padding:0 5px}.pinf svg,.pinf img{width:18px!important;height:18px!important}
+.clv{font-size:13px;color:#1a0d00;background:#ffd23a;border-radius:7px;padding:1px 7px;vertical-align:middle}
+#clR .ptab{flex-wrap:wrap}#clR .ptab button{flex:1 1 auto;min-width:80px;height:34px;font-size:13px}
+.crow.cmem button{height:28px;padding:0 8px;font-size:11px}
+.clchat{height:300px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:12px;background:rgba(0,0,0,.25)}
+.cmsgr{max-width:80%;padding:6px 10px;border-radius:12px;background:#22355e;align-self:flex-start;font-size:14px}.cmsgr.me{align-self:flex-end;background:#3a2c10}
+.cmsgr b{display:block;font-size:11px;color:#ffd23a}.cmsgr i{display:block;font-style:normal;font-size:10px;color:#8fa3c8;text-align:right}
 #setOv{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(2,6,16,.72)}
 .setBx{width:min(420px,86vw);padding:18px 18px 14px;border-radius:18px;background:linear-gradient(#17315a,#0f1d3a);box-shadow:0 0 0 2px rgba(120,160,255,.25) inset,0 10px 40px rgba(0,0,0,.6)}
 .setBx h3{margin:0 0 12px;font-size:22px;color:#fff;text-align:center}
@@ -668,7 +675,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 <script src="player.js?v=57"></script>
 <script src="vxecon.js?v=86"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="vxnet.js?v=65"></script>
+<script src="vxnet.js?v=66"></script>
 <script>
 /* ★ 온라인 서버는 Supabase 예요. 주소와 키는 vxnet.js 맨 위(VX_SUPA)에 넣어요 */
 /* 로그인 화면: false면 숨기고 익명 계정으로 온라인을 해요. 출시 때 true로 바꾸세요 (Supabase에서 Email 로그인을 켜고 Confirm email은 꺼 두세요) */
@@ -753,7 +760,7 @@ function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
-  ifr.src='game.html?v=96';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
+  ifr.src='game.html?v=97';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
   wakeOn();
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||!ifr||e.source!==ifr.contentWindow)return;if(e.data&&e.data.starLobby)closeGame();});
@@ -1742,6 +1749,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,.cd,[data
 /* ===== 온라인 연결 확인: 무엇이 막혔는지 단계별로 알려 줌 ===== */
 window.vxDiag=async function(){if(!window.VXN)return '① 온라인 모듈(vxnet.js) 불러오기 실패';return VXN.diag();};
 window.vxDiagFill=function(){vxDiag().then(m=>document.querySelectorAll('.dg').forEach(e=>e.textContent=m)).catch(()=>{});};
+/* ===== 플레이어 정보 (레벨 · 티어 · 마지막 접속): 친구 · 클럽 멤버 목록에서 같이 씀 ===== */
+window.PINF=window.PINF||{};
+window.pinfLoad=async function(uids,cb){uids=(uids||[]).filter(u=>u&&(!PINF[u]||Date.now()-PINF[u].t>60000));if(!uids.length||!window.VXN||!VXN.ok())return;
+  try{const L=await VXN.profMany(uids);for(const u of uids)PINF[u]={t:Date.now(),d:null,at:0};for(const x of L)PINF[x.uid]={t:Date.now(),d:x.data||{},at:Date.parse(x.at)||0};if(cb)cb();}catch(e){}};
+window.pinfAgo=function(uid){const on=window.vxON&&vxON[uid];if(on)return '<b style="color:#3fe0b8">● 접속 중'+(on.st==='game'?' (경기 중)':'')+'</b>';const P=PINF[uid];if(!P||!P.at)return '<span style="color:#8fa3c8">접속 기록 없음</span>';
+  const m=Math.max(0,Math.floor((Date.now()-P.at)/60000));return '<span style="color:#8fa3c8">'+(m<1?'방금 전':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전')+' 접속</span>';};
+window.pinfTier=function(uid){const P=PINF[uid],d=P&&P.d;if(!d)return '';const lv=d.lv|0;let best=null,bk='';
+  for(const k of ['tp','fp','tp3','fp3']){const x=d.rk&&d.rk[k];if(!x)continue;if((x.pl|0)>=0&&!(x.n|0)&&!(x.pt|0))continue;if((x.pl|0)>=0){if(!best)best={pl:x.pl|0};continue;}if(!best||best.pl!=null||(x.pt|0)>(best.pt|0)){best=x;bk=k;}}
+  let t='';if(best&&best.pl==null){const pt=best.pt|0;t=best.gk?VXE.gkEmblem(18)+'<b class="gkTx" style="font-size:12px">그라운드 킹</b>':VXE.emblem(VXE.tierOf(pt),VXE.divOf(pt),18)+'<b style="font-size:12px;color:'+VXE.TIERS[VXE.tierOf(pt)].c+'">'+VXE.tierName(pt)+'</b>';}else if(best)t='<b style="font-size:12px;color:#ffd23a">배치고사</b>';
+  return '<span class="pinf">'+(lv?'<i>Lv '+lv+'</i>':'')+t+'</span>';};
 /* ===== 친구: 닉네임으로 추가 · 요청 수락 · 접속 중 표시 · 같이 하기 초대 ===== */
 (function(){
 const E=s=>String(s==null?'':s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1752,7 +1769,7 @@ function badge(){const inn=FL.filter(f=>f.kind==='in').length,on=FL.filter(f=>f.
 async function load(){if(!(window.VXN&&VXN.ok()))return;try{FL=await VXN.friendList();}catch(e){console.warn('친구 목록',e);}badge();try{ptRender();}catch(e){}if($('frdV').style.display==='block')render();}
 async function goOnline(){if(onl||!(window.VXN&&VXN.ok()))return;
   try{onl=await VXN.online({nick:myNick(),st:'lobby'});
-    onl.onChange(s=>{ON=s;badge();ptCheck();if($('frdV').style.display==='block')render();});
+    onl.onChange(s=>{ON=s;window.vxON=s;badge();ptCheck();if($('frdV').style.display==='block')render();});
     ptSet();
     onl.onInvite(p=>{const f=FL.find(x=>x.uid===p.from&&x.kind==='ok');if(!f)return;   // 친구가 보낸 초대만
       if(p.t==='pgo'){if(PT&&p.pid===PT.id&&p.from===PT.lead)ptFollow(p);return;}
@@ -1768,6 +1785,7 @@ async function goOnline(){if(onl||!(window.VXN&&VXN.ok()))return;
       try{VXE.sfx('reward');}catch(e){}
       vxAsk('<b>'+E(p.nick||f.nick)+'</b> 님의 같이 하기 요청<br><small style="font-size:14px;color:#9db3de">'+(p.sz|0||5)+' 대 '+(p.sz|0||5)+' 친선 경기</small>','같이 하기','거절',()=>join(p.code,p.sz));});
   }catch(e){console.warn('접속 표시',e);onl=null;}}
+window.vxJoinRoom=(c,z)=>join(c,z);
 function join(code,sz){if(typeof ifr!=='undefined'&&ifr)closeGame();const n=(sz|0)===3?3:5;cur=MODES.find(m=>m.tab===1&&m.n===n)||MODES[2];upd();
   setTimeout(()=>{goFs&&goFs();rcGo(code);},250);}
 function invite(uid){const f=FL.find(x=>x.uid===uid);if(!f||!onl)return;const me=VXN.uid();
@@ -1851,9 +1869,10 @@ function render(){const ok=FL.filter(f=>f.kind==='ok').sort((a,b)=>(ON[b.uid]?1:
     +'<div class="frsec">받은 요청 '+(inn.length?'<em>'+inn.length+'</em>':'')+'</div>'
     +(inn.length?inn.map(f=>'<div class="crow"><span class="nm" data-pf="'+f.uid+'" style="cursor:pointer">'+E(f.nick)+'<small>정보 보기</small></span><button data-ok="'+f.uid+'">수락</button><button class="nb" data-del="'+f.uid+'">거절</button></div>').join(''):'<div class="frnone">받은 요청 없음</div>');
   $('frR').innerHTML='<div class="frsec">내 친구 '+ok.length+'명 <small>· 접속 '+ok.filter(f=>ON[f.uid]).length+'명</small></div>'
-    +(ok.length?ok.map(f=>'<div class="crow"><span class="ce" data-pf="'+f.uid+'" style="background:linear-gradient(160deg,#2f56d6,#0b1730);cursor:pointer">'+(window.VXI?VXI.icon('run',''):'')+'</span><span class="nm" data-pf="'+f.uid+'" style="cursor:pointer">'+E(f.nick)+'<small>'+stTxt(f.uid)+' · 정보 보기</small></span>'
+    +(ok.length?ok.map(f=>'<div class="crow"><span class="ce" data-pf="'+f.uid+'" style="background:linear-gradient(160deg,#2f56d6,#0b1730);cursor:pointer">'+(window.VXI?VXI.icon('run',''):'')+'</span><span class="nm" data-pf="'+f.uid+'" style="cursor:pointer">'+E(f.nick)+' '+pinfTier(f.uid)+'<small>'+(ON[f.uid]?stTxt(f.uid):pinfAgo(f.uid))+' · 정보 보기</small></span>'
       +(ON[f.uid]&&ON[f.uid].st!=='game'?'<button data-inv="'+f.uid+'">파티 초대</button>':'')+'<button class="nb" data-rm="'+f.uid+'">삭제</button></div>').join(''):'<div class="cmsg">친구 없음<br>왼쪽에서 닉네임으로 친구 추가</div>')
     +(out.length?'<div class="frsec">보낸 요청</div>'+out.map(f=>'<div class="crow"><span class="nm">'+E(f.nick)+'<small>수락 기다리는 중</small></span><button class="nb" data-del="'+f.uid+'">취소</button></div>').join(''):'');
+  pinfLoad(ok.map(f=>f.uid),()=>{if($('frdV').style.display==='block')render();});
   $('frAdd').onclick=add;$('frQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();}};
   if(window.VXI)VXI.fix($('frdV'));}
 async function add(){if(busy)return;const n=$('frQ').value.trim();const m=$('frMsg');
@@ -2230,41 +2249,55 @@ function renderPass(){
   const cur=q('psList').children[Math.max(0,Math.min(PS.max-1,PS.lv-2))];if(cur)q('psList').scrollLeft=cur.offsetLeft-20;
   if(window.VXI)VXI.fix(q('passV'));}
 
-/* ---------- 클럽 (Supabase vx_club · vx_club_m 테이블) ---------- */
+/* ---------- 클럽 (Supabase vx_club · vx_club_m · v2: 권한 · 채팅 · 시즌 · 주간 미션 · 출석 · 대항전) ---------- */
 const CEM=['shield','fire','bolt','star','ball','trophy','swirl','medal'],CCOL=['#2f56d6','#e0475e','#e8a11a','#1f9e5a','#8a3fd0','#1aa0c8','#d04f8a','#3a4660'];
+const CLV=[0,300,1000,2500,5000,10000],clLv=p=>{let l=1;for(let i=1;i<CLV.length;i++)if((p|0)>=CLV[i])l=i+1;return l;},clCap=p=>18+2*clLv(p);
+const CEM_LV=[1,1,1,1,2,3,4,5];   // 엠블럼 모양마다 필요한 클럽 레벨
+const CWK=[{g:60,r:{c:500},n:'주간 60점'},{g:150,r:{c:1000},n:'주간 150점'},{g:300,r:{d:30},n:'주간 300점'}];
+const CSR=[[1,{d:300}],[3,{d:200}],[10,{d:120}],[50,{d:60}],[9999,{c:1500}]];   // 시즌 클럽 순위 보상
+const ROLE=['멤버','부클럽장','클럽장'];
 function clubIcon(em,c,big){return IC(CEM[em|0]||'shield');}
 function clubBg(c){return 'linear-gradient(160deg,'+(CCOL[c|0]||CCOL[0])+',#0b1730)';}
 const db=()=>window.VXN&&VXN.ok(),user=()=>window.VXN&&VXN.user()?Object.assign({uid:VXN.uid()},VXN.user()):null;
-let clTab='rank',clEm=0,clCol=0,clCache=null;
+let clTab='rank',clMt='mem',clEm=0,clCol=0,clCache=null,clChatT=null,clChatLast=0,clMembers=[],clReqs=[];
+function weekId(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function prevSeason(){const m=/^(\d+)-(\d+)$/.exec(VXE.season());if(!m)return '';let y=+m[1],e=+m[2]-2;if(e<=0){e+=12;y--;}return y+'-'+String(e).padStart(2,'0');}
 function openClub(){open('clubV');renderClub();}
 function myClub(){const C=J('vx_club');return C&&C.id?C:null;}
+function myRole(C,u){const me=clMembers.find(x=>x.uid===u.uid);return me&&me.role!=null?me.role|0:(C.owner===u.uid?2:0);}
 async function renderClub(){
+  clearInterval(clChatT);clChatT=null;
   q('clWal').innerHTML=walHTML();if(db()&&!user()){try{await VXN.ready();}catch(e){}}const L=q('clL'),Rb=q('clR'),u=user(),C=myClub();
   if(!db()||!u){L.innerHTML='<div class="cmsg">클럽은 온라인 연결 필요<br><small class="dg">원인 확인 중…</small></div>';Rb.innerHTML='';vxDiagFill();return;}
   if(C){   // 내 클럽
-    L.innerHTML='<div class="cbig" style="background:'+clubBg(C.c)+'">'+clubIcon(C.em)+'</div><h2 style="margin:0 0 2px;font-size:26px">'+esc(C.nm)+'</h2><div style="color:#9db3de;font-size:14px;min-height:20px">'+esc(C.ds||'')+'</div>'
-      +'<div class="kv2" style="margin-top:10px"><span>클럽 점수</span><span id="clPts" style="color:#ffd23a">'+fmt(C.pts)+'</span></div><div class="kv2"><span>멤버</span><span id="clN">'+(C.n||1)+' / 20</span></div><div class="kv2"><span>내 점수</span><span id="clMy">'+fmt(C.my)+'</span></div>'
-      +'<div style="font-size:12px;color:#8fa6d6;margin-top:8px">승리 +3 · 무승부 +1 점이 클럽에 누적</div>'
-      +'<button class="cbtn g" id="clCopy">클럽 이름 공유하기</button><button class="cbtn r" id="clLeave">'+(C.owner===u.uid?'클럽 없애기 (혼자일 때만)':'클럽 나가기')+'</button>';
-    q('clCopy').onclick=()=>{const t='VORTEX 사커 클럽 「'+C.nm+'」에 가입하세요! 클럽 → 찾기에서 이름으로 검색';try{navigator.clipboard.writeText(t);toast('복사 완료 · 친구에게 보내기');}catch(e){toast(t,4000);}};
-    q('clLeave').onclick=()=>vxAsk(C.owner===u.uid?'클럽을 해체하시겠습니까?<br><small style="font-size:13px;color:#9db3de">멤버가 나 혼자일 때만 해체 가능</small>':'클럽에서 나가시겠습니까?',C.owner===u.uid?'없애기':'나가기','취소',()=>clubLeave());
-    Rb.innerHTML='<div class="ptab"><button class="on">멤버</button><button data-ct="rank">클럽 순위</button></div><div id="clList"><div class="cmsg">불러오는 중…</div></div>';
-    Rb.querySelector('[data-ct]').onclick=()=>{clTab='rank';renderClubList(true);};
     try{const d=await VXN.clubGet(C.id);if(!d){S('vx_club',null);toast('클럽 해체됨');renderClub();lobby41();return;}
-      Object.assign(C,{nm:d.nm,em:d.em,c:d.c,pts:d.pts|0,n:d.n|0,ds:d.ds||'',owner:d.owner});
-      const ms=await VXN.clubMembers(C.id);let h='',i=0;
-      ms.forEach(x=>{const mid=x.uid;i++;if(mid===u.uid)C.my=x.pts|0;h+='<div class="crow"><span class="no">'+i+'</span><span class="ce" style="background:'+clubBg(C.c)+'">'+IC(mid===C.owner?'medal':'run')+'</span><span class="nm">'+esc(x.nm)+(mid===C.owner?' <small style="display:inline;color:#ffd23a">클럽장</small>':'')+(mid===u.uid?' <small style="display:inline">· 나</small>':'')+'</span><span class="pt">'+fmt(x.pts)+'</span></div>';});
-      S('vx_club',C);q('clPts').textContent=fmt(C.pts);q('clN').textContent=C.n+' / 20';q('clMy').textContent=fmt(C.my);
-      q('clList').innerHTML=h||'<div class="cmsg">멤버 없음</div>';if(window.VXI)VXI.fix(q('clubV'));lobby41();
-    }catch(e){console.warn(e);q('clList').innerHTML='<div class="cmsg">불러오기 실패<br><small class="dg">원인 확인 중…</small></div>';vxDiagFill();}
-    if(window.VXI)VXI.fix(q('clubV'));return;}
+      Object.assign(C,{nm:d.nm,em:d.em,c:d.c,pts:d.pts|0,n:d.n|0,ds:d.ds||'',owner:d.owner,open:d.open!==false,sp:d.ss===VXE.season()?d.sp|0:0,wp:d.wk===weekId()?d.wp|0:0,ac:d.ad===new Date().toISOString().slice(0,10)?d.ac|0:0,cw:d.cw|0,cl:d.cl|0,lss:d.lss,lsp:d.lsp|0,ss:d.ss,spr:d.sp|0});
+      clMembers=await VXN.clubMembers(C.id);const me=clMembers.find(x=>x.uid===u.uid);if(!me){S('vx_club',null);toast('클럽에서 나가졌어요');renderClub();lobby41();return;}C.my=me.pts|0;C.att=me.att||'';S('vx_club',C);
+    }catch(e){console.warn(e);}
+    const role=myRole(C,u),lv=clLv(C.pts),nx=CLV[lv]||null,today=new Date().toISOString().slice(0,10),attd=C.att===today;
+    L.innerHTML='<div class="cbig" style="background:'+clubBg(C.c)+'">'+clubIcon(C.em)+'</div><h2 style="margin:0 0 2px;font-size:24px">'+esc(C.nm)+' <small class="clv">Lv '+lv+'</small></h2><div style="color:#9db3de;font-size:13px;min-height:18px">'+esc(C.ds||'')+'</div>'
+      +'<div class="lvbar" style="height:8px;margin:6px 0 2px"><u style="width:'+(nx?Math.round(((C.pts|0)-CLV[lv-1])/(nx-CLV[lv-1])*100):100)+'%;background:linear-gradient(90deg,#ffd23a,#ff8a2e)"></u></div><div style="font-size:11px;color:#8fa6d6">'+(nx?'다음 레벨까지 '+fmt(nx-(C.pts|0))+'점 · 레벨이 오르면 정원 +2 · 엠블럼 해금':'최고 레벨')+'</div>'
+      +'<div class="kv2" style="margin-top:8px"><span>클럽 점수 (총)</span><span style="color:#ffd23a">'+fmt(C.pts)+'</span></div><div class="kv2"><span>이번 시즌</span><span>'+fmt(C.sp)+'</span></div><div class="kv2"><span>멤버</span><span>'+(C.n||1)+' / '+clCap(C.pts)+'</span></div><div class="kv2"><span>내 점수 · 역할</span><span>'+fmt(C.my)+' · '+ROLE[role]+'</span></div><div class="kv2"><span>대항전</span><span>'+(C.cw|0)+'승 '+(C.cl|0)+'패</span></div>'
+      +'<button class="cbtn" id="clAtt"'+(attd?' disabled style="opacity:.55"':'')+'>'+(attd?'오늘 출석 완료':'클럽 출석 · 🪙 100')+' <small style="font-size:12px">(오늘 '+(C.ac|0)+'명)</small></button>'
+      +(role>=1?'<button class="cbtn g" id="clSet">클럽 관리 · 소개 · 가입 방식 · 엠블럼</button>':'')
+      +'<button class="cbtn g" id="clCopy">클럽 이름 공유하기</button><button class="cbtn r" id="clLeave">'+(role===2?((C.n|0)>1?'클럽장을 넘긴 뒤 나갈 수 있음':'클럽 없애기'):'클럽 나가기')+'</button>';
+    q('clAtt').onclick=async()=>{try{const n=await VXN.clubAtt(C.id);VXE.add(100,0);toast('클럽 출석! 🪙 100 · 오늘 '+n+'명');C.att=today;C.ac=n;S('vx_club',C);
+        if(n>=5){const k='vx_clatt5';if(localStorage.getItem(k)!==today){localStorage.setItem(k,today);VXE.add(0,5);toast('오늘 5명 출석 보너스 💎 5',2500);}}renderClub();}catch(e){toast(/done/.test(e.msg||'')?'오늘은 이미 출석':/function|PGRST/.test((e.msg||'')+(e.code||''))?'서버에 클럽 v2 SQL 필요':'출석 실패');}};
+    if(q('clSet'))q('clSet').onclick=()=>clubSettings(C);
+    q('clCopy').onclick=()=>{const t='VORTEX 사커 클럽 「'+C.nm+'」에 가입하세요! 클럽 → 찾기에서 이름으로 검색';try{navigator.clipboard.writeText(t);toast('복사 완료 · 친구에게 보내기');}catch(e){toast(t,4000);}};
+    q('clLeave').onclick=()=>{if(role===2&&(C.n|0)>1){toast('멤버 목록에서 클럽장을 넘긴 뒤 나갈 수 있음',2600);return;}vxAsk(role===2?'클럽을 해체하시겠습니까?':'클럽에서 나가시겠습니까?',role===2?'없애기':'나가기','취소',()=>clubLeave());};
+    try{clReqs=role>=1?await VXN.clubReqs(C.id):[];}catch(e){clReqs=[];}
+    const tabs=[['mem','멤버'],['chat','채팅'],['wk','주간 미션'],['cw','대항전']].concat(role>=1?[['req','가입 신청'+(clReqs.length?' '+clReqs.length:'')]]:[]).concat([['rank','클럽 순위']]);
+    Rb.innerHTML='<div class="ptab">'+tabs.map(t=>'<button data-mt="'+t[0]+'" class="'+(clMt===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div><div id="clList"></div>';
+    Rb.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{clMt=b.dataset.mt;renderClub();});
+    clubTab(C,u,role);clubSeasonCheck(C);if(window.VXI)VXI.fix(q('clubV'));lobby41();return;}
   // 클럽 없음: 만들기 + 순위/찾기
   L.innerHTML='<div class="cbig" id="clPrev" style="background:'+clubBg(clCol)+'">'+clubIcon(clEm)+'</div><div style="font-size:18px;font-weight:900">클럽 만들기</div>'
     +'<input class="cin" id="clNm" maxlength="12" placeholder="클럽 이름 (2~12자)"><input class="cin" id="clDs" maxlength="40" placeholder="한 줄 소개 (선택)">'
-    +'<div class="emg" id="clEms">'+CEM.map((e,i)=>'<button data-em="'+i+'" class="'+(i===clEm?'on':'')+'">'+IC(e)+'</button>').join('')+'</div>'
+    +'<div class="emg" id="clEms">'+CEM.map((e,i)=>'<button data-em="'+i+'" class="'+(i===clEm?'on':'')+'"'+(CEM_LV[i]>1?' disabled style="opacity:.35" title="클럽 Lv '+CEM_LV[i]+'"':'')+'>'+IC(e)+'</button>').join('')+'</div>'
     +'<div class="emg" id="clCols">'+CCOL.map((c,i)=>'<button data-cc="'+i+'" class="'+(i===clCol?'on':'')+'" style="background:'+c+'"></button>').join('')+'</div>'
-    +'<button class="cbtn" id="clMake">만들기 · 🪙 500</button>';
-  q('clEms').onclick=e=>{const b=e.target.closest('[data-em]');if(!b)return;clEm=+b.dataset.em;renderClub();};
+    +'<button class="cbtn" id="clMake">만들기 · 🪙 500</button><p style="font-size:11px;color:#8fa6d6;margin:6px 0 0">흐린 엠블럼은 클럽 레벨이 오르면 해금</p>';
+  q('clEms').onclick=e=>{const b=e.target.closest('[data-em]');if(!b||b.disabled)return;clEm=+b.dataset.em;renderClub();};
   q('clCols').onclick=e=>{const b=e.target.closest('[data-cc]');if(!b)return;clCol=+b.dataset.cc;renderClub();};
   q('clMake').onclick=()=>clubMake(q('clNm').value,q('clDs').value);
   Rb.innerHTML='<div class="ptab"><button data-ct="rank" class="'+(clTab==='rank'?'on':'')+'">클럽 순위</button><button data-ct="find" class="'+(clTab==='find'?'on':'')+'">찾기</button></div>'
@@ -2272,21 +2305,75 @@ async function renderClub(){
   Rb.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{clTab=b.dataset.ct;clCache=null;renderClub();});
   if(q('clGo'))q('clGo').onclick=()=>renderClubList(true);
   renderClubList(false);if(window.VXI)VXI.fix(q('clubV'));}
+function clubTab(C,u,role){const box=q('clList');if(!box)return;
+  if(clMt==='mem'){const order=clMembers.slice().sort((a,b)=>(b.role|0)-(a.role|0)||(b.pts|0)-(a.pts|0));let h='';
+    order.forEach((x,i)=>{const r=x.role!=null?x.role|0:(x.uid===C.owner?2:0),isMe=x.uid===u.uid;
+      const acts=!isMe&&role>=1&&r<role?('<button class="nb" data-ck="'+x.uid+'">강퇴</button>'+(role===2?(r===1?'<button class="nb" data-cr="'+x.uid+'" data-v="0">부클럽장 해제</button>':'<button class="nb" data-cr="'+x.uid+'" data-v="1">부클럽장</button>')+'<button class="nb" data-cr="'+x.uid+'" data-v="2">클럽장 넘기기</button>':'')):'';
+      h+='<div class="crow cmem"><span class="ce" style="background:'+clubBg(C.c)+'">'+IC(r===2?'trophy':r===1?'medal':'run')+'</span><span class="nm">'+esc(x.nm)+(r?' <small style="display:inline;color:#ffd23a">'+ROLE[r]+'</small>':'')+(isMe?' <small style="display:inline">· 나</small>':'')+' '+pinfTier(x.uid)+'<small>'+pinfAgo(x.uid)+'</small></span><span class="pt">'+fmt(x.pts)+'</span>'+acts+'</div>';});
+    box.innerHTML=h||'<div class="cmsg">멤버 없음</div>';
+    box.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{const m=clMembers.find(x=>x.uid===b.dataset.ck);vxAsk(esc(m.nm)+' 님을 강퇴하시겠습니까?','강퇴','취소',async()=>{try{await VXN.clubKick(C.id,m.uid);toast('강퇴 완료');renderClub();}catch(e){toast('권한이 없거나 실패');}});});
+    box.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{const m=clMembers.find(x=>x.uid===b.dataset.cr),v=+b.dataset.v;
+      vxAsk(v===2?esc(m.nm)+' 님에게 클럽장을 넘기시겠습니까?<br><small style="font-size:13px;color:#9db3de">나는 부클럽장이 돼요</small>':esc(m.nm)+' 님을 '+(v?'부클럽장으로':'일반 멤버로')+' 바꾸시겠습니까?','확인','취소',async()=>{try{await VXN.clubRole(C.id,m.uid,v);toast('변경 완료');renderClub();}catch(e){toast('권한이 없거나 실패');}});});
+    pinfLoad(clMembers.map(x=>x.uid),()=>{if(clMt==='mem'&&q('clubV').style.display==='block')clubTab(C,u,role);});if(window.VXI)VXI.fix(box);return;}
+  if(clMt==='chat'){box.innerHTML='<div id="clChat" class="clchat"></div><div style="display:flex;gap:8px"><input class="cin" id="clMsg" maxlength="100" placeholder="클럽 채팅 (100자)" autocomplete="off"><button class="cbtn" style="width:90px;margin-top:6px" id="clSend">보내기</button></div>';
+    clChatLast=0;const list=q('clChat');list.innerHTML='<div class="cmsg">불러오는 중…</div>';
+    const pull=async()=>{try{const L=await VXN.clubChat(C.id,clChatLast);if(!clChatLast)list.innerHTML=L.length?'':'<div class="cmsg">첫 메시지를 남겨 보세요</div>';else if(L.length&&list.querySelector('.cmsg'))list.innerHTML='';
+        for(const m of L){clChatLast=Math.max(clChatLast,m.id|0);const t=new Date(m.at);const d=document.createElement('div');d.className='cmsgr'+(m.uid===u.uid?' me':'');d.innerHTML='<b>'+esc(m.nm)+'</b><span>'+esc(VXE.cleanWord?VXE.cleanWord(m.msg):m.msg)+'</span><i>'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+'</i>';list.appendChild(d);}
+        if(L.length)list.scrollTop=list.scrollHeight;}catch(e){if(!clChatLast)list.innerHTML='<div class="cmsg">채팅은 서버에 클럽 v2 SQL 필요</div>';}};
+    pull();clChatT=setInterval(()=>{if(q('clubV').style.display!=='block'||clMt!=='chat'){clearInterval(clChatT);return;}pull();},3500);
+    const send=async()=>{const v=q('clMsg').value.trim();if(!v)return;q('clMsg').value='';try{await VXN.clubSay(C.id,v.slice(0,100));pull();}catch(e){toast(/too fast/.test(e.msg||'')?'조금 천천히':'전송 실패');}};
+    q('clSend').onclick=send;q('clMsg').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send();}};return;}
+  if(clMt==='wk'){const wk=weekId(),G=J('vx_clwk')||{};const got=G.wk===wk&&Array.isArray(G.got)?G.got:[];let h='<div class="frsec">이번 주 클럽 점수 <b style="color:#ffd23a">'+fmt(C.wp)+'</b> <small>· 월요일에 초기화 · 멤버 모두 받을 수 있음</small></div>';
+    CWK.forEach((m,i)=>{const done=C.wp>=m.g,g=got.includes(i);h+='<div class="crow"><span class="nm">'+m.n+'<small>클럽 멤버가 같이 '+m.g+'점 모으기 ('+Math.min(C.wp,m.g)+' / '+m.g+')</small></span><span class="pt">'+(m.r.d?'💎 '+m.r.d:'🪙 '+fmt(m.r.c))+'</span><button data-wk="'+i+'"'+(done&&!g?'':' class="nb" disabled')+'>'+(g?'받음':done?'받기':'진행 중')+'</button></div>';});
+    h+='<div class="frsec">클럽 출석</div><div class="crow"><span class="nm">오늘 출석 '+(C.ac|0)+'명<small>출석하면 🪙 100 · 하루에 5명 이상 출석하면 각자 💎 5 보너스</small></span></div>';
+    box.innerHTML=h;box.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const i=+b.dataset.wk,G2=J('vx_clwk')||{};if(G2.wk!==wk){G2.wk=wk;G2.got=[];}if(G2.got.includes(i))return;G2.got.push(i);S('vx_clwk',G2);const r=CWK[i].r;VXE.add(r.c|0,r.d|0);toast('주간 미션 보상 받음');clubTab(C,u,role);});if(window.VXI)VXI.fix(box);return;}
+  if(clMt==='cw'){box.innerHTML='<div class="frsec">클럽 대항전 <small>· 우리 클럽 RED vs 상대 클럽 BLUE · 빈 자리는 AI · 이긴 클럽 +10점</small></div>'
+      +(role>=1?'<div style="display:flex;gap:8px"><button class="cbtn" data-cwp="5">5대5 도전장 올리기</button><button class="cbtn" data-cwp="3">3대3 도전장 올리기</button></div>':'<p style="font-size:12px;color:#9db3de">도전장은 클럽장·부클럽장이 올려요 · 올라온 도전장은 누구나 받을 수 있어요</p>')
+      +'<div id="cwL"><div class="cmsg">불러오는 중…</div></div>';
+    box.querySelectorAll('[data-cwp]').forEach(b=>b.onclick=async()=>{const sz=+b.dataset.cwp,code='cw-'+C.id.slice(0,6)+'-'+Math.random().toString(36).slice(2,6);
+      try{const id=await VXN.cwPost(C.id,sz,code);localStorage.setItem('vx_cw_cur',JSON.stringify({id,code,at:Date.now()}));toast('도전장 등록! 경기장에 먼저 들어가 기다려요',2600);q('clubV').style.display='none';window.vxJoinRoom&&vxJoinRoom(code,sz);}catch(e){toast(/function|PGRST/.test((e.msg||'')+(e.code||''))?'서버에 클럽 v2 SQL 필요':'도전장 실패');}});
+    (async()=>{try{const L=await VXN.cwList();const el=q('cwL');if(!el)return;let h='';
+      for(const w of L){const mine=w.club===C.id,other=w.vs===C.id;h+='<div class="crow"><span class="nm">'+esc(w.cnm)+(w.vnm?' <small style="display:inline">vs '+esc(w.vnm)+'</small>':'')+'<small>'+w.sz+'대'+w.sz+' · '+(w.st==='open'?'상대 기다리는 중':'경기 중')+'</small></span>'
+        +(mine||other||w.st==='open'?'<button data-cwt="'+w.id+'" data-sz="'+w.sz+'">'+(mine||other?'입장':'도전 받기')+'</button>':'')+'</div>';}
+      el.innerHTML=h||'<div class="cmsg">올라온 도전장 없음</div>';
+      el.querySelectorAll('[data-cwt]').forEach(b=>b.onclick=async()=>{try{const code=await VXN.cwTake(b.dataset.cwt);localStorage.setItem('vx_cw_cur',JSON.stringify({id:b.dataset.cwt,code,at:Date.now()}));q('clubV').style.display='none';window.vxJoinRoom&&vxJoinRoom(code,+b.dataset.sz);}catch(e){toast(/taken/.test(e.msg||'')?'이미 다른 클럽이 받았어요':'입장 실패');}});
+    }catch(e){const el=q('cwL');if(el)el.innerHTML='<div class="cmsg">대항전은 서버에 클럽 v2 SQL 필요</div>';}})();return;}
+  if(clMt==='req'){let h='';clReqs.forEach(r=>{h+='<div class="crow"><span class="nm">'+esc(r.nm)+' '+pinfTier(r.uid)+'<small>'+pinfAgo(r.uid)+'</small></span><button data-ra="'+r.uid+'">수락</button><button class="nb" data-rd="'+r.uid+'">거절</button></div>';});
+    box.innerHTML=h||'<div class="cmsg">가입 신청 없음<br><small>클럽 관리에서 "승인제"로 바꾸면 신청을 받아요</small></div>';
+    box.querySelectorAll('[data-ra],[data-rd]').forEach(b=>b.onclick=async()=>{const ok=!!b.dataset.ra,uid=b.dataset.ra||b.dataset.rd;try{await VXN.clubAccept(C.id,uid,ok);toast(ok?'가입 수락':'거절');renderClub();}catch(e){toast(/full/.test(e.msg||'')?'클럽 정원 초과':/already/.test(e.msg||'')?'이미 다른 클럽에 가입함':'처리 실패');renderClub();}});
+    pinfLoad(clReqs.map(x=>x.uid),()=>{if(clMt==='req')clubTab(C,u,role);});return;}
+  clTab='rank';box.innerHTML='<div class="cmsg">불러오는 중…</div>';renderClubList(false);}
+function clubSettings(C){let em=C.em|0,c=C.c|0,op=C.open!==false;const lv=clLv(C.pts);
+  const draw=()=>{vxAsk('<b>클럽 관리</b><input class="cin" id="csDs" maxlength="40" value="'+esc(C.ds||'')+'" placeholder="한 줄 소개">'
+    +'<div class="emg" id="csEm">'+CEM.map((e,i)=>'<button data-em="'+i+'" class="'+(i===em?'on':'')+'"'+(CEM_LV[i]>lv?' disabled style="opacity:.3"':'')+'>'+IC(e)+'</button>').join('')+'</div>'
+    +'<div class="emg" id="csC">'+CCOL.map((x,i)=>'<button data-cc="'+i+'" class="'+(i===c?'on':'')+'" style="background:'+x+'"></button>').join('')+'</div>'
+    +'<div class="ptab" style="margin-top:6px"><button data-op="1" class="'+(op?'on':'')+'">누구나 가입</button><button data-op="0" class="'+(!op?'on':'')+'">승인제</button></div>','저장','취소',async()=>{
+      try{await VXN.clubEdit(C.id,{ds:String(q('csDs')?q('csDs').value:C.ds).replace(/[<>&"'`\\]/g,'').slice(0,40),open:op,em,c});toast('저장 완료');renderClub();}catch(e){toast(/function|PGRST/.test((e.msg||'')+(e.code||''))?'서버에 클럽 v2 SQL 필요':'저장 실패');}});
+    setTimeout(()=>{const a=document.getElementById('vxAsk');if(!a)return;a.onclick=a.onclick||null;
+      a.querySelectorAll('#csEm [data-em]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.disabled)return;C.ds=q('csDs').value;em=+b.dataset.em;draw();});
+      a.querySelectorAll('#csC [data-cc]').forEach(b=>b.onclick=e=>{e.stopPropagation();C.ds=q('csDs').value;c=+b.dataset.cc;draw();});
+      a.querySelectorAll('[data-op]').forEach(b=>b.onclick=e=>{e.stopPropagation();C.ds=q('csDs').value;op=b.dataset.op==='1';draw();});if(window.VXI)VXI.fix(a);},30);};draw();}
+async function clubSeasonCheck(C){try{const ps=prevSeason(),K=J('vx_clss')||{};if(!ps||K.s===ps)return;
+    const pts=C.lss===ps?C.lsp|0:C.ss===ps?C.spr|0:0;if(pts<=0){S('vx_clss',{s:ps});return;}
+    const place=await VXN.clubPlace(ps,pts);const R=CSR.find(x=>place<=x[0])[1];S('vx_clss',{s:ps});VXE.add(R.c|0,R.d|0);
+    vxAsk('<b style="color:#ffd23a">클럽 시즌 보상</b><br>'+VXE.seasonName(ps)+' · 「'+esc(C.nm)+'」 '+place+'위 ('+fmt(pts)+'점)<br><span style="font-size:18px">'+(R.d?'💎 '+R.d:'🪙 '+fmt(R.c))+'</span><br><small style="font-size:12px;color:#9db3de">1위 💎300 · 2~3위 💎200 · 4~10위 💎120 · 11~50위 💎60 · 그 외 🪙1,500</small>','확인',null,()=>{});}catch(e){}}
+window.vxCwDone=async function(code,res){try{const cur=J('vx_cw_cur'),C=myClub();if(!cur||cur.code!==code||!C)return;localStorage.removeItem('vx_cw_cur');const L=await VXN.cwList();const w=L.find(x=>x.id===cur.id);if(!w||w.st!=='on')return;
+  const other=w.club===C.id?w.vs:w.club,win=res==='w'?C.id:res==='l'?other:null;await VXN.cwResult(w.id,win);toast(res==='w'?'클럽 대항전 승리! 클럽 +10점':res==='l'?'클럽 대항전 패배':'클럽 대항전 무승부',3000);}catch(e){}};
 async function renderClubList(force){
   const box=q('clList');if(!box)return;const u=user(),C=myClub();
   try{let qs;
     if(clTab==='find'&&q('clQ')&&q('clQ').value.trim()){qs=await VXN.clubFind(q('clQ').value.trim());}
     else{if(!force&&clCache&&Date.now()-clCache.at<30000)qs=clCache.qs;else{qs=await VXN.clubTop(50);clCache={at:Date.now(),qs};}}
-    let h='',i=0;qs.forEach(x=>{const d={id:x.id};i++;
-      h+='<div class="crow"><span class="no">'+i+'</span><span class="ce" style="background:'+clubBg(x.c)+'">'+clubIcon(x.em)+'</span><span class="nm">'+esc(x.nm)+'<small>'+esc(x.ds||'')+' · 멤버 '+(x.n|0)+'/20</small></span><span class="pt">'+fmt(x.pts)+'</span>'
-        +(!C&&(x.n|0)<20?'<button data-join="'+d.id+'">가입</button>':'')+'</div>';});
+    let h='',i=0;qs.forEach(x=>{const d={id:x.id};i++;const cap=clCap(x.pts);
+      h+='<div class="crow"><span class="no">'+i+'</span><span class="ce" style="background:'+clubBg(x.c)+'">'+clubIcon(x.em)+'</span><span class="nm">'+esc(x.nm)+' <small style="display:inline;color:#ffd23a">Lv '+clLv(x.pts)+'</small><small>'+esc(x.ds||'')+' · 멤버 '+(x.n|0)+'/'+cap+(x.open===false?' · 승인제':'')+'</small></span><span class="pt">'+fmt(x.pts)+'</span>'
+        +(!C&&(x.n|0)<cap?'<button data-join="'+d.id+'">'+(x.open===false?'가입 신청':'가입')+'</button>':'')+'</div>';});
     box.innerHTML=h||'<div class="cmsg">'+(clTab==='find'?'해당 이름의 클럽 없음':'클럽 없음<br>첫 클럽을 만드세요!')+'</div>';
     box.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>clubJoin(b.dataset.join));
     if(window.VXI)VXI.fix(box);
   }catch(e){console.warn(e);box.innerHTML='<div class="cmsg">클럽 목록을 불러오기 실패<br><small class="dg">원인 확인 중…</small></div>';vxDiagFill();}}
 async function clubMake(nm,ds){
   nm=String(nm||'').replace(/[<>&"'`\\]/g,'').trim();ds=String(ds||'').replace(/[<>&"'`\\]/g,'').trim().slice(0,40);
-  if(nm.length<2){toast('클럽 이름은 2자 이상');return;}
+  if(nm.length<2){toast('클럽 이름은 2자 이상');return;}if(VXE.badWord&&VXE.badWord(nm)){toast('사용할 수 없는 이름');return;}
   const w=VXE.wallet();if(w.c<500){VXE.sfx('error');toast('코인 500개 필요');return;}
   const u=user();if(!u||!db())return;
   try{let id;try{id=await VXN.clubMake({nm,ds,em:clEm,c:clCol,mnm:myName()});}catch(e){if(/duplicate|unique|23505/i.test((e.msg||'')+(e.code||''))){toast('같은 이름의 클럽이 있음');return;}if(/already in club/.test(e.msg||'')){toast('이미 다른 클럽에 가입됨');return;}throw e;}
@@ -2296,8 +2383,8 @@ async function clubMake(nm,ds){
   }catch(e){console.warn(e);toast('클럽 생성 실패 · 잠시 뒤 다시');}}
 async function clubJoin(id){
   const u=user();if(!u||!db()||myClub())return;
-  try{const x=await VXN.clubGet(id);if(!x){toast('존재하지 않는 클럽');return;}if((x.n|0)>=20){toast('클럽 정원 초과');return;}
-    try{await VXN.clubJoin(id,myName());}catch(e){toast(/full/.test(e.msg||'')?'클럽 정원 초과':/already/.test(e.msg||'')?'이미 다른 클럽에 가입됨':'가입 실패 · 잠시 뒤 다시');return;}
+  try{const x=await VXN.clubGet(id);if(!x){toast('존재하지 않는 클럽');return;}if((x.n|0)>=clCap(x.pts)){toast('클럽 정원 초과');return;}
+    try{await VXN.clubJoin(id,myName());}catch(e){if(/requested/.test(e.msg||'')){toast('가입 신청 완료 · 클럽장이 수락하면 들어가요',2800);return;}toast(/full/.test(e.msg||'')?'클럽 정원 초과':/already/.test(e.msg||'')?'이미 다른 클럽에 가입됨':'가입 실패 · 잠시 뒤 다시');return;}
     S('vx_club',{id,nm:x.nm,em:x.em,c:x.c,owner:x.owner,n:(x.n|0)+1,pts:x.pts|0,my:0,ds:x.ds||'',sync:lastHistId()});
     VXE.sfx('reward');toast('클럽 「'+x.nm+'」 가입 완료!');renderClub();lobby41();
   }catch(e){console.warn(e);toast('가입 실패 · 잠시 뒤 다시');}}
@@ -2305,6 +2392,10 @@ async function clubLeave(){
   const u=user(),C=myClub();if(!u||!C||!db())return;
   try{try{await VXN.clubLeave(C.id);}catch(e){if(/has members/.test(e.msg||'')){toast('다른 멤버가 있어 해체 불가');return;}throw e;}S('vx_club',null);toast(C.owner===u.uid?'클럽 해체 완료':'클럽 탈퇴 완료');clCache=null;renderClub();lobby41();
   }catch(e){console.warn(e);toast('처리 실패 · 잠시 뒤 다시');}}
+// 승인제 클럽에 신청했다가 수락되면: 접속할 때 내 클럽을 서버에서 다시 확인
+async function clubRecheck(){try{const u=user();if(!u||!db()||myClub())return;const c=VXN.client();const r=await c.from('vx_club_m').select('club').eq('uid',u.uid).limit(1);const cid=r.data&&r.data[0]&&r.data[0].club;if(!cid)return;const x=await VXN.clubGet(cid);if(!x)return;
+  S('vx_club',{id:cid,nm:x.nm,em:x.em,c:x.c,owner:x.owner,n:x.n|0,pts:x.pts|0,my:0,ds:x.ds||'',sync:lastHistId()});toast('클럽 「'+x.nm+'」 가입이 수락됐어요');lobby41();}catch(e){}}
+setTimeout(clubRecheck,7000);
 // 경기 결과 → 클럽 점수 (이기면 3, 비기면 1). 한 번에 30점까지, 20초에 한 번씩 올림
 function lastHistId(){const H=VXE.hist();return H.length?H[0].id:'';}
 let clSyncBusy=false;
@@ -2314,7 +2405,7 @@ async function clubSync(){
   add+=C.pend|0;if(!H.length||(!add&&H[0].id===C.sync))return;
   const now=Date.now();if(now-(C.lastPush||0)<21000){setTimeout(clubSync,21000-(now-(C.lastPush||0)));return;}
   const go=Math.min(30,add);clSyncBusy=true;
-  try{if(go>0)await VXN.clubAdd(C.id,go);
+  try{if(go>0)await VXN.clubAdd2(C.id,go,VXE.season(),weekId());
     C.sync=H[0].id;C.pend=add-go;C.pts=(C.pts|0)+go;C.my=(C.my|0)+go;C.lastPush=Date.now();S('vx_club',C);lobby41();
     if(C.pend>0)setTimeout(clubSync,21500);
   }catch(e){console.warn('클럽 점수 올리기 실패',e);}clSyncBusy=false;}

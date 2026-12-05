@@ -31,7 +31,7 @@
 #mmOv .mm-bt button.go{background:linear-gradient(#3fd97a,#1f8a4f);box-shadow:none}#mmOv .mm-bt button.go.on{background:#24345c;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
 #mmOv.pos .mm-ball{display:none}#mmOv.pos #mmC{color:#ffd23a}
 #net{display:none!important}   /* 오른쪽 위 온라인 인원·방·내 자리 표시는 숨김 */
-#mmOv .mm-c .ps.tt{display:flex;align-items:center;justify-content:center;gap:3px;color:#1a0d00!important;background:linear-gradient(90deg,#b8862b,#ffe08a,#b8862b);clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}#mmOv .mm-c .ps.tt img{height:14px;width:auto}#mmOv .mm-c .ps.tt.g1{background:linear-gradient(90deg,#0d6b5a,#3fe0b8 50%,#0d6b5a)}#mmOv .mm-c .ps.tt.g1{color:#04201a!important}#mmOv .mm-c .ps.tt.g2{background:linear-gradient(90deg,#1a4fc0,#5fb4ff 50%,#1a4fc0);color:#fff!important}#mmOv .mm-c .ps.tt.g3{background:linear-gradient(90deg,#6a2bd0,#c78bff 50%,#6a2bd0);color:#fff!important}#mmOv .mm-c .ps.tt.g4{background:linear-gradient(90deg,#ff5f6d,#ffc371,#6dffb0,#5fb4ff,#c78bff,#ff5f6d);background-size:300% 100%;color:#1a1020!important;animation:luTT 2.4s linear infinite}#mmOv .gkTx{background:linear-gradient(90deg,#ff3b3b,#ffd23a,#fff6c8,#ffd23a,#ff3b3b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:900;animation:luTT 2s linear infinite}#mmOv .mm-c .ps.tt.g5{background:linear-gradient(90deg,#b0360c,#ff9a3a 50%,#b0360c);color:#fff!important}#mmOv .mm-c .ps.tt.g6{background:linear-gradient(90deg,#8a0f0f,#ff3b3b,#ffd23a,#ff3b3b,#8a0f0f);background-size:300% 100%;color:#fff!important;text-shadow:0 1px 0 #3a0000;animation:luTT 2s linear infinite}#mmOv .mm-c .ps.tt i{font-style:normal;font-size:9px;padding:0 3px;border-radius:3px;background:rgba(0,0,0,.25);color:#fff}#mmOv .mm-c .ps:not(.tt){background:transparent}
+#mmOv .mm-c .ps.tt{display:flex;align-items:center;justify-content:center;gap:3px;color:#1a0d00!important;background:linear-gradient(90deg,#b8862b,#ffe08a,#b8862b);clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}#mmOv .mm-c .ps.tt img{height:14px;width:auto}#mmOv .mm-c .ps.tt.g1{background:linear-gradient(90deg,#0d6b5a,#3fe0b8 50%,#0d6b5a)}#mmOv .mm-c .ps.tt.g1{color:#04201a!important}#mmOv .mm-c .ps.tt.g2{background:linear-gradient(90deg,#1a4fc0,#5fb4ff 50%,#1a4fc0);color:#fff!important}#mmOv .mm-c .ps.tt.g3{background:linear-gradient(90deg,#6a2bd0,#c78bff 50%,#6a2bd0);color:#fff!important}#mmOv .mm-c .ps.tt.g4{background:linear-gradient(90deg,#ff5f6d,#ffc371,#6dffb0,#5fb4ff,#c78bff,#ff5f6d);background-size:300% 100%;color:#1a1020!important;animation:luTT 2.4s linear infinite}#mmOv .gkTx{background:linear-gradient(90deg,#ff3b3b,#ffd23a,#fff6c8,#ffd23a,#ff3b3b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:900;animation:luTT 2s linear infinite}#mmOv .mm-c .nm .clt{display:block;font-size:9px;color:#7fd8ff;font-weight:800;line-height:1.1}#mmOv .mm-c .ps.tt.g5{background:linear-gradient(90deg,#b0360c,#ff9a3a 50%,#b0360c);color:#fff!important}#mmOv .mm-c .ps.tt.g6{background:linear-gradient(90deg,#8a0f0f,#ff3b3b,#ffd23a,#ff3b3b,#8a0f0f);background-size:300% 100%;color:#fff!important;text-shadow:0 1px 0 #3a0000;animation:luTT 2s linear infinite}#mmOv .mm-c .ps.tt i{font-style:normal;font-size:9px;padding:0 3px;border-radius:3px;background:rgba(0,0,0,.25);color:#fff}#mmOv .mm-c .ps:not(.tt){background:transparent}
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2385,6 +2385,7 @@ function careerRecord(){
       c.ost=res==='w'?(c.ost|0)+1:0;c.obst=Math.max(c.obst|0,c.ost);}
     if(mode==='online')c.on++;else if(typeof LG!=='undefined'&&LG&&LG.live)c.lg++;
     c.at=Date.now();lsSet('vx_career',JSON.stringify(c));
+    try{if(mode==='online'&&/^cw-/.test(String(net.code||''))&&parent!==window&&parent.vxCwDone)parent.vxCwDone(String(net.code),res);}catch(e){}   // 클럽 대항전 결과
     if(window.VXE){   // 코인 보상 · 일일 미션 · 랭킹전 점수
       const isMvp=!!(B.mvp&&B.mvp.id===mySlot),ranked=mode==='online'&&!!net.ranked;
       const coins=VXE.matchReward({res,g:o.r.g,a:o.r.a,mvp:isMvp,online:mode==='online',ranked});
@@ -4291,7 +4292,7 @@ async function goOnline(){
   if(room){try{nr=await room.join('ss'+TS+'-'+code);}catch(e){nr=null;try{window.claude.lastError='온라인 연결 불가 ('+String(e&&(e.message||e)).slice(0,80)+')';}catch(_){}}}
   $('onlineBtn').disabled=false;
   if(!nr){const why=(window.claude&&window.claude.lastError)||'온라인 연결 불가';$('status').textContent=why+' — AI 연습으로 시작';toast(why+' · AI 연습으로 시작',3200);setTimeout(()=>{startSolo();if(myWant===null&&/(?:^|;)m=/.test(window.name||''))pickSlot(TS-1);},1200);return;}
-  net.room=room;net.nr=nr;net.rkqOff=false;net.sawLobby=false;net.dodgeMark=0;net.rkWide=(()=>{try{const M=parent.VXN&&parent.VXN._rkMine;return M&&(M.R|0)>=2?1:0;}catch(e){return 0;}})();OG.length=0;ogWarn=0;myRole=null;myRdy=false;setTimeout(loadMyAv,300);nr.presence(Object.assign({uid:myUid(),rb:(()=>{try{return net.ranked?VXE.rkBand((net.view||'tp')+(TS===3?'3':''))|0:0;}catch(e){return 0;}})(),lv:(()=>{try{return VXE.accLevel().lv|0;}catch(e){return 1;}})()},MY_PT?{pt:MY_PT}:{})).catch(()=>{});if(myFmLay)nr.presence({fm:myFmLay,fmn:myFmName}).catch(()=>{});net.t0=Date.now();net.joinT=time;net.lastSnap=null;net.hostPeer=null;net.lastRs=-1;net.lastEv=-1;net.lastMatch=-1;
+  net.room=room;net.nr=nr;net.rkqOff=false;net.sawLobby=false;net.dodgeMark=0;net.rkWide=(()=>{try{const M=parent.VXN&&parent.VXN._rkMine;return M&&(M.R|0)>=2?1:0;}catch(e){return 0;}})();OG.length=0;ogWarn=0;myRole=null;myRdy=false;setTimeout(loadMyAv,300);nr.presence(Object.assign({cl:(myClubG()||{}).nm||'',uid:myUid(),rb:(()=>{try{return net.ranked?VXE.rkBand((net.view||'tp')+(TS===3?'3':''))|0:0;}catch(e){return 0;}})(),lv:(()=>{try{return VXE.accLevel().lv|0;}catch(e){return 1;}})()},MY_PT?{pt:MY_PT}:{})).catch(()=>{});if(myFmLay)nr.presence({fm:myFmLay,fmn:myFmName}).catch(()=>{});net.t0=Date.now();net.joinT=time;net.lastSnap=null;net.hostPeer=null;net.lastRs=-1;net.lastEv=-1;net.lastMatch=-1;
   net.inp={k:0,kp:0,ka:0,kt:'s',p:0,t:0};
   nr.presence({t0:net.t0,nm:nick,lk:myLook(),hr:myHonor()}).catch(()=>{});
   for(let i=0;i<NF;i++)slotPeer[i]='';
@@ -4409,7 +4410,7 @@ function mmTick(){   // ① 매칭 화면 (양 팀 카드 · 경과 시간 · �
   const RN={GK:'골키퍼',DF:'수비수',MF:'미드필더',FW:'공격수'},myT=myTeam();
   const rows=[];for(let i=0;i<NF;i++){const pe=slotPeer[i],mine=i===mySlot,rv=!pe&&rsvOf(i);let c;
     if(pe||mine){const q=players[i],h=honorOf(q)||{},pr=mine?null:peerPresence(pe),lv=mine?(()=>{try{return VXE.accLevel().lv;}catch(e){return 0;}})():(pr&&pr.lv|0);
-      c={k:'p',nm:mine?nick:sanitizeName(pr&&pr.nm||q.nm),me:mine,rk:h.rk,rd:h.rd,gk:h.gk?1:0,tt:h.tt|0,ti:window.VXE&&VXE.ttInfo?VXE.ttInfo(h):null,lv,av:mine?myAv:(pr&&pr.av),rdy:mine?myRdy:!!(pr&&pr.rdy),rl:i%TS===0?'GK':(q.rl||'')};}
+      c={k:'p',cl:mine?((myClubG()||{}).nm||''):String(pr&&pr.cl||'').replace(/[<>&"'`]/g,'').slice(0,12),nm:mine?nick:sanitizeName(pr&&pr.nm||q.nm),me:mine,rk:h.rk,rd:h.rd,gk:h.gk?1:0,tt:h.tt|0,ti:window.VXE&&VXE.ttInfo?VXE.ttInfo(h):null,lv,av:mine?myAv:(pr&&pr.av),rdy:mine?myRdy:!!(pr&&pr.rdy),rl:i%TS===0?'GK':(q.rl||'')};}
     else c={k:rv?'rv':'e',rl:i%TS===0?'GK':(players[i].rl||'')};
     rows.push(c);}
   const gTaken=myT>=0&&slotPeer[myT*TS]&&myT*TS!==mySlot;
@@ -4420,7 +4421,7 @@ function mmTick(){   // ① 매칭 화면 (양 팀 카드 · 경과 시간 · �
       if(c.k==='e')return '<div class="mm-c e '+tc+'"><div class="av">'+(pos?fc:'<span class="dots"><i></i><i></i><i></i></span>')+'</div><div class="nm">'+(pos?'AI':'찾는 중…')+'</div><div class="tr">&nbsp;</div>'+rl+'<div class="ps">&nbsp;</div></div>';
       if(c.k==='rv')return '<div class="mm-c e '+tc+'"><div class="av">'+fc+'</div><div class="nm">재접속 대기</div><div class="tr">&nbsp;</div>'+rl+'<div class="ps">&nbsp;</div></div>';
       const tier=net.ranked?(c.rk>=0&&window.VXE?(c.gk&&VXE.gkEmblem?VXE.gkEmblem(26)+'<span class="gkTx">그라운드 킹</span>':VXE.emblem(c.rk,c.rd,26)+'<span>'+E(VXE.TIERS[c.rk].n)+'</span>'):'<span>배치고사</span>'):'<span class="lv">Lv.'+(c.lv||1)+'</span>';
-      return '<div class="mm-c '+tc+(c.me?' me':'')+(pos&&c.rdy?' rdy':'')+'"><div class="av">'+avHTMLg(c.av)+'</div><div class="nm">'+E(c.nm)+'</div><div class="tr">'+tier+'</div>'+rl+(c.ti?'<div class="ps tt g'+c.ti.g+'"><img src="'+c.ti.img+'" alt="">'+E(c.ti.n)+'</div>':'<div class="ps">&nbsp;</div>')+(pos&&c.rdy?'<b class="ok">준비</b>':'')+'</div>';};
+      return '<div class="mm-c '+tc+(c.me?' me':'')+(pos&&c.rdy?' rdy':'')+'"><div class="av">'+avHTMLg(c.av)+'</div><div class="nm">'+E(c.nm)+(c.cl?'<small class="clt">['+E(c.cl)+']</small>':'')+'</div><div class="tr">'+tier+'</div>'+rl+(c.ti?'<div class="ps tt g'+c.ti.g+'"><img src="'+c.ti.img+'" alt="">'+E(c.ti.n)+'</div>':'<div class="ps">&nbsp;</div>')+(pos&&c.rdy?'<b class="ok">준비</b>':'')+'</div>';};
     let h='';for(const t of [0,1]){h+='<div class="mm-tm '+(t?'b':'r')+'">';for(let k=0;k<TS;k++)h+=card(rows[t*TS+k],t);h+='</div>';}
     $('mmCards').innerHTML=h;
     const cur=mySlot>=0?(mySlot%TS===0?'GK':players[mySlot].rl):null;
@@ -6243,7 +6244,10 @@ $('picker').addEventListener('click',e=>{const el=e.target.closest&&e.target.clo
   try{lsSet('vx_prole',(players[want]&&players[want].rl)||POSN[want%TS]);}catch(e){}
   pickSlot(want);});
 // 파티: 파티원이 이미 고른 팀이 있으면 그 팀만 (로비에서 window.name 의 pt= 로 받음)
-function partyTeam(){if(!MY_PT||mode!=='online')return -1;
+function myClubG(){try{const C=JSON.parse(lsGet('vx_club')||'null');return C&&C.id?{id:String(C.id),nm:String(C.nm||'').slice(0,12)}:null;}catch(e){return null;}}
+function cwTeam(){   // 클럽 대항전 방(cw-클럽아이디앞6자-xxxx): 도전장 올린 클럽 RED · 받은 클럽 BLUE
+  const code=String(net.code||'');if(!/^cw-/.test(code)||mode!=='online')return -1;const tag=code.split('-')[1]||'',C=myClubG();if(!C)return -1;return C.id.slice(0,6)===tag?0:1;}
+function partyTeam(){{const cw=cwTeam();if(cw>=0)return cw;}if(!MY_PT||mode!=='online')return -1;
   for(let j=0;j<NF;j++){const pe=slotPeer[j];if(!pe||j===mySlot)continue;const pr=peerPresence(pe);if(pr&&pr.pt===MY_PT)return j<TS?0:1;}
   return -1;}
 $('pkSpec').addEventListener('click',()=>pickSlot(-1));
