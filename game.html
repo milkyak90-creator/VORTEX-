@@ -1597,7 +1597,7 @@ async function join(roomName){
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=57"></script>
-<script src="vxecon.js?v=87"></script>
+<script src="vxecon.js?v=88"></script>
 <script>
 (function(){
 'use strict';
@@ -4474,7 +4474,7 @@ function myHonor(){
 function honorOf(p){
   if(p.id===mySlot)return Object.assign(myHonor(),{k:'on'});
   if(mode==='online'&&slotPeer[p.id]){const pr=peerPresence(slotPeer[p.id]),h=pr&&pr.hr;
-    if(h&&typeof h==='object')return {k:'on',gk:h.gk?1:0,ttx:typeof h.ttx==='string'?h.ttx.replace(/[<>&"'`]/g,'').slice(0,22):'',tg:Math.max(0,Math.min(6,h.tg|0)),tr:Math.max(0,Math.min(999,h.tr|0)),tt:Math.max(0,Math.min(TITLES.on.length-1,h.tt|0)),rk:typeof h.rk==='number'?Math.max(-1,Math.min(9,h.rk|0)):-1,rd:typeof h.rd==='number'?Math.max(-1,Math.min(4,h.rd|0)):-1,rp:typeof h.rp==='number'?Math.max(0,Math.min(20000,h.rp|0)):null};
+    if(h&&typeof h==='object')return {k:'on',gk:h.gk?1:0,ttx:typeof h.ttx==='string'?h.ttx.replace(/[<>&"'`]/g,'').slice(0,28):'',tg:Math.max(0,Math.min(6,h.tg|0)),tr:Math.max(0,Math.min(999,h.tr|0)),tt:Math.max(0,Math.min(TITLES.on.length-1,h.tt|0)),rk:typeof h.rk==='number'?Math.max(-1,Math.min(9,h.rk|0)):-1,rd:typeof h.rd==='number'?Math.max(-1,Math.min(4,h.rd|0)):-1,rp:typeof h.rp==='number'?Math.max(0,Math.min(20000,h.rp|0)):null};
     return {k:'on',tr:0,tt:0,rk:-1,rd:-1};}
   return null;   // 봇: 트로피·칭호 없음
 }

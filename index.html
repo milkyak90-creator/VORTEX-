@@ -673,7 +673,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=57"></script>
-<script src="vxecon.js?v=87"></script>
+<script src="vxecon.js?v=88"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=66"></script>
 <script>
@@ -760,7 +760,7 @@ function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
-  ifr.src='game.html?v=98';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
+  ifr.src='game.html?v=99';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
   wakeOn();
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||!ifr||e.source!==ifr.contentWindow)return;if(e.data&&e.data.starLobby)closeGame();});
@@ -1984,7 +1984,7 @@ function rkRender(){}
 setTimeout(()=>{['tp','fp','tp3','fp3'].forEach(gkRefresh);},9000);
 /* 시즌 칭호: 지난 시즌 순위표에서 내 순위를 확인해 칭호 받기 (시즌이 바뀐 뒤 한 번) */
 async function stCheckRun(){try{const L=VXE.stCheck();if(!L.length||!window.VXN||!VXN.ok())return;await VXN.ready();const got=[];
-  for(const x of L){let place=0;try{place=(await VXN.rankAbove(x.board,x.pt))+1;}catch(e){continue;}got.push(...VXE.stAward(x.v,x.s,place,x.t));}
+  for(const x of L){let place=0;try{place=(await VXN.rankAbove(x.board,x.pt))+1;}catch(e){continue;}got.push(...VXE.stAward(x.v,x.s,place,x.t,x.pt));}
   if(got.length){try{VXE.sfx('reward');}catch(e){}vxAsk('<b style="color:#ffd23a">시즌 칭호 획득</b><br>'+got.map(g=>'<img src="'+VXE.stBadge(g.g)+'" style="width:26px;height:26px;vertical-align:middle;margin-right:4px"><b class="ttg'+g.g+'">'+g.n+'</b><br><small style="font-size:12px;color:#9db3de">'+g.d+'</small>').join('<br>')+'<br><small style="font-size:13px;color:#9db3de">꾸미기 › 칭호에서 장착 가능</small>','확인',null,()=>{});}
 }catch(e){console.warn('시즌 칭호',e);}}
 setTimeout(stCheckRun,8000);

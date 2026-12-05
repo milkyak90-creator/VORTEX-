@@ -334,24 +334,28 @@ const STS={tp:'5대5',fp:'1인칭 5대5',tp3:'3대3',fp3:'1인칭 3대3'};   // 
 const STV={tp:'3인칭 5대5',fp:'1인칭 5대5',tp3:'3인칭 3대3',fp3:'1인칭 3대3'};
 function stData(){const d=J('vx_stt')||{};if(!Array.isArray(d.got))d.got=[];if(!d.chk||typeof d.chk!=='object')d.chk={};return d;}
 function stCheck(){const d=stData(),out=[];for(const v of ['tp','fp','tp3','fp3']){const R=rank(v);for(const h of R.hist||[]){if(!h||!h.s||h.s===season())continue;const b=h.s+'_'+v;if(!d.chk[b])out.push({board:b,v,s:h.s,pt:h.pt|0,t:h.t|0});}}return out;}
-function stAward(v,sid,place,t){const d=stData(),b=sid+'_'+v;if(d.chk[b])return [];d.chk[b]=1;const n=seasonNo(sid),add=[];
+function stAward(v,sid,place,t,pt){const d=stData(),b=sid+'_'+v;if(d.chk[b])return [];d.chk[b]=1;const n=seasonNo(sid),add=[];
   const push=(k,x)=>{const id=k+':'+b;if(!d.got.some(g=>g.id===id)){const g=Object.assign({id,k,s:sid,v,n},x);d.got.push(g);add.push(g);}};
-  if(place>0&&place<=100)push('rk',{r:place});
-  if(place>0&&place<=500&&t>=6)push('cq',{r:place});
-  if(t>=8)push('tr',{t});
+  const cq=place>0&&place<=500&&t>=6;
+  push('sn',{t,r:place>0?place:0,pt:pt|0,cq:cq?1:0});   // 시즌 끝 칭호: 모드 · 티어 · 순위 한 줄
+  if(cq)push('cq',{r:place});   // 그라운드 킹 횟수 세기용
   d.got=d.got.slice(-60);S('vx_stt',d);if(add.length)changed();return add.map(stOne);}
 function stOne(g){const S2='S'+(g.n|0)+' '+(STS[g.v]||'')+' ';
+  if(g.k==='sn'){const t=g.t|0,tn=g.cq?'그라운드 킹':(g.pt?tierName(g.pt|0):TIERS[t].n),r=g.r|0,
+      gr=g.cq?6:(r>0&&r<=100)?5:t>=8?4:t>=6?3:t>=4?2:1;
+    return {id:g.id,n:S2+tn+(r?' '+r+'위':''),g:gr,d:seasonName(g.s)+' '+STV[g.v]+' · '+tn+(r?' · 순위 '+r+'위':''),s:g.s};}
   if(g.k==='rk')return {id:g.id,n:S2+(g.r|0)+'위',g:5,d:seasonName(g.s)+' '+STV[g.v]+' 순위표 '+(g.r|0)+'위',s:g.s};
-  if(g.k==='cq')return {id:g.id,n:S2+'그라운드 킹',g:6,d:seasonName(g.s)+' '+STV[g.v]+' 그라운드 킹 (500위 안 · 월드클래스 이상)',s:g.s};
+  if(g.k==='cq')return null;
+  if(g.k==='cq0')return {id:g.id,n:S2+'그라운드 킹',g:6,d:seasonName(g.s)+' '+STV[g.v]+' 그라운드 킹 (500위 안 · 월드클래스 이상)',s:g.s};
   if(g.k==='tr')return {id:g.id,n:S2+TIERS[g.t|0].n,g:(g.t|0)>=9?4:3,d:seasonName(g.s)+' '+STV[g.v]+' '+TIERS[g.t|0].n+' 달성',s:g.s};
   return null;}
 function stList(){const d=stData(),seen=new Set(),L=d.got.map(stOne).filter(Boolean).sort((a,b)=>b.g-a.g||String(b.s).localeCompare(String(a.s))||(+/\d+(?=위)/.exec(a.n)||0)-(+/\d+(?=위)/.exec(b.n)||0)).filter(x=>!seen.has(x.n)&&seen.add(x.n));   // 같은 이름(여러 모드)은 하나만
   const cq=new Set(d.got.filter(g=>g.k==='cq').map(g=>g.s)).size;if(cq>=2)L.unshift({id:'cqx',n:'그라운드 킹 ×'+cq,g:6,d:cq+'시즌 그라운드 킹'});
   return L;}
-function stBadge(g){const c=g>=6?['#ff3b3b','#ffd23a']:g>=5?['#ff9a3a','#ffe08a']:g>=4?['#c78bff','#5fb4ff']:['#c78bff','#6a2bd0'];
+function stBadge(g){const c=g>=6?['#ff3b3b','#ffd23a']:g>=5?['#ff9a3a','#ffe08a']:g>=4?['#c78bff','#5fb4ff']:g>=3?['#c78bff','#6a2bd0']:g>=2?['#2a6bff','#8fd0ff']:['#1f9d4a','#8eeaa6'];
   return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[0]+'"/></linearGradient></defs><path d="M32 4l8 6 10-2 2 10 8 6-5 9 3 10-10 4-4 9-10-3-10 3-4-9-10-4 3-10-5-9 8-6 2-10 10 2z" fill="url(#a)" stroke="#1a0d00" stroke-width="2"/><path d="M18 40l4-16 7 8 3-12 3 12 7-8 4 16z" fill="#fff" stroke="#1a0d00" stroke-width="2" stroke-linejoin="round"/><rect x="18" y="40" width="28" height="5" rx="1.5" fill="#fff" stroke="#1a0d00" stroke-width="2"/></svg>');}
 /* 칭호 하나를 보여 줄 정보 (일반 칭호 번호 tt · 시즌 칭호 글자 ttx/tg 둘 다) */
-function ttInfo(h){if(!h)return null;if(h.ttx){const g=Math.max(3,Math.min(6,h.tg|0||5));return {n:String(h.ttx).replace(/[<>&"'`]/g,'').slice(0,22),g,img:stBadge(g)};}
+function ttInfo(h){if(!h)return null;if(h.ttx){const g=Math.max(1,Math.min(6,h.tg|0||5));return {n:String(h.ttx).replace(/[<>&"'`]/g,'').slice(0,28),g,img:stBadge(g)};}
   const t=h.tt|0;return t>0&&TITLES[t]?{n:TITLES[t],g:ttG(t),img:TBADGE[t]}:null;}
 function honor(v){   // 라인업 카드용: 트로피(온라인 MVP + 시즌 트로피) · 칭호 · 랭킹 티어
   const c=J('vx_career')||{},e=titlesEarned(c),sel=titleSel();
