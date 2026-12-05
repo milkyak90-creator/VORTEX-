@@ -5256,7 +5256,7 @@ function updateCamera(dt,snap){
   // --- 공이 멀수록 살짝 뒤로 빠지고 높여서 공과 주변 선수가 화면에 들어오게
   const dpb=p?hd(p.pos,ball.pos):0;
   const roarT=zoomed&&!R.on&&celeb&&celeb.st===11&&celeb.tg?time-Math.max(celeb.t1,celeb.t0+celeb.tg.T):-1,roar=roarT>=0;   // 포효 세리머니: 얼굴 앞 초근접 핸드헬드
-  if(roar&&!celeb.roarCam){celeb.roarCam=1;camGoal=null;camYaw=wrapA(celeb.tg.fa+Math.PI-1.15);}   // 앞쪽 옆에서: 얼굴이 보이고 옆으로 달려 지나감   // 얼굴 정면으로
+  if(roar&&!celeb.roarCam){celeb.roarCam=1;camGoal=null;camYaw=wrapA(celeb.tg.fa+Math.PI-0.6);}   // 앞쪽 옆에서: 얼굴이 보이고 옆으로 달려 지나감   // 얼굴 정면으로
   if(roar){camRumble=Math.max(camRumble,0.95+0.35*Math.max(0,Math.sin(time*7)));if(time-punchT>0.8)punchT=time;if(roarT>2.7&&!celeb.flashed){celeb.flashed=1;try{flashScreen('#ffffff');}catch(e){}punchT=time;}}
   {const cv=renderer&&renderer.domElement,fl=roar?'blur('+(0.6+camRumble*1.2).toFixed(1)+'px) contrast(1.12) saturate(1.2)':'';if(cv&&cv.style.filter!==fl)cv.style.filter=fl;}
   const tDist=roar?(roarT>2.7?1.25:2.0):sc?(zoomed?4.4:7.5):((portrait?9.0:8.0)+(BIG?2.8:0)+clamp((dpb-5)*(BIG?0.14:0.36),0,BIG?3:8)+gkw*9);
