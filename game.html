@@ -1514,7 +1514,7 @@ async function join(roomName){
 <canvas id="fx"></canvas><div id="pw"></div>
 <div class="zone hidden" id="zCam"><span>🎥 맨 위쪽을 끌어서<br>화면 돌리기</span></div>
 <div class="zone hidden" id="zKick"><span>⚽ 화면 아래~가운데를 그어서 차기<br>빠르게 슉 = 강하게<br>🌀 원 그리기 / F = 마르세유 턴</span></div>
-<div id="celebPanel"><span>🎉 세리머니</span><button data-c="0">슬라이딩</button><button data-c="1">시우</button><button data-c="2">백플립</button><button data-c="3">비행기</button><button data-c="4">댄스</button><button data-c="5">쉿!</button><button data-c="6">하트</button><button data-c="7">로봇 춤</button><button data-c="8">무릎 기도</button><button data-c="9">활 쏘기</button><button data-c="10">박수 유도</button></div>
+<div id="celebPanel"><span>세리머니</span><button data-c="0">슬라이딩</button><button data-c="1">시우</button><button data-c="2">백플립</button><button data-c="3">비행기</button><button data-c="4">댄스</button><button data-c="5">쉿!</button><button data-c="6">하트</button><button data-c="7">로봇 춤</button><button data-c="8">무릎 기도</button><button data-c="9">활 쏘기</button><button data-c="10">박수 유도</button></div>
 <div id="goalCard"><div id="gcSide"><svg viewBox="0 0 54 110"><g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M27 30v34M27 64l-10 40M27 64l10 40M27 34l-14 24M27 34l14 24"/></g><circle cx="27" cy="15" r="12" fill="#fff"/></svg></div><div id="gcMain"><b>GOAL!</b><span id="gcName"></span></div></div>
 <button id="replaySkip" type="button">건너뛰기 ⏭</button>
 <button id="hlClose" type="button">✕ 닫기</button>
@@ -1595,7 +1595,7 @@ async function join(roomName){
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=69"></script>
+<script src="vxecon.js?v=70"></script>
 <script>
 (function(){
 'use strict';
@@ -1954,13 +1954,20 @@ function makePlayer(i){
 // 유니폼 색은 내 화면 기준(겹치면 상대·키퍼 색을 자동으로 바꿈). 외모·등번호는 온라인에서 다른 사람 화면에도 보여요
 function myLook(){let L=null;try{L=JSON.parse(lsGet('vx_look')||'null');}catch(e){}
   const m=/(?:^|;)kit=([0-9a-f]{6})/i.exec(window.name||'');return VXH.normLook(L,m?m[1]:(lsGet('vx_kit')||''));}
+function capLooks(){   // 온라인: 팀마다 가장 앞자리 사람(주장)의 유니폼 → 모든 화면에서 똑같이 보여요
+  const r=[null,null];for(let i=0;i<NF;i++){const t=i<TS?0:1;if(r[t])continue;
+    if(i===mySlot&&myLookC){r[t]=myLookC;continue;}const pe=slotPeer[i],pr=pe&&peerPresence(pe);if(pr&&pr.lk&&typeof pr.lk==='object')r[t]=VXH.normLook(pr.lk);}
+  return r;}
 function applyKit(){
   myLookC=myLook();
   const L=myLookC,t=mySlot>=0?(mySlot<TS?0:1):-1,kd=KD0.map(o=>Object.assign({},o));
-  if(t>=0){kd[t]=VXH.kitOf(L);const c=kd[t].c;
+  if(mode==='online'&&t>=0){const C=capLooks();applyKit.cap=JSON.stringify(C.map(x=>x?VXH.kitOf(x):0));
+    for(const i of [0,1])if(C[i])kd[i]=VXH.kitOf(C[i]);
+    if(VXH.near(kd[1].c,kd[0].c))kd[1]=VXH.near(KD0[1].c,kd[0].c)?{c:0xf2f2f2,p:'plain',c2:0x1c1c22,s:0x1c1c22,k:0xf2f2f2}:Object.assign({},KD0[1]);}   // 겹치면 BLUE 쪽이 바꿈 (모두 같은 기준)
+  else if(t>=0){kd[t]=VXH.kitOf(L);const c=kd[t].c;
     if(VXH.near(kd[1-t].c,c))kd[1-t]=VXH.near(KD0[t].c,c)?{c:0xf2f2f2,p:'plain',c2:0x1c1c22,s:0x1c1c22,k:0xf2f2f2}:Object.assign({},KD0[t]);}
   const gc=[];for(const c of [0xe0b51f,0x1f9e5a,0x7b3fc4,0x2b2b2b,0xff7a1a])if(gc.length<2&&!VXH.near(c,kd[0].c)&&!VXH.near(c,kd[1].c))gc.push(c);
-  KITD=kd;GKD=gc.map(c=>({c,p:'plain',c2:0xf4f4f4,s:0x23232b,k:c,sp:t>=0?kd[t].sp:'',nf:t>=0?kd[t].nf:0}));
+  KITD=kd;GKD=gc.map((c,i)=>({c,p:'plain',c2:0xf4f4f4,s:0x23232b,k:c,sp:mode==='online'&&t>=0?kd[i].sp||'':t>=0?kd[t].sp:'',nf:mode==='online'&&t>=0?kd[i].nf|0:t>=0?kd[t].nf:0}));
   for(const i of [0,1]){TEAM_COL[i]=kd[i].c;GK_COL[i]=gc[i];
     TK[i].sl.color.setHex(kd[i].c);TK[i].sh.color.setHex(kd[i].s);TK[i].so.color.setHex(kd[i].k);
     GKM[i].sl.color.setHex(gc[i]);GKM[i].sh.color.setHex(0x23232b);GKM[i].so.color.setHex(gc[i]);
@@ -1974,6 +1981,7 @@ function numOf(p){   // 등번호: 내 번호와 같은 번호의 우리 팀 봇
 }
 function lookTick(){   // 0.4초마다: 선수별 외모 · 등번호 · 이름이 바뀌었으면 다시 그림
   if(time-(lookTick.t||0)<0.4)return;lookTick.t=time;
+  if(mode==='online'&&mySlot>=0){const k=JSON.stringify(capLooks().map(x=>x?VXH.kitOf(x):0));if(k!==applyKit.cap){applyKit();lookTick.t=time;}}   // 주장이 바뀌면 유니폼 다시
   for(const p of players){
     let L=null;
     if(p.id===mySlot&&myLookC)L=myLookC;
@@ -4797,8 +4805,8 @@ let celeb=null,celebPick=window.VXE?VXE.celebSel():0,celebUIOn=false,camCeleb=fa
 const CELEB_NAMES=['무릎 슬라이딩','시우! 점프 회전','백플립'];
 function showCelebUI(){
   celebUIOn=true;const el=$('celebPanel');el.classList.add('on');
-  const own=window.VXE?VXE.celebOwned():[1,1,1,0,0,0,0,0,0,0,0];if(!own[celebPick])celebPick=0;
-  el.querySelectorAll('button').forEach(b=>{b.style.display=own[+b.dataset.c]?'':'none';b.classList.toggle('sel',+b.dataset.c===celebPick);});
+  const set=window.VXE&&VXE.celebSet?VXE.celebSet():[0,1,2];if(!set.includes(celebPick))celebPick=set[0]|0;   // 꾸미기에서 고른 3개만
+  el.querySelectorAll('button').forEach(b=>{b.style.display=set.includes(+b.dataset.c)?'':'none';b.classList.toggle('sel',+b.dataset.c===celebPick);});
 }
 function hideCelebUI(){celebUIOn=false;$('celebPanel').classList.remove('on');}
 function lockCelebUI(c){

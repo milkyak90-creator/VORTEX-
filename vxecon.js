@@ -158,8 +158,17 @@ function cos(v){let C=J('vx_cos');if(!C||typeof C!=='object')C={fr:'none',nc:'ba
 /* ---------- 세리머니 ---------- */
 const CELEBS=['슬라이딩','시우','백플립','비행기','댄스','쉿!','하트','로봇 춤','무릎 기도','활 쏘기','박수 유도'];
 function celebOwned(){return CELEBS.map((_,i)=>owns('cel:'+i));}
-function celebSel(v){if(v!==undefined){v=v|0;if(v>=0&&v<CELEBS.length&&owns('cel:'+v)){S('vx_celeb',{sel:v});changed();}}
-  const c=J('vx_celeb');const s=c&&typeof c.sel==='number'?c.sel:0;return owns('cel:'+s)?s:0;}
+/* 세리머니: 최대 3개 골라 두고, 골 넣으면 그중에서 고름 (첫 번째가 기본) */
+function celebSet(a){const ok=v=>Number.isInteger(v)&&v>=0&&v<CELEBS.length&&owns('cel:'+v);
+  if(a!==undefined){const r=[];for(const v of a)if(ok(v|0)&&!r.includes(v|0)&&r.length<3)r.push(v|0);if(r.length){S('vx_celeb',{sel:r[0],set:r});changed();}}
+  const c=J('vx_celeb')||{};let r=Array.isArray(c.set)?c.set.map(v=>v|0).filter((v,i,x)=>ok(v)&&x.indexOf(v)===i).slice(0,3):[];
+  if(!r.length){const s=typeof c.sel==='number'&&ok(c.sel)?c.sel:0;r=[s];for(const v of [0,1,2])if(r.length<3&&!r.includes(v)&&ok(v))r.push(v);}
+  return r;}
+function celebToggle(v){v=v|0;const r=celebSet();const i=r.indexOf(v);
+  if(i>=0){if(r.length<=1)return {ok:false,why:'min'};r.splice(i,1);}else{if(!owns('cel:'+v))return {ok:false,why:'lock'};if(r.length>=3)return {ok:false,why:'max'};r.push(v);}
+  celebSet(r);return {ok:true};}
+function celebSel(v){if(v!==undefined){v=v|0;if(v>=0&&v<CELEBS.length&&owns('cel:'+v)){const r=celebSet().filter(x=>x!==v);r.unshift(v);celebSet(r.slice(0,3));}}   // 기본(첫 번째)으로
+  return celebSet()[0]|0;}
 
 /* ---------- 일일 미션 ---------- */
 const MPOOL=[
@@ -412,7 +421,7 @@ document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(
 // 첫 터치 때 소리 준비 (모바일은 사용자가 화면을 눌러야 소리가 남)
 addEventListener('pointerdown',function warm(){removeEventListener('pointerdown',warm,true);sctx();for(const n in SFXD)sload(n);},true);
 
-window.VXE={rankDodge,badWord,cleanWord,monthLeft,seasonName,placeAvg,placeScore,RKS:['tp','fp','tp3','fp3'],rkTier:v=>tierOf(rank(v).pt|0),rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
+window.VXE={rankDodge,badWord,cleanWord,monthLeft,seasonName,placeAvg,placeScore,RKS:['tp','fp','tp3','fp3'],rkTier:v=>tierOf(rank(v).pt|0),rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,celebSet,celebToggle,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
   ATT,att,claimAtt,TIERS,DIV,tierOf,divOf,tierName,nextGoal,pointsFor,pointsVs,expectWin,emblem,daysLeft,claimSeason,rank,rankRecord,seasonTrophies,TITLES,TGRADE,TGN,TCOL,ttG,TCOND,titlesEarned,titleBest,titleSel,honor,
   matchReward,badge,TBADGE,pass,passAdd,passClaim,passRw,passRwP,passClaimP,passPremium,PASS_PREM,BOX,BOXREF,boxOpen,deals,buyDeal,PACKS,buyPack,packBought,sets,buySet,FREE,itemOf,grant,priceTxt,DPRICE,EMOS,emoOwned,cos,accLevel,histAdd,hist,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title','vx_pass','vx_hist','vx_avatar','vx_club','vx_cos','vx_packs']};
 })();
