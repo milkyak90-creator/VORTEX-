@@ -336,7 +336,7 @@ function stOne(g){const S2='S'+(g.n|0)+' ';
   if(g.k==='cq')return {id:g.id,n:S2+'정복자',g:6,d:seasonName(g.s)+' '+STV[g.v]+' 정복자 (500위 안 · 월드클래스 이상)',s:g.s};
   if(g.k==='tr')return {id:g.id,n:S2+TIERS[g.t|0].n,g:(g.t|0)>=9?4:3,d:seasonName(g.s)+' '+STV[g.v]+' '+TIERS[g.t|0].n+' 달성',s:g.s};
   return null;}
-function stList(){const d=stData(),L=d.got.map(stOne).filter(Boolean).sort((a,b)=>b.g-a.g||String(b.s).localeCompare(String(a.s)));
+function stList(){const d=stData(),seen=new Set(),L=d.got.map(stOne).filter(Boolean).sort((a,b)=>b.g-a.g||String(b.s).localeCompare(String(a.s))||(+/\d+(?=위)/.exec(a.n)||0)-(+/\d+(?=위)/.exec(b.n)||0)).filter(x=>!seen.has(x.n)&&seen.add(x.n));   // 같은 이름(여러 모드)은 하나만
   const cq=new Set(d.got.filter(g=>g.k==='cq').map(g=>g.s)).size;if(cq>=2)L.unshift({id:'cqx',n:'정복자 ×'+cq,g:6,d:cq+'시즌 정복자'});
   return L;}
 function stBadge(g){const c=g>=6?['#ff3b3b','#ffd23a']:g>=5?['#ff9a3a','#ffe08a']:g>=4?['#c78bff','#5fb4ff']:['#c78bff','#6a2bd0'];
