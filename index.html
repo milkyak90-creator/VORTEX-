@@ -1547,10 +1547,10 @@ function walHTML(){const w=VXE.wallet();return '<span>🪙 '+fmtN(w.c)+'</span><
 /* ===== 상점 미리보기: 아이템을 눌러 꾸미기 화면에서 미리 보기 (저장 안 함 · 닫으면 원래대로) ===== */
 let PVW=null;
 const PV_TAB={c:0,c2:0,p:0,sl:0,ba:1,boots:1,k:1,s:1,bd:2,face:2,hair:2,hairC:2,skin:2,cap:3,fp:3,gl:3,hb:3,wb:3,bw:4,ht:4,nf:4,nn:4,gx:9,tr:9,'C:cel':7,EM:7,'C:fr':10,'C:nc':10,'C:pd':11};
-function shPreview(key){const it=VXE.itemOf(key);if(!it)return;const [k,v]=shEqK(key);
+function shPreview(key,from){const it=VXE.itemOf(key);if(!it)return;const [k,v]=shEqK(key);
   if(PVW)shPvEnd();
-  PVW={key,look:JSON.parse(JSON.stringify(look)),stad:JSON.parse(JSON.stringify(stad)),cos:VXE.cos,shop:$('shop').style.display};
-  $('shop').style.display='none';
+  const fe=$(from||'shop');PVW={key,look:JSON.parse(JSON.stringify(look)),stad:JSON.parse(JSON.stringify(stad)),cos:VXE.cos,fe,fd:fe.style.display};
+  fe.style.display='none';
   lkTab=k.startsWith('S:')?(/^S:(ball|adc)$/.test(k)?6:5):(PV_TAB[k]!=null?PV_TAB[k]:0);
   if(k==='C:fr'||k==='C:nc'||k==='C:pd'){const base=VXE.cos();VXE.cos=o=>o?base:Object.assign({},base,{[k.slice(2)]:v});}
   if(k.startsWith('S:')){const q=k.slice(2);stad[q]=q==='grass'?+v:v;}
@@ -1564,10 +1564,10 @@ function shPreview(key){const it=VXE.itemOf(key);if(!it)return;const [k,v]=shEqK
   bar.style.display='flex';VXE.sfx('open',0.5);}
 function shPvEnd(){if(!PVW)return;const P=PVW;PVW=null;clearInterval(P.emT);VXE.cos=P.cos;
   look=P.look;applyLook(false,true);stad=P.stad;try{drawStadium();}catch(e){}
-  $('look').classList.remove('pvMode');closeLook();$('shPvBar').style.display='none';$('shop').style.display=P.shop||'block';try{renderShop();}catch(e){}}
+  $('look').classList.remove('pvMode');closeLook();$('shPvBar').style.display='none';P.fe.style.display=P.fd||'block';try{if(P.fe.id==='shop')renderShop();else if(P.fe.id==='rankV')renderRank();}catch(e){}}
 document.addEventListener('click',e=>{const bar=e.target.closest('#shPvBar');if(!bar||!PVW)return;const key=PVW.key;
   if(e.target.closest('[data-pvx]')){shPvEnd();return;}
-  if(e.target.closest('[data-pvw]')){shPvEnd();const [k,v]=shEqK(key);lkEquip(k,v);toast('착용 완료! 다음 경기부터 적용');renderShop();return;}
+  if(e.target.closest('[data-pvw]')){shPvEnd();const [k,v]=shEqK(key);lkEquip(k,v);toast('착용 완료! 다음 경기부터 적용');try{renderShop();}catch(e){}return;}
   if(e.target.closest('[data-pvb]')){askBuy(key,()=>{if(VXE.owns(key)){shPvEnd();const [k,v]=shEqK(key);lkEquip(k,v);toast('구매 · 착용 완료!');renderShop();}});}});
 function shEqK(key){const i=key.lastIndexOf(':'),p=key.slice(0,i),v=key.slice(i+1);return [({cel:'C:cel',fr:'C:fr',nc:'C:nc',pd:'C:pd',em:'EM'})[p]||p,v];}
 function shWorn(key){const [k,v]=shEqK(key);if(k==='EM')return null;if(k==='C:cel')return VXE.celebSet().includes(+v);if(k==='C:fr')return VXE.cos().fr===v;if(k==='C:nc')return VXE.cos().nc===v;if(k==='C:pd')return (VXE.cos().pd||'basic')===v;
@@ -1978,8 +1978,8 @@ function renderRank(){
   h+='<div class="sec">'+T.n+' 티어 점수 <small style="color:#9db3de;font-size:12px">(같은 점수 상대 기준)</small></div><div class="pts"><span style="color:#3fd97a">승리 +'+P.w+'</span><span style="color:#ff7a7a">패배 −'+P.l+'</span><span>무승부 '+(P.d>=0?'+':'−')+Math.abs(P.d)+'</span><span style="color:#ffd23a">MVP +5</span></div>';
   h+='<div class="sec">티어 · 시즌 보상 <small style="color:#9db3de;font-size:12px">(시즌 끝에 최고 티어 보상 · 5경기 이상)</small></div><div class="road">'
     +VXE.TIERS.map((x,i)=>'<div class="'+(i===t?'cur':i>(R.best|0)?'lo':'')+'">'+(i<=(R.best|0)?'<i>✓</i>':'')+VXE.emblem(i,-1,44)+'<br>'+x.n+'<br><span style="color:#ffd23a">🪙'+fmtN(x.rw)+'</span></div>').join('')+'</div>';
-  h+='<div class="sec">티어 달성 보상 <small style="color:#9db3de;font-size:12px">(그 티어 첫 달성 시 즉시 지급 · 상점 구매 불가)</small></div><div class="rwrd">'
-    +VXE.ITEMS.filter(x=>x.ex==='rank').map(x=>'<div class="'+(VXE.owns(x.k)?'got':'')+'">'+(x.rt>=10?VXE.gkEmblem(34):VXE.emblem(x.rt,-1,34))+'<span class="ia">'+itemArt(x.k)+'</span><b>'+x.n.replace('경쟁전 · ','')+'</b><small>'+(x.rt>=10?'그라운드 킹 달성':VXE.TIERS[x.rt].n)+(VXE.owns(x.k)?' · ✓ 보유':'')+'</small></div>').join('')+'</div>';
+  h+='<div class="sec">티어 달성 보상 <small style="color:#9db3de;font-size:12px">(그 티어 첫 달성 시 즉시 지급 · 상점 구매 불가 · 눌러서 미리보기)</small></div><div class="rwrd">'
+    +VXE.ITEMS.filter(x=>x.ex==='rank').map(x=>'<div data-rpv="'+x.k+'" style="cursor:pointer" class="'+(VXE.owns(x.k)?'got':'')+'">'+(x.rt>=10?VXE.gkEmblem(34):VXE.emblem(x.rt,-1,34))+'<span class="ia">'+itemArt(x.k)+'</span><b>'+x.n.replace('경쟁전 · ','')+'</b><small>'+(x.rt>=10?'그라운드 킹 달성':VXE.TIERS[x.rt].n)+(VXE.owns(x.k)?' · ✓ 보유':'')+'</small></div>').join('')+'</div>';
   if(R.rwPend)h+='<button id="rkClaim">지난 시즌 보상 받기 · 🪙 '+fmtN(R.rwPend)+'</button>';
   if(R.hist&&R.hist.length)h+='<div class="sec">지난 시즌</div><div class="hist">'+R.hist.slice(0,6).map(x=>'시즌 '+x.s+' · '+VXE.TIERS[x.t].n+' ('+fmtN(x.pt)+'점)').join('<br>')+'</div>';
   h+='<p class="hist" style="margin-top:10px">위 점수는 같은 점수 상대 기준 · 상대 팀 평균 점수가 높을수록 승리 시 더 많이(최대 2배) 상승, 패배 시 덜 하락 · 약한 상대면 반대 · 티어가 높을수록 승리 시 적게 상승, 패배 시 많이 하락 · 유스~슈퍼스타는 V→I 단계(100점씩) · 상대가 전부 AI면 점수 절반 · 시즌이 바뀌면 점수 절반으로 시작</p>';
@@ -2023,7 +2023,7 @@ function rkLeaveCheck(fromGame){let L=null,Q=null;try{L=JSON.parse(localStorage.
   setTimeout(()=>{vxAsk('<b style="color:#ff7a7a">경쟁전 탈주'+(r.ban?'':' 경고')+'</b><br>'+(d?'점수 '+d+'점':'배치고사 1판 패배')+'<br><small style="font-size:13px;color:#9db3de">'+why+'</small>','확인',null,()=>{});rkCardRender();},600);}
 setTimeout(()=>rkLeaveCheck(false),800);
 $('rkBack').onclick=()=>{$('rankV').style.display='none';};
-$('rkR').addEventListener('click',e=>{const l=e.target.closest('[data-lbv]');if(l){rkV=l.dataset.lbv;renderRank();return;}const b=e.target.closest('[data-rt]');if(!b)return;rkTab=b.dataset.rt;renderRank();});
+$('rkR').addEventListener('click',e=>{const rp=e.target.closest('[data-rpv]');if(rp){shPreview(rp.dataset.rpv,'rankV');return;}const l=e.target.closest('[data-lbv]');if(l){rkV=l.dataset.lbv;renderRank();return;}const b=e.target.closest('[data-rt]');if(!b)return;rkTab=b.dataset.rt;renderRank();});
 $('rkView').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v0=rkV||rkv(),vv=v0.replace('3',''),s3=/3$/.test(v0);rkV=b.dataset.v?b.dataset.v+(s3?'3':''):vv+(b.dataset.s==='3'?'3':'');renderRank();};
 $('career').addEventListener('click',e=>{if(e.target.closest('[data-rk]'))openRank();});
 // 다시 들어가기: 3분 안에 끊긴 온라인 경기가 있으면
