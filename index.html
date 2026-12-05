@@ -738,7 +738,7 @@ function kickoff(rc){
   try{localStorage.setItem('ss_nick',n);}catch(e){}
   launch(dest(cur),cur.n===3?3:5,rc);}
 $('go').onclick=()=>{if(cur.soon){toast('3 대 3은 준비 중이에요');return;}
-  if(window.vxParty&&vxParty.member()){vxPtReady();return;}   // 파티원은 준비 완료만 (시작은 파티장)
+  if(window.vxParty&&vxParty.member()){toast('파티장이 시작하면 파티원도 같이 들어가요',1800);return;}   // 시작은 파티장 · 누르면 다 같이
   if(cur.rk){const G=VXE.rkGate();if(!G.ok){toast(G.why==='lv'?'경쟁전은 선수 레벨 '+G.need+'부터 할 수 있어요 (지금 '+G.lv+')':'경쟁전에서 나가서 '+Math.ceil(G.ms/60000)+'분 동안 경쟁전을 못 해요',2800);return;}}
   if(dest(cur)==='online'&&window.vxParty){const P=vxParty.check(cur);if(P&&P.err){toast(P.err,2800);return;}rkParty=P;}else rkParty=null;
   if(dest(cur)==='online'&&cur.rk){goFs();rkMatch();return;}
@@ -846,7 +846,7 @@ window.PTV=(function(){
   function update(M,inv){init();M=(M||[]).slice(0,4);canInv=!!inv;on=M.length>0;cvs.style.display=on?'block':'none';
     for(let i=0;i<4;i++){const s=S[i],m=M[i];
       if(m){model(i);const k=JSON.stringify([m.lk,m.nick]);if(k!==s.key){s.key=k;dress(s,m.lk,m.nick);}s.H.root.visible=true;
-        s.tg.innerHTML='<b>'+(m.lead?'★ ':'')+E(m.nick)+'</b><i>'+E(m.tn||'')+'</i>'+(m.lead?'<em class="on">파티장</em>':'<em class="'+(m.ready?'on':'')+'">'+(m.ready?'준비 완료':'준비 중')+'</em>');s.tg.style.display='flex';s.pl.style.display='none';}
+        s.tg.innerHTML='<b>'+(m.lead?'★ ':'')+E(m.nick)+'</b><i>'+E(m.tn||'')+'</i>'+(m.lead?'<em class="on">파티장</em>':'<em>파티원</em>');s.tg.style.display='flex';s.pl.style.display='none';}
       else{if(s.H)s.H.root.visible=false;s.tg.style.display='none';s.pl.style.display=canInv&&i<2?'flex':'none';}}}
   // 팀원 쪽을 끌면 그 팀원이 돌아가요 (놓으면 천천히 원래 방향으로)
   let dg=-1,lx=0;const rot=[0,0,0,0],vel=[0,0,0,0];
@@ -1608,7 +1608,7 @@ function ptCheck(){if(!PT)return ptRender();const me=VXN.uid();
   else if(ptMembers().length<2&&ptCheck.solo&&Date.now()-ptCheck.solo>60000){PT=null;ptSet();return;}
   if(PT&&PT.lead===me&&ptMembers().length<2){if(!ptCheck.solo)ptCheck.solo=Date.now();}else ptCheck.solo=0;
   ptMode();ptRender();
-  if(PT&&PT.lead!==me){const L=ON[PT.lead],g=L&&L.pgo;if(g&&g.pid===PT.id&&L.st==='game'&&g.at>ptLastGo&&Date.now()-g.at<5*60000&&myReady)ptFollow(g);}}   // 파티장이 경기에 들어가 있으면 따라가기 (준비 완료한 파티원)
+  if(PT&&PT.lead!==me){const L=ON[PT.lead],g=L&&L.pgo;if(g&&g.pid===PT.id&&L.st==='game'&&g.at>ptLastGo&&Date.now()-g.at<5*60000)ptFollow(g);}}   // 파티장이 경기를 시작하면 파티원도 바로 같이
 const TN=['유스','루키','세미프로','프로','스타','슈퍼스타','월드클래스','레전드','마에스트로','볼텍스'];
 let goLbl=false;
 function ptRender(){const el=$('ptyBar');if(!el)return;const M=ptMembers(),me=window.VXN&&VXN.uid();
@@ -1617,10 +1617,9 @@ function ptRender(){const el=$('ptyBar');if(!el)return;const M=ptMembers(),me=wi
   try{window.PTV&&PTV.update(PT&&M.length>1?others:[],canInv);}catch(e){console.warn('파티 화면',e);}
   const member=PT&&M.length>1&&PT.lead!==me;
   const gs=$('go')&&$('go').querySelectorAll('span')[1];
-  if(member&&gs){gs.textContent=myReady?'준비 취소':'준비 완료';goLbl=true;}else if(goLbl){goLbl=false;try{upd();}catch(e){}}
+  if(member&&gs){gs.textContent='파티장 대기';goLbl=true;}else if(goLbl){goLbl=false;try{upd();}catch(e){}}
   if(!PT||M.length<2){el.style.display='none';return;}
-  const nr=M.filter(m=>!m.lead&&!m.ready).length;
-  el.innerHTML='<b>파티 '+M.length+'명'+(PT.lead===me?' · 내가 파티장':'')+'</b><div class="pm"><span>'+(nr?'준비 기다리는 중 '+nr+'명':'모두 준비 완료!')+'</span></div>'
+  el.innerHTML='<b>파티 '+M.length+'명'+(PT.lead===me?' · 내가 파티장':'')+'</b><div class="pm"><span>'+(PT.lead===me?'시작하면 다 같이 들어가요':'파티장이 시작하면 같이 들어가요')+'</span></div>'
     +'<button id="ptOut">'+(PT.lead===me?'파티 해산':'파티 나가기')+'</button>';
   el.style.display='flex';$('ptOut').onclick=()=>{PT=null;ptSet();toast('파티에서 나왔어요');};}
 // 파티원: 킥오프 버튼 = 준비 완료 / 취소
@@ -1629,7 +1628,6 @@ window.vxPtReady=()=>{myReady=!myReady;ptSet();try{VXE.sfx(myReady?'reward':'tog
 window.vxParty={
   check(m){const M=ptMembers();if(!PT||M.length<2)return null;const me=VXN.uid();
     if(PT.lead!==me)return {member:true};
-    if(M.some(x=>!x.lead&&!x.ready))return {err:'모든 파티원이 준비 완료를 눌러야 시작할 수 있어요'};
     if(M.length>m.n)return {err:m.n+' 대 '+m.n+'은 파티 '+m.n+'명까지 할 수 있어요'};
     if(M.some(x=>x.uid!==me&&x.st==='game'))return {err:'경기 중인 파티원이 있어요 · 끝나면 시작해 주세요'};
     if(m.rk){const T=M.map(x=>(x.tr&&x.tr[rkv()])|0);if(Math.max(...T)-Math.min(...T)>2)return {err:'파티원끼리 티어 차이가 2단계를 넘어서 경쟁전을 할 수 없어요'};return {tiers:T};}
@@ -1646,7 +1644,7 @@ function ptFollow(p){if(!p||!p.code)return;if(p.at&&p.at<=ptLastGo)return;ptLast
   if((p.v==='fp'||p.v==='tp')&&p.v!==view){view=p.v;try{localStorage.setItem('ss_view',view);}catch(e){}try{renderView();}catch(e){}}
   const n=(p.n|0)===3?3:5;cur=MODES.find(x=>(p.rk?x.rk:(x.tab===1&&!x.rk))&&x.n===n)||cur;upd();
   if(p.rk){const G=VXE.rkGate();if(!G.ok){toast('경쟁전 벌점·레벨 때문에 파티 경기에 못 들어가요',3000);return;}}
-  myReady=false;ptSet();toast('파티장을 따라 경기에 들어가요',1600);setTimeout(()=>kickoff(String(p.code||'random')),400);}
+  myReady=false;ptSet();kickoff(String(p.code||'random'));}
 function stTxt(uid){const o=ON[uid];return o?(o.st==='game'?'<i class="fon g"></i>경기 중':'<i class="fon"></i>로비에 있어요'):'<i class="foff"></i>오프라인';}
 function render(){const ok=FL.filter(f=>f.kind==='ok').sort((a,b)=>(ON[b.uid]?1:0)-(ON[a.uid]?1:0)),inn=FL.filter(f=>f.kind==='in'),out=FL.filter(f=>f.kind==='out');
   $('frL').innerHTML='<div class="frme"><small>내 닉네임</small><b>'+E(myNick())+'</b><small>친구가 이 이름으로 찾아요</small></div>'
