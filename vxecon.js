@@ -234,6 +234,9 @@ const PLN=5,PLB=[0,120,280,480,720,1000];
 const placing=R=>(R.pl|0)<PLN;
 /* 탈주: 경쟁전 중에 나가면 패배 처리 · 1·2번째는 경고, 3번째 3분, 4번째부터 5분 금지 (5판 끝까지 하면 다시 3분부터) · 경쟁전은 선수 레벨 5부터 */
 const RK_LV=5,LEAVE_FORGIVE=5;
+/* 매칭: 티어대별로 방을 나눠요 (0 유스~프로 · 1 스타~월드클래스 · 2 레전드~) · 높을수록 사람을 더 오래 기다려요 */
+function rkBand(v){const t=tierOf(rank(v).pt|0);return t>=7?2:t>=4?1:0;}
+const rkWait=b=>[60,90,120][b|0]||60;
 function rkBan(){const b=J('vx_rk_ban');return b&&b.u>Date.now()?b.u-Date.now():0;}
 function rkGate(){const b=rkBan();if(b)return {ok:false,why:'ban',ms:b};const lv=accLevel().lv;if(!FREE&&lv<RK_LV)return {ok:false,why:'lv',lv,need:RK_LV};return {ok:true};}
 function rankLeave(v){const R=rank(v);let d;
@@ -262,12 +265,13 @@ function rankRecord(res,o,v){   // res 'w'|'d'|'l', o {mvp, aiOnly, opp(상대 �
   {const L=J('vx_rk_lv');if(L){L.ok=(L.ok|0)+1;S('vx_rk_lv',L);}}   // 끝까지 한 경기 수 (탈주 벌점 줄이기)
   const pr0=promo(v);
   const R=rank(v);
+  if(o&&o.aiOnly&&res==='w'&&placing(R))res='d';   // 배치고사: AI만 상대로 이긴 판은 승리로 안 쳐요
   if(placing(R)){R.pl=(R.pl|0)+1;if(res==='w')R.plw=(R.plw|0)+1;R.plh=(Array.isArray(R.plh)?R.plh:[]).concat(res).slice(-PLN);R.n=(R.n|0)+1;if(res==='w')R.w=(R.w|0)+1;let done=false,before=R.pt|0;
     if(!placing(R)){done=true;R.pt=(R.pt|0)+PLB[Math.min(PLN,R.plw|0)]+(o&&o.mvp?20:0);R.best=Math.max(R.best|0,tierOf(R.pt));}
     delete R.tier;S(RK(v),R);changed();const un=done?rankUnlock(tierOf(R.pt)):[];
     return {placing:true,done,pl:R.pl,plw:R.plw,plh:R.plh,res,d:done?R.pt-before:0,pt:R.pt,before,tier:tierOf(R.pt),div:divOf(R.pt),name:tierName(R.pt),opp:null,E:0.5,promo:null,unlock:un};}
   const P=pointsVs(R.pt|0,o&&o.opp,o&&o.mine);let d=res==='w'?P.w:res==='d'?P.d:-P.l;
-  if(o&&o.mvp)d+=5;if(o&&o.aiOnly)d=Math.round(d*0.5);
+  if(o&&o.mvp)d+=5;if(o&&o.aiOnly){const t=tierOf(R.pt|0);d=d>0?Math.round(d*(t>=7?0:t>=4?0.25:0.5)):Math.round(d*0.5);}   // 상대가 AI뿐이면: 이긴 점수 유스~프로 1/2 · 스타~월드클래스 1/4 · 레전드부터 0
   R.pt=Math.max(0,(R.pt|0)+d);R.n=(R.n|0)+1;if(res==='w')R.w=(R.w|0)+1;R.best=Math.max(R.best|0,tierOf(R.pt));delete R.tier;S(RK(v),R);changed();
   let pm=null;if(pr0){if(tierOf(R.pt)>=pr0.to){add(pr0.bonus,0);pm={won:true,c:pr0.bonus,name:pr0.name};}else pm={won:false,name:pr0.name};}
   const un=rankUnlock(tierOf(R.pt));
@@ -387,7 +391,7 @@ document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(
 // 첫 터치 때 소리 준비 (모바일은 사용자가 화면을 눌러야 소리가 남)
 addEventListener('pointerdown',function warm(){removeEventListener('pointerdown',warm,true);sctx();for(const n in SFXD)sload(n);},true);
 
-window.VXE={rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
+window.VXE={rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
   ATT,att,claimAtt,TIERS,DIV,tierOf,divOf,tierName,nextGoal,pointsFor,pointsVs,expectWin,emblem,daysLeft,claimSeason,rank,rankRecord,seasonTrophies,TITLES,TCOND,titlesEarned,titleBest,titleSel,honor,
   matchReward,badge,TBADGE,pass,passAdd,passClaim,passRw,passRwP,passClaimP,passPremium,PASS_PREM,BOX,BOXREF,boxOpen,deals,buyDeal,PACKS,buyPack,packBought,sets,buySet,FREE,itemOf,grant,priceTxt,DPRICE,EMOS,emoOwned,cos,accLevel,histAdd,hist,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title','vx_pass','vx_hist','vx_avatar','vx_club','vx_cos','vx_packs']};
 })();

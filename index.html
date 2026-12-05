@@ -586,7 +586,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=56"></script>
+<script src="vxecon.js?v=57"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=56"></script>
 <script>
@@ -669,7 +669,7 @@ function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
-  ifr.src='game.html?v=60';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
+  ifr.src='game.html?v=61';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
   wakeOn();
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||!ifr||e.source!==ifr.contentWindow)return;if(e.data&&e.data.starLobby)closeGame();});
@@ -709,7 +709,7 @@ function kickoff(rc){
   launch(dest(cur),cur.n===3?3:5,rc);}
 $('go').onclick=()=>{if(cur.soon){toast('3 대 3은 준비 중이에요');return;}
   if(cur.rk){const G=VXE.rkGate();if(!G.ok){toast(G.why==='lv'?'경쟁전은 선수 레벨 '+G.need+'부터 할 수 있어요 (지금 '+G.lv+')':'경쟁전에서 나가서 '+Math.ceil(G.ms/60000)+'분 동안 경쟁전을 못 해요',2800);return;}}
-  if(dest(cur)==='online'){goFs();kickoff(cur.rk?(view==='fp'?'rkf-random':'rk-random'):'random');return;}   // 경쟁전은 1인칭·3인칭끼리 따로 매칭   // 온라인: 바로 빠른 매칭 (친구와는 👥 버튼)
+  if(dest(cur)==='online'){goFs();kickoff(cur.rk?((view==='fp'?'rkf':'rk')+'-b'+VXE.rkBand(view)+'-random'):'random');return;}   // 경쟁전은 1인칭·3인칭끼리 따로 매칭   // 온라인: 바로 빠른 매칭 (친구와는 👥 버튼)
   kickoff();};
 $('frBtn').onclick=openRoom;
 function updFr(){$('frBtn').style.display=dest(cur)==='online'&&!cur.rk?'flex':'none';$('go').querySelectorAll('span')[1].textContent=dest(cur)==='online'?(cur.rk?'경쟁전':'빠른 매칭'):'킥오프';}
