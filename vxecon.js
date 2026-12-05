@@ -391,7 +391,7 @@ document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(
 // 첫 터치 때 소리 준비 (모바일은 사용자가 화면을 눌러야 소리가 남)
 addEventListener('pointerdown',function warm(){removeEventListener('pointerdown',warm,true);sctx();for(const n in SFXD)sload(n);},true);
 
-window.VXE={rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
+window.VXE={rkTier:v=>tierOf(rank(v).pt|0),rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
   ATT,att,claimAtt,TIERS,DIV,tierOf,divOf,tierName,nextGoal,pointsFor,pointsVs,expectWin,emblem,daysLeft,claimSeason,rank,rankRecord,seasonTrophies,TITLES,TCOND,titlesEarned,titleBest,titleSel,honor,
   matchReward,badge,TBADGE,pass,passAdd,passClaim,passRw,passRwP,passClaimP,passPremium,PASS_PREM,BOX,BOXREF,boxOpen,deals,buyDeal,PACKS,buyPack,packBought,sets,buySet,FREE,itemOf,grant,priceTxt,DPRICE,EMOS,emoOwned,cos,accLevel,histAdd,hist,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title','vx_pass','vx_hist','vx_avatar','vx_club','vx_cos','vx_packs']};
 })();

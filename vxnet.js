@@ -76,6 +76,30 @@ const VXN={
       set:async m=>{cur=Object.assign(cur,m);try{await ch.track(cur);}catch(e){}},
       invite:(to,p)=>ch.send({type:'broadcast',event:'inv',payload:Object.assign({to,from:u.id},p)})};
     return VXN._on;},
+  // ---------- 경쟁전 매칭 대기열: 내 티어 ±2 안에서 사람을 기다리는 방을 찾아 들어가요
+  // 대기열 채널(presence)에 {티어, 방, 들어온 시각}을 올려 두고, 범위 안에서 가장 먼저 기다린 사람의 방으로 모여요
+  rkFind:async(o)=>{   // o {tier, v:'tp'|'fp', sz:5|3, range:2} → 방 코드 ('rk-xxxxx-random')
+    const c=client();if(!c)throw {code:initErr||'cfg'};const u=await VXN.ready();
+    await VXN.rkClose();
+    const topic='vx-rkq-'+o.v+o.sz;
+    for(const x of (c.getChannels?c.getChannels():[]))if(x.topic==='realtime:'+topic){try{await c.removeChannel(x);}catch(e){}}
+    const ch=c.channel(topic,{config:{presence:{key:u.id}}});
+    const pre=o.v==='fp'?'rkf-':'rk-',id=Math.random().toString(36).slice(2,7).replace(/[^a-z0-9]/g,'x').padEnd(5,'x');
+    const mine={tier:o.tier|0,room:pre+id+'-random',t0:Date.now()};
+    await new Promise((res,rej)=>{const t=setTimeout(()=>rej({code:'timeout'}),10000);
+      ch.subscribe(st=>{if(st==='SUBSCRIBED'){clearTimeout(t);res();}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(t);rej({code:'realtime',msg:st});}});});
+    try{await ch.track(mine);}catch(e){}   // 먼저 내 자리를 올리고
+    await new Promise(r=>setTimeout(r,1200));   // 기다리는 사람 목록이 도착할 시간
+    const R=o.range==null?2:o.range;let best=null;const st=ch.presenceState()||{},rt={};
+    for(const k in st){const a=st[k],p=a&&a[a.length-1];if(p&&typeof p.room==='string')(rt[p.room]=rt[p.room]||[]).push(p.tier|0);}   // 방마다 들어간 사람들 티어
+    for(const k in st){if(k===u.id)continue;const a=st[k],p=a&&a[a.length-1];if(!p||typeof p.room!=='string')continue;
+      if((rt[p.room]||[p.tier|0]).some(t=>Math.abs(t-mine.tier)>R))continue;if(Date.now()-(+p.t0||0)>10*60000)continue;
+      if(+p.t0>mine.t0||(+p.t0===mine.t0&&k>u.id))continue;   // 나보다 먼저 기다린 사람만
+      if(!best||(+p.t0)<(+best.t0))best=p;}
+    const room=best?best.room:mine.room;
+    if(best){try{await ch.track(Object.assign({},mine,{room,t0:+best.t0}));}catch(e){}}   // 그 방으로 옮김 (다른 사람도 여기로 모이게)
+    VXN._rkq=ch;return room;},
+  rkClose:async()=>{const ch=VXN._rkq;VXN._rkq=null;if(!ch)return;try{await ch.untrack();}catch(e){}try{await client().removeChannel(ch);}catch(e){}},
   // ---------- 연결 확인 (어디서 막혔는지)
   diag:async()=>{
     const c=client();

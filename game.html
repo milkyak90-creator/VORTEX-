@@ -1565,7 +1565,7 @@ async function join(roomName){
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=58"></script>
+<script src="vxecon.js?v=59"></script>
 <script>
 (function(){
 'use strict';
@@ -4167,6 +4167,7 @@ function clientStep(dt){
 }
 function netTick(dt){
   if(!net.nr)return;
+  if(net.ranked&&state!=='lobby'&&!net.rkqOff){net.rkqOff=true;try{const P=parent!==window?parent:window;P.VXN&&P.VXN.rkClose&&P.VXN.rkClose();}catch(e){}}   // 경기가 시작되면 경쟁전 대기열에서 빠짐
   if(net.nr.busy&&net.nr.busy()){net.status='연결 중…';net.joinT=time;
     if(time-(netTick.bt||0)>0.5){netTick.bt=time;$('net').innerHTML='<span class="d" style="background:#e67e22"></span>연결 중…';}
     return 'wait';}
@@ -4222,7 +4223,7 @@ async function goOnline(){
   if(room){try{nr=await room.join('ss'+TS+'-'+code);}catch(e){nr=null;try{window.claude.lastError='온라인에 연결할 수 없어요 ('+String(e&&(e.message||e)).slice(0,80)+')';}catch(_){}}}
   $('onlineBtn').disabled=false;
   if(!nr){const why=(window.claude&&window.claude.lastError)||'온라인에 연결할 수 없어요';$('status').textContent=why+' — AI 연습으로 시작해요';toast(why+' · AI 연습으로 시작해요',3200);setTimeout(()=>{startSolo();if(myWant===null&&/(?:^|;)m=/.test(window.name||''))pickSlot(TS-1);},1200);return;}
-  net.room=room;net.nr=nr;if(myFmLay)nr.presence({fm:myFmLay,fmn:myFmName}).catch(()=>{});net.t0=Date.now();net.joinT=time;net.lastSnap=null;net.hostPeer=null;net.lastRs=-1;net.lastEv=-1;net.lastMatch=-1;
+  net.room=room;net.nr=nr;net.rkqOff=false;if(myFmLay)nr.presence({fm:myFmLay,fmn:myFmName}).catch(()=>{});net.t0=Date.now();net.joinT=time;net.lastSnap=null;net.hostPeer=null;net.lastRs=-1;net.lastEv=-1;net.lastMatch=-1;
   net.inp={k:0,kp:0,ka:0,kt:'s',p:0,t:0};
   nr.presence({t0:net.t0,nm:nick,lk:myLook(),hr:myHonor()}).catch(()=>{});
   for(let i=0;i<NF;i++)slotPeer[i]='';
