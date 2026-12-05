@@ -240,6 +240,7 @@ img.ttb{width:24px;height:24px;vertical-align:middle;margin:-4px 4px -2px 0}
 .mrow.done{box-shadow:inset 0 0 0 2px #3fd97a}.mrow.cl{opacity:.55}
 #rankV{display:none;inset:0;z-index:6;background:radial-gradient(ellipse at 22% 40%,rgba(255,210,58,.12),transparent 55%),radial-gradient(ellipse at 50% 0,#1a2d55,#060b18 75%)}
 #rkBack{left:36px;top:20px}#rkTitle{left:124px;top:26px;font-size:34px;font-weight:900;letter-spacing:1px}
+.lbsel{display:flex;gap:6px;margin:8px 0 6px;flex-wrap:wrap}.lbsel button{flex:1;height:34px;border-radius:17px;font-size:13px;font-weight:900;color:#b7c6e8;background:rgba(14,24,48,.86);box-shadow:inset 0 0 0 2px var(--ln)}.lbsel button.on{color:#1a0d00;background:linear-gradient(#ffe066,#ffb02e);box-shadow:none}
 #rkView{left:700px;top:26px;display:flex;gap:6px}#rkView [data-s="5"]{margin-left:14px}#rkView button{height:40px;padding:0 16px;border-radius:20px;font-size:15px;font-weight:900;color:#b7c6e8;background:rgba(14,24,48,.86);box-shadow:inset 0 0 0 2px var(--ln)}#rkView button.on{color:#fff;background:rgba(255,122,26,.2);box-shadow:inset 0 0 0 3px var(--or2)}
 #rkL{left:36px;top:86px;width:400px;height:430px;padding:14px 20px;text-align:center;background:linear-gradient(#17315a,#0f1d3a)}
 #rkL .emw{height:212px;display:flex;align-items:center;justify-content:center;animation:rkPop .6s ease-out}
@@ -593,7 +594,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=60"></script>
+<script src="vxecon.js?v=61"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=59"></script>
 <script>
@@ -1649,17 +1650,20 @@ function rankPush(v){clearTimeout(rkPushT[v]);rkPushT[v]=setTimeout(async()=>{
 addEventListener('storage',e=>{const k={vx_rank:'tp',vx_rank_fp:'fp',vx_rank_3:'tp3',vx_rank_fp_3:'fp3'}[e.key];if(k)rankPush(k);});
 setTimeout(()=>{['tp','fp','tp3','fp3'].forEach(rankPush);},5000);
 const lbCache={};
+const LBV=[['tp','3인칭 5대5'],['fp','1인칭 5대5'],['tp3','3인칭 3대3'],['fp3','1인칭 3대3']];
+const lbSel=v=>'<div class="lbsel">'+LBV.map(x=>'<button data-lbv="'+x[0]+'" class="'+(x[0]===v?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
 async function renderBoard(v,R){
-  const box=$('rkR');box.innerHTML=rkTabsHTML()+'<div class="lbmsg">순위 불러오는 중…</div>';
+  const rkTabsHTMLv=()=>rkTabsHTML()+lbSel(v);
+  const box=$('rkR');box.innerHTML=rkTabsHTMLv()+'<div class="lbmsg">순위 불러오는 중…</div>';
   const key=R.s+'_'+v;let u=null;
   if(window.VXN&&VXN.ok()){try{u=await VXN.ready();}catch(e){}}
-  if(!u){box.innerHTML=rkTabsHTML()+'<div class="lbmsg">순위표는 온라인에 연결돼야 볼 수 있어요<br><small class="dg">원인 확인 중…</small></div>';vxDiagFill();return;}
+  if(!u){box.innerHTML=rkTabsHTMLv()+'<div class="lbmsg">순위표는 온라인에 연결돼야 볼 수 있어요<br><small class="dg">원인 확인 중…</small></div>';vxDiagFill();return;}
   try{
     let C=lbCache[key];
     if(!C||Date.now()-C.at>30000){const list=await VXN.rankTop(key,100);C=lbCache[key]={at:Date.now(),list};}
     if(rkTab!=='lb'||(rkV||view)!==v)return;
     const row=(no,x,me)=>{const T=VXE.TIERS[Math.max(0,Math.min(9,x.t|0))];return '<div class="lbr'+(me?' me':'')+'"><span class="no'+(no<=3&&no>0?' m'+no:'')+'">'+(no>0?no:'-')+'</span>'+VXE.emblem(x.t|0,typeof x.d==='number'?x.d:-1,34)+'<span class="nm">'+String(x.nm||'PLAYER').replace(/[<>&"]/g,'')+'</span><span class="tn" style="color:'+T.c+'">'+VXE.tierName(x.pt|0)+'</span><span class="pp">'+fmtN(x.pt|0)+'</span></div>';};
-    let h=rkTabsHTML();
+    let h=rkTabsHTMLv();
     if(!C.list.length)h+='<div class="lbmsg">아직 이번 시즌 순위가 없어요<br>경쟁전을 한 판 하면 순위에 올라가요</div>';
     C.list.forEach((x,i)=>{h+=row(i+1,x,x.id===u.id);});
     let myNo=C.list.findIndex(x=>x.id===u.id)+1;
@@ -1669,7 +1673,7 @@ async function renderBoard(v,R){
     }else h+='<div class="lbmsg" style="padding:12px">경쟁전을 한 판 하면 내 순위가 나와요</div>';
     h+='<p class="hist" style="margin-top:8px">시즌 '+R.s+' · '+vname(v)+' 순위 · 30초마다 새로고침</p>';
     box.innerHTML=h;
-  }catch(e){console.warn('순위 불러오기 실패',e);box.innerHTML=rkTabsHTML()+'<div class="lbmsg">순위를 불러오지 못했어요<br><small class="dg">원인 확인 중…</small></div>';vxDiagFill();}
+  }catch(e){console.warn('순위 불러오기 실패',e);box.innerHTML=rkTabsHTMLv()+'<div class="lbmsg">순위를 불러오지 못했어요<br><small class="dg">원인 확인 중…</small></div>';vxDiagFill();}
 }
 function renderRank(){
   const v=rkV||view,R=VXE.rank(v),pt=R.pt|0,t=R.tier,d=VXE.divOf(pt),T=VXE.TIERS[t],N=VXE.nextGoal(pt),P=VXE.pointsFor(pt);
@@ -1679,7 +1683,7 @@ function renderRank(){
     +'<div class="nx"><span>'+(N?fmtN(N.from)+'':'')+'</span><span>'+(N?N.name+'까지 '+N.need+'점':'최고 티어 달성!')+'</span><span>'+(N?fmtN(N.to):'')+'</span></div>'
     +(VXE.promo(v)?'<div class="promo">🔥 승급전! '+VXE.promo(v).name+'까지 '+VXE.promo(v).need+'점 · 올라가면 보너스 🪙 '+fmtN(VXE.promo(v).bonus)+'</div>':'')
     +'<div class="ss">시즌 '+R.s+' · '+VXE.daysLeft()+'일 남음</div>';
-  if(VXE.placing(R))$('rkL').innerHTML='<div class="emw" style="height:200px;display:flex;align-items:center;justify-content:center;font:900 64px Oswald,sans-serif;color:#ffd23a">'+(R.pl|0)+' / '+VXE.PLN+'</div><h2 style="color:#ffd23a">배치고사</h2><div style="display:flex;justify-content:center;margin:8px 0" id="rkPd">'+rkDots(R)+'</div><div class="ss" style="line-height:1.5">'+VXE.PLN+'판을 하면 이긴 판 수로 시작 티어가 정해져요<br>5승이면 '+fmtN(VXE.PLB[5])+'점 · 0승이면 '+fmtN(VXE.PLB[0])+'점 + 지난 시즌 점수 절반</div><div class="ss">시즌 '+R.s+' · '+VXE.daysLeft()+'일 남음</div>';
+  if(VXE.placing(R))$('rkL').innerHTML='<div class="emw" style="height:200px;display:flex;align-items:center;justify-content:center;font:900 64px Oswald,sans-serif;color:#ffd23a">'+(R.pl|0)+' / '+VXE.PLN+'</div><h2 style="color:#ffd23a">배치고사</h2><div style="display:flex;justify-content:center;margin:8px 0" id="rkPd">'+rkDots(R)+'</div><div class="ss" style="line-height:1.5">'+VXE.PLN+'판을 하면 이긴 판 수로 시작 티어가 정해져요<br>'+VXE.PLN+'승이면 '+fmtN(VXE.PLB[VXE.PLN])+'점 · 0승이면 '+fmtN(VXE.PLB[0])+'점 + 지난 시즌 점수 절반</div><div class="ss">시즌 '+R.s+' · '+VXE.daysLeft()+'일 남음</div>';
   requestAnimationFrame(()=>{const b=document.querySelector('#rkL .rkbar i');if(b)b.style.width=Math.round((N?N.frac:1)*100)+'%';});
   const wr=R.n?Math.round(R.w/R.n*100):0,best=VXE.TIERS[R.best|0];
   if(rkTab==='lb'){renderBoard(v,R);return;}
@@ -1701,7 +1705,7 @@ $('rankBtn').onclick=openRank;
 function rkDots(R){let h='<span class="dts">';for(let i=0;i<VXE.PLN;i++){const r=(R.plh||[])[i];h+='<i class="'+(r||'')+'">'+(r==='w'?'승':r==='l'?'패':r==='d'?'무':'')+'</i>';}return h+'</span>';}
 function rkCardRender(){const el=$('rkCard');if(!el)return;const v=rkv(),R=VXE.rank(v),pt=R.pt|0,t=VXE.tierOf(pt),T=VXE.TIERS[t],N=VXE.nextGoal(pt),G=VXE.rkGate();
   $('rkK').textContent='경쟁전 · '+vname(v);
-  if(VXE.placing(R)){$('rkEm').innerHTML='<div style="font:900 30px Oswald,sans-serif;color:#ffd23a;text-align:center;line-height:1">'+(R.pl|0)+'/'+VXE.PLN+'<br><span style="font-size:13px">배치</span></div>';$('rkT').textContent='배치고사 '+(R.pl|0)+' / '+VXE.PLN;$('rkMid').innerHTML=rkDots(R);$('rkS').textContent='5판 하면 시작 티어가 정해져요';}
+  if(VXE.placing(R)){$('rkEm').innerHTML='<div style="font:900 30px Oswald,sans-serif;color:#ffd23a;text-align:center;line-height:1">'+(R.pl|0)+'/'+VXE.PLN+'<br><span style="font-size:13px">배치</span></div>';$('rkT').textContent='배치고사 '+(R.pl|0)+' / '+VXE.PLN;$('rkMid').innerHTML=rkDots(R);$('rkS').textContent=VXE.PLN+'판 하면 시작 티어가 정해져요';}
   else{$('rkEm').innerHTML=VXE.emblem(t,VXE.divOf(pt),84);$('rkT').innerHTML='<span style="color:'+T.c+'">'+VXE.tierName(pt)+'</span> <small style="display:inline;color:#fff;font-size:14px;letter-spacing:0">'+fmtN(pt)+'점</small>';
     $('rkMid').innerHTML='<span class="bar"><i style="width:'+Math.round((N?N.frac:1)*100)+'%;background:linear-gradient(90deg,'+T.c2+','+T.c+')"></i></span>';
     const pm=VXE.promo(v);$('rkS').textContent=pm?'승급전! '+pm.name+'까지 '+pm.need+'점':N?N.name+'까지 '+N.need+'점':'최고 티어!';}
@@ -1722,7 +1726,7 @@ function rkLeaveCheck(fromGame){let L=null,Q=null;try{L=JSON.parse(localStorage.
   setTimeout(()=>{vxAsk('<b style="color:#ff7a7a">경쟁전 탈주'+(r.ban?'':' 경고')+'</b><br>'+(d?'점수 '+d+'점':'배치고사 1판 패배')+'<br><small style="font-size:13px;color:#9db3de">'+why+'</small>','확인',null,()=>{});rkCardRender();},600);}
 setTimeout(()=>rkLeaveCheck(false),800);
 $('rkBack').onclick=()=>{$('rankV').style.display='none';};
-$('rkR').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;rkTab=b.dataset.rt;renderRank();});
+$('rkR').addEventListener('click',e=>{const l=e.target.closest('[data-lbv]');if(l){rkV=l.dataset.lbv;renderRank();return;}const b=e.target.closest('[data-rt]');if(!b)return;rkTab=b.dataset.rt;renderRank();});
 $('rkView').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v0=rkV||rkv(),vv=v0.replace('3',''),s3=/3$/.test(v0);rkV=b.dataset.v?b.dataset.v+(s3?'3':''):vv+(b.dataset.s==='3'?'3':'');renderRank();};
 $('career').addEventListener('click',e=>{if(e.target.closest('[data-rk]'))openRank();});
 // 다시 들어가기: 3분 안에 끊긴 온라인 경기가 있으면

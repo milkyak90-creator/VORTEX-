@@ -224,13 +224,14 @@ function rank(v){
   let R=J(RK(v));const s=season();
   if(!R||typeof R!=='object')R={s,pt:0,best:0,n:0,w:0,hist:[],tro:[],pl:0,plw:0};
   if(R.pl==null){R.pl=(R.n|0)>0||(R.pt|0)>0?PLN:0;R.plw=0;}
+  if(!R.pv){R.pv=1;const pl=R.pl|0;if(pl>=3&&pl<5){R.pt=(R.pt|0)+PLB[Math.min(3,R.plw|0)];R.best=Math.max(R.best|0,tierOf(R.pt));}if(pl>=3)R.pl=Math.max(pl,PLN);S(RK(v),R);}   // 배치고사 5판 → 3판 바뀔 때: 3·4판 한 사람은 바로 끝냄
   if(!Array.isArray(R.hist))R.hist=[];if(!Array.isArray(R.tro))R.tro=[];while(R.tro.length<TIERS.length)R.tro.push(0);
   if(R.s!==s){   // 시즌이 바뀜: 지난 시즌 최고 티어 트로피 (5경기 이상) + 점수 절반으로
     if((R.n|0)>=5){R.tro[R.best|0]=(R.tro[R.best|0]|0)+1;R.hist.unshift({s:R.s,t:R.best|0,pt:R.pt|0});R.hist=R.hist.slice(0,24);R.rwPend=(R.rwPend|0)+TIERS[R.best|0].rw;}   // 시즌 보상은 랭크 화면에서 받기
     R.s=s;R.pt=Math.floor((R.pt|0)*0.5);R.best=tierOf(R.pt);R.n=0;R.w=0;R.pl=0;R.plw=0;R.plh=[];S(RK(v),R);changed();}
   R.tier=tierOf(R.pt|0);return R;}
-/* 배치고사: 시즌 첫 5판. 끝나면 이긴 판 수로 시작 점수가 정해져요 (지난 시즌 점수 절반 + 보너스) */
-const PLN=5,PLB=[0,120,280,480,720,1000];
+/* 배치고사: 시즌 첫 3판. 끝나면 이긴 판 수로 시작 점수가 정해져요 (지난 시즌 점수 절반 + 보너스) */
+const PLN=3,PLB=[0,250,550,900];
 const placing=R=>(R.pl|0)<PLN;
 /* 탈주: 경쟁전 중에 나가면 패배 처리 · 1·2번째는 경고, 3번째 3분, 4번째부터 5분 금지 (5판 끝까지 하면 다시 3분부터) · 경쟁전은 선수 레벨 5부터 */
 const RK_LV=5,LEAVE_FORGIVE=5;
