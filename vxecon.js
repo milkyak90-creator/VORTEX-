@@ -135,6 +135,7 @@ const ITEMS=[   // r: 등급 0 일반 · 1 희귀 · 2 영웅 · 3 전설 / c: �
   {k:'cel:8',n:'세리머니 · 무릎 기도',g:'세리머니',c:1200,r:1},
   {k:'cel:9',n:'세리머니 · 활 쏘기',g:'세리머니',d:400,r:3},
   {k:'cel:10',n:'세리머니 · 관중 박수 유도',g:'세리머니',r:3,ex:'box'},
+  {k:'cel:11',n:'세리머니 · 포효',g:'세리머니',d:450,r:3,nw:1},
   {k:'em:4',n:'감정표현 · 나이스 패스',g:'감정표현',c:600,r:0},
   {k:'em:5',n:'감정표현 · 같이 가자',g:'감정표현',c:600,r:0},
   {k:'em:6',n:'감정표현 · 멋져',g:'감정표현',c:600,r:1},
@@ -161,7 +162,7 @@ function emoOwned(){return EMOS.map((_,i)=>owns('em:'+i));}
 function cos(v){let C=J('vx_cos');if(!C||typeof C!=='object')C={fr:'none',nc:'basic'};if(!C.pd)C.pd='basic';if(v){C=Object.assign(C,v);if(C.fr!=='none'&&!owns('fr:'+C.fr))C.fr='none';if(C.nc!=='basic'&&!owns('nc:'+C.nc))C.nc='basic';if(C.pd!=='basic'&&!owns('pd:'+C.pd))C.pd='basic';S('vx_cos',C);changed();}return C;}
 
 /* ---------- 세리머니 ---------- */
-const CELEBS=['슬라이딩','시우','백플립','비행기','댄스','쉿!','하트','로봇 춤','무릎 기도','활 쏘기','박수 유도'];
+const CELEBS=['슬라이딩','시우','백플립','비행기','댄스','쉿!','하트','로봇 춤','무릎 기도','활 쏘기','박수 유도','포효'];
 function celebOwned(){return CELEBS.map((_,i)=>owns('cel:'+i));}
 /* 세리머니: 최대 3개 골라 두고, 골 넣으면 그중에서 고름 (첫 번째가 기본) */
 function celebSet(a){const ok=v=>Number.isInteger(v)&&v>=0&&v<CELEBS.length&&owns('cel:'+v);
