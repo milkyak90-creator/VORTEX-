@@ -339,6 +339,9 @@ function stAward(v,sid,place,t,pt){const d=stData(),b=sid+'_'+v;if(d.chk[b])retu
   const cq=place>0&&place<=500&&t>=6;
   push('sn',{t,r:place>0?place:0,pt:pt|0,cq:cq?1:0});   // 시즌 끝 칭호: 모드 · 티어 · 순위 한 줄
   if(cq)push('cq',{r:place});   // 그라운드 킹 횟수 세기용
+  {const top=w=>d.got.some(g=>g.k==='sn'&&g.s===sid&&g.v===w&&(g.r|0)>0&&(g.r|0)<=500);   // 같은 시즌 여러 모드 500위 안 → 묶음 칭호
+   const cb=(k,ok)=>{if(!ok)return;const id=k+':'+sid;if(!d.got.some(g=>g.id===id)){const g={id,k,s:sid,v:'',n};d.got.push(g);add.push(g);}};
+   const t3=top('tp3')&&top('fp3'),t5=top('tp')&&top('fp');cb('b3',t3);cb('b5',t5);cb('ar',t3&&t5);}
   d.got=d.got.slice(-60);S('vx_stt',d);if(add.length)changed();return add.map(stOne).filter(Boolean);}
 function stOne(g){const S2='S'+(g.n|0)+' '+(STS[g.v]||'')+' ';
   if(g.k==='sn'){const t=g.t|0,tn=g.cq?'그라운드 킹':(g.pt?tierName(g.pt|0):TIERS[t].n),r=g.r|0,
@@ -346,10 +349,13 @@ function stOne(g){const S2='S'+(g.n|0)+' '+(STS[g.v]||'')+' ';
     return {id:g.id,n:S2+tn+(r?' '+r+'위':''),g:gr,d:seasonName(g.s)+' '+STV[g.v]+' · '+tn+(r?' · 순위 '+r+'위':''),s:g.s};}
   if(g.k==='rk')return {id:g.id,n:S2+(g.r|0)+'위',g:5,d:seasonName(g.s)+' '+STV[g.v]+' 순위표 '+(g.r|0)+'위',s:g.s};
   if(g.k==='cq')return null;
+  if(g.k==='b3')return {id:g.id,n:'S'+(g.n|0)+' 3대3 더블 킹',g:6,p:1,d:seasonName(g.s)+' 3대3 1인칭 · 3인칭 모두 500위 안',s:g.s};
+  if(g.k==='b5')return {id:g.id,n:'S'+(g.n|0)+' 5대5 더블 킹',g:6,p:1,d:seasonName(g.s)+' 5대5 1인칭 · 3인칭 모두 500위 안',s:g.s};
+  if(g.k==='ar')return {id:g.id,n:'S'+(g.n|0)+' 올라운드 킹',g:6,p:2,d:seasonName(g.s)+' 5대5 · 3대3 1인칭 · 3인칭 네 모드 모두 500위 안',s:g.s};
   if(g.k==='cq0')return {id:g.id,n:S2+'그라운드 킹',g:6,d:seasonName(g.s)+' '+STV[g.v]+' 그라운드 킹 (500위 안 · 월드클래스 이상)',s:g.s};
   if(g.k==='tr')return {id:g.id,n:S2+TIERS[g.t|0].n,g:(g.t|0)>=9?4:3,d:seasonName(g.s)+' '+STV[g.v]+' '+TIERS[g.t|0].n+' 달성',s:g.s};
   return null;}
-function stList(){const d=stData(),seen=new Set(),L=d.got.map(stOne).filter(Boolean).sort((a,b)=>b.g-a.g||String(b.s).localeCompare(String(a.s))||(+/\d+(?=위)/.exec(a.n)||0)-(+/\d+(?=위)/.exec(b.n)||0)).filter(x=>!seen.has(x.n)&&seen.add(x.n));   // 같은 이름(여러 모드)은 하나만
+function stList(){const d=stData(),seen=new Set(),L=d.got.map(stOne).filter(Boolean).sort((a,b)=>b.g-a.g||(b.p|0)-(a.p|0)||String(b.s).localeCompare(String(a.s))||(+/\d+(?=위)/.exec(a.n)||0)-(+/\d+(?=위)/.exec(b.n)||0)).filter(x=>!seen.has(x.n)&&seen.add(x.n));   // 같은 이름(여러 모드)은 하나만
   const cq=new Set(d.got.filter(g=>g.k==='cq').map(g=>g.s)).size;if(cq>=2)L.unshift({id:'cqx',n:'그라운드 킹 ×'+cq,g:6,d:cq+'시즌 그라운드 킹'});
   return L;}
 function stBadge(g){const c=g>=6?['#ff3b3b','#ffd23a']:g>=5?['#ff9a3a','#ffe08a']:g>=4?['#c78bff','#5fb4ff']:g>=3?['#c78bff','#6a2bd0']:g>=2?['#2a6bff','#8fd0ff']:['#1f9d4a','#8eeaa6'];
