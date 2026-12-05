@@ -2346,7 +2346,7 @@ function penShow(done){
 function pushEv(kind,team,text){if(net.predicting)return;evN++;ev=[evN,kind,team,text];showEv(ev);}
 function showEv(e){
   const [,kind,team,text]=e;
-  if(kind==='goal'){celeb={team:team,name:String(text||'').trim(),t0:time};celeb.sc=players.find(q=>q.team===team&&q.nm===celeb.name)||null;if(celeb.sc&&celeb.sc.fxL&&celeb.sc.fxL.gx!=='none')setTimeout(()=>gxRun(celeb&&celeb.sc&&celeb.sc.fxL?celeb.sc.fxL.gx:'none'),120);if(celeb.sc&&celeb.sc===me()){celeb.st=celebPick;showCelebUI();}else celeb.st=Math.floor(Math.random()*3);$('gcName').textContent=text;$('gcSide').style.background=team===0?'#a8283f':'#2f56d6';try{$('gcSide').innerHTML=gcPic(celeb.sc);}catch(e){bad(e);}$('goalCard').classList.add('show');sCheer();sWhistle(1);goalLog.push({team:team,name:String(text||'').trim(),min:curMin()});goalFx(team);}
+  if(kind==='goal'){celeb={team:team,name:String(text||'').trim(),t0:time};celeb.sc=players.find(q=>q.team===team&&q.nm===celeb.name)||null;if(celeb.sc&&celeb.sc.fxL&&celeb.sc.fxL.gx!=='none')setTimeout(()=>gxRun(celeb&&celeb.sc&&celeb.sc.fxL?celeb.sc.fxL.gx:'none'),120);if(celeb.sc&&celeb.sc===me()){celeb.st=celebPick;showCelebUI();}else celeb.st=Math.floor(Math.random()*((window.VXE&&VXE.CELEBS&&VXE.CELEBS.length)||3));$('gcName').textContent=text;$('gcSide').style.background=team===0?'#a8283f':'#2f56d6';try{$('gcSide').innerHTML=gcPic(celeb.sc);}catch(e){bad(e);}$('goalCard').classList.add('show');sCheer();sWhistle(1);goalLog.push({team:team,name:String(text||'').trim(),min:curMin()});goalFx(team);}
   else if(kind==='ko'){try{if(mode==='online'&&net.ranked&&!/포지션/.test(String(text||''))){localStorage.setItem('vx_rk_live',JSON.stringify({v:net.view+(TS===3?'3':''),t:Date.now()}));localStorage.removeItem('vx_rk_dodge');}}catch(e){}hideStats();R.buf.length=0;R.last=-1;$('goalCard').classList.remove('show');$('c').classList.remove('gray');$('endBox').classList.add('hidden');$('goalBig').classList.remove('show');toast(text);kickoffFx(text);}
   else if(kind==='end'){sWhistle(3,true);showEnd();}
   else if(kind==='half'){sWhistle(2,true);toast(text,3500);banner('HALF TIME',score[0]+' : '+score[1],2600);}
@@ -3781,7 +3781,7 @@ function hostStep(dt){
 }
 
 // ================= local control =================
-let camYaw=0,camPitch=0.34,camDefault=0,camUser=0,camGoal=null,camShake=0,stamina=1,tired=false,fpv=false,fpOn=false,gkLast=null;
+let camRumble=0,camYaw=0,camPitch=0.34,camDefault=0,camUser=0,camGoal=null,camShake=0,stamina=1,tired=false,fpv=false,fpOn=false,gkLast=null;
 const _mv={m:0,wx:0,wz:0},_sw={x:0,z:0};
 function readMove(){
   let jx=input.jx,jy=input.jy;
@@ -4834,7 +4834,7 @@ function celebState(p){
   if(p.team!==celeb.team)return {k:'sad',t:tr};
   if(sc&&!celeb.tg)celeb.tg=celebRunTarget(sc,celeb.team);
   const tg=celeb.tg;
-  if(celeb.st===undefined)celeb.st=(sc&&sc===me())?celebPick:Math.floor(Math.random()*3);
+  if(celeb.st===undefined)celeb.st=(sc&&sc===me())?celebPick:Math.floor(Math.random()*((window.VXE&&VXE.CELEBS&&VXE.CELEBS.length)||3));
   if(p===sc){
     if(celeb.t1===undefined&&tr>tg.T+(sc===me()?3.0:0.3)){celeb.t1=time;if(sc===me())hideCelebUI();}       // nobody picked: start on its own
     const u=clamp(tr/tg.T,0,1),bx=tg.dx*u,bz=tg.dz*u;
@@ -4844,9 +4844,12 @@ function celebState(p){
     return {k:'hero',st,t:tt,ox:bx+Math.sin(tg.fa)*d+Math.cos(tg.fa)*sw,oz:bz+Math.cos(tg.fa)*d-Math.sin(tg.fa)*sw,fa:tg.fa};
   }
   // team-mates run over to the scorer, then jump around
-  const D=tg?tg.T*0.4:0;let tx=p.pos.x,tz=p.pos.z;if(tg){tx=tg.x;tz=tg.z;}
-  const dx=tx-p.pos.x,dz=tz-p.pos.z,dist=H2(dx,dz),go=Math.max(0,dist-2.2+(p.id%3)*0.5),t=tr-D,u=clamp(t/2.6,0,1),e=1-(1-u)*(1-u);
-  return {k:'mate',t,wait:t<0,ox:dist>0.01?dx/dist*go*e:0,oz:dist>0.01?dz/dist*go*e:0,run:t>=0&&t<2.6&&go>0.5,fa:dist>0.5?Math.atan2(dx,dz):p.ang};
+  // 같은 팀: 득점자에게 달려가 둘러싸고 (각자 자리) 뛰고 · 주먹 · 박수 · 껴안기
+  const D=0.15+(p.id%4)*0.12;let tx=p.pos.x,tz=p.pos.z;
+  if(tg){const sx=sc&&sc.root?sc.root.position.x:tg.x,sz=sc&&sc.root?sc.root.position.z:tg.z,a=(p.id*2.399)%(Math.PI*2),rr=1.25+(p.id%3)*0.35;tx=sx+Math.sin(a)*rr;tz=sz+Math.cos(a)*rr;}
+  const dx0=tx-p.pos.x,dz0=tz-p.pos.z,dist0=H2(dx0,dz0),far=dist0>24,kf=far?7/dist0:1,dx=dx0*kf,dz=dz0*kf,dist=dist0*kf,t=tr-D,RT=clamp(dist/6.5,0.8,3.0),u=clamp(t/RT,0,1),e=1-(1-u)*(1-u)*(1-u);   // 너무 멀면 조금만 달려와서 제자리 환호
+  const sx2=sc&&sc.root?sc.root.position.x:tx,sz2=sc&&sc.root?sc.root.position.z:tz,ox=dx*e,oz=dz*e,fx=sx2-(p.pos.x+ox),fz=sz2-(p.pos.z+oz);
+  return {k:'mate',t,ct:t-RT,wait:t<0,ox,oz,run:t>=0&&t<RT&&dist>0.6,fa:t<RT&&dist>0.5?Math.atan2(dx,dz):Math.atan2(fx,fz),ty:p.id%4};
 }
 function celebPose(p,cs){
   const r=p.rig,body=p.body,t=cs.t;
@@ -4917,7 +4920,12 @@ function celebPose(p,cs){
     }
   }else if(cs.k==='mate'){
     p.root.rotation.y=cs.fa;
-    if(!cs.run&&!cs.wait){const j=Math.abs(Math.sin((t-2.6)*6+p.id));p.root.position.y=j*0.7;body.rotation.set(0,0,0);tuck(j);armsUp();}
+    if(cs.run){r.armL.a.rotation.set(-0.3,0,2.3+Math.sin(t*14)*0.3);r.armR.a.rotation.set(-0.3,0,-2.3-Math.sin(t*14)*0.3);}   // 두 팔 들고 달려감
+    else if(!cs.wait){const c=cs.ct,ty=cs.ty;body.rotation.set(0,0,0);body.position.y=0;
+      if(c<1.6||ty===0){const j=Math.abs(Math.sin(c*6+p.id));p.root.position.y=j*0.75;tuck(j);armsUp();}   // 함께 펄쩍
+      else if(ty===1){const pm=Math.abs(Math.sin(c*7));p.root.position.y=pm*0.12;r.armR.a.rotation.set(-0.2,0,-2.2-pm*0.6);r.armR.b.rotation.x=-1.2*(1-pm);r.armL.a.rotation.set(0.2,0,0.4);body.rotation.set(-0.1,0,-0.15);}   // 주먹 불끈
+      else if(ty===2){const cl=Math.abs(Math.sin(c*9));r.armL.a.rotation.set(-1.3,0,0.6-cl*0.5);r.armR.a.rotation.set(-1.3,0,-0.6+cl*0.5);r.armL.b.rotation.x=r.armR.b.rotation.x=-0.5;p.root.position.y=Math.abs(Math.sin(c*4.5))*0.1;body.rotation.set(-0.05,0,0);}   // 박수
+      else{body.rotation.set(-0.25,0,0);r.armL.a.rotation.set(-1.4,0,0.9);r.armR.a.rotation.set(-1.4,0,-0.9);r.armL.b.rotation.set(0,0,-1.2);r.armR.b.rotation.set(0,0,1.2);p.root.position.y=Math.abs(Math.sin(c*3))*0.08;}}   // 껴안기
   }else{         // opponents: hands on head, shoulders slumped
     body.rotation.x=0.5;
     r.armL.a.rotation.set(-2.7,0,0.4);r.armR.a.rotation.set(-2.7,0,-0.4);r.armL.b.rotation.x=r.armR.b.rotation.x=-2;
@@ -5208,6 +5216,7 @@ function updateCamera(dt,snap){
   if(keys.KeyQ){camYaw+=dt*2.2;camUser=1.2;}if(keys.KeyE){camYaw-=dt*2.2;camUser=1.2;}
   camUser=Math.max(0,camUser-dt);
   if(camGoal!==null){const d=wrapA(camGoal-camYaw);camYaw+=d*(1-Math.exp(-6*dt));if(Math.abs(d)<0.02){camYaw=camGoal;camGoal=null;}camIdle=0;}
+  else if(zoomed&&camUser<=0)camYaw+=dt*0.18;   // 세리머니 중 천천히 돌아가며 비춤
   else if(p&&camUser<=0&&state!=='end'&&state!=='goal'){
     let jx=input.jx,jy=input.jy;
     const kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),ky=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
@@ -5232,14 +5241,15 @@ function updateCamera(dt,snap){
   const pitch=sc?(zoomed?0.2:0.3):clamp(camPitch+clamp((dpb-8)*0.014,0,0.22)+gkw*0.16,0.15,1.3);
   const sy=Math.sin(camYaw),cy=Math.cos(camYaw);
   const cx=camT.x-sy*camDist*Math.cos(pitch),cz=camT.z-cy*camDist*Math.cos(pitch);
-  camShake*=Math.exp(-6*dt);const sh=camShake*0.12;
-  camera.position.set(clamp(cx,-HW-(BIG?13:9),HW+(BIG?13:9))+Math.sin(time*41)*sh,Math.max(1.3,1.5+camDist*Math.sin(pitch))+Math.sin(time*37)*sh,clamp(cz,-HL-(BIG?13:9),HL+(BIG?13:9)));
+  camShake*=Math.exp(-6*dt);camRumble*=Math.exp(-1.3*dt);const rmb=camRumble*camRumble;   // 골: 경기장이 들썩이듯 길게 흔들림
+  const sh=camShake*0.12+rmb*0.32,rx=(Math.sin(time*31)+Math.sin(time*17.3)*0.6)*rmb*0.18,rz=(Math.sin(time*27.7)+Math.sin(time*13.1)*0.5)*rmb*0.18;
+  camera.position.set(clamp(cx,-HW-(BIG?13:9),HW+(BIG?13:9))+Math.sin(time*41)*sh+rx,Math.max(1.3,1.5+camDist*Math.sin(pitch))+Math.sin(time*37)*sh,clamp(cz,-HL-(BIG?13:9),HL+(BIG?13:9))+rz);
   // --- 시선: 선수가 화면 중앙 약간 아래에 오도록 앞쪽을 보고, 공 방향으로 조금 치우침
   const bw=BIG?0.07+clamp((dpb-6)*0.004,0,0.06):0.24+clamp((dpb-6)*0.012,0,0.2);   // 공이 멀수록 시선이 공 쪽으로 더 많이 감
   let bx=p&&!sc?(ball.pos.x-p.pos.x)*bw:0,bz=p&&!sc?(ball.pos.z-p.pos.z)*bw:0;const bl=H2(bx,bz);const bm9=BIG?4:9;if(bl>bm9){bx*=bm9/bl;bz*=bm9/bl;}
   const la=sc?0:(portrait?4.6:4.4),lx=camT.x+bx+sy*la,lz=camT.z+bz+cy*la;
   const kl=snap?1:1-Math.exp(-7*dt);camL.x+=(lx-camL.x)*kl;camL.z+=(lz-camL.z)*kl;
-  camera.lookAt(camL.x,sc?1.15:0.9,camL.z);
+  camera.lookAt(camL.x,sc?1.15:0.9,camL.z);if(rmb>0.01)camera.rotateZ(Math.sin(time*19)*rmb*0.05);   // 살짝 기울며 흔들림
   // --- 1인칭: 선수 눈높이에서 camYaw 방향을 바라봄 (위아래 시선은 camPitch로 조절)
   fpOn=!!(fpv&&p&&!sc&&!R.on);
   for(const q of players){const h=fpOn&&q===p;q.tag.visible=!h;if(q.fpHide)for(const m of q.fpHide)m.visible=!h;const ha=h&&q.role==='GK';q.rig.armL.a.visible=!ha;q.rig.armR.a.visible=!ha;}
@@ -5633,7 +5643,7 @@ function goalFx(team){parrySlow=Math.max(parrySlow,0.6);try{csGoal(team);}catch(
 if(!(practice&&pracMode==='gk')){gFade(goalFx.h,0.2);goalFx.h=gPlay('goal',0.75);}   // 공이 골라인을 넘는 순간: 그물 출렁임 · 화면 번쩍 · GOAL! 텍스트 · 흔들림/줌 · 색종이
   flashScreen(team===0?'#ff9db0':'#9db2ff');
   const gb=$('goalBig');gb.style.setProperty('--gc',team===0?'#a8283f':'#2f56d6');gb.classList.remove('show');void gb.offsetWidth;gb.classList.add('show');
-  camShake=Math.max(camShake,0.9);punchT=time;
+  camShake=Math.max(camShake,0.9);camRumble=1;punchT=time;
   confetti(team,130);
   const bp=ball.pos,sd=bp.z>=0?1:-1;
   netHit={sd,x:bp.x,y:clamp(bp.y,0.2,GH),t0:time};
