@@ -14,7 +14,7 @@
 #mmOv .mm-cards{display:flex;gap:10px;justify-content:center}#mmOv .mm-tm{display:flex;gap:6px;flex:1;justify-content:center}
 #mmOv .mm-c{flex:1;max-width:96px;min-width:0;border-radius:12px;padding:6px 4px 5px;background:linear-gradient(#22345e,#121d38);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);font-size:11px}
 #mmOv .mm-c.r{background:linear-gradient(#5a2232,#2a1220)}#mmOv .mm-c.b{background:linear-gradient(#22346a,#121d3a)}#mmOv .mm-c.me{box-shadow:inset 0 0 0 2px #ffd23a,0 0 14px rgba(255,210,58,.45)}
-#mmOv .mm-c .av{height:clamp(36px,7vw,60px);display:flex;align-items:center;justify-content:center;color:#cfe0ff}#mmOv .mm-c .av svg{width:70%;height:70%}
+#mmOv .mm-c .av{height:clamp(40px,8vw,64px);display:flex;align-items:center;justify-content:center;color:#cfe0ff}#mmOv .mm-c .av svg{width:70%;height:70%}
 #mmOv .mm-c .nm{font-weight:900;font-size:clamp(10px,1.5vw,12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mmOv .mm-c .tr{display:flex;align-items:center;justify-content:center;gap:2px;min-height:26px;font-weight:800;color:#e7d2a0}#mmOv .mm-c .tr .lv{color:#ffd23a;font:900 13px Oswald,sans-serif}
 #mmOv .mm-c .ps{margin-top:2px;padding:2px 0;border-radius:6px;background:rgba(0,0,0,.3);font-weight:900;color:#7fe0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mmOv .mm-c.r .ps{color:#ff9aaa}
@@ -4358,7 +4358,7 @@ function mmTick(){   // 매칭 대기 화면 (양 팀 카드 · 경과 시간 ·
     if(pe||mine){const q=players[i],h=honorOf(q)||{},pr=mine?null:peerPresence(pe),lv=mine?(()=>{try{return VXE.accLevel().lv;}catch(e){return 0;}})():(pr&&pr.lv|0);
       c={k:'p',nm:mine?nick:sanitizeName(pr&&pr.nm||q.nm),me:mine,rk:h.rk,rd:h.rd,tt:h.tt|0,lv};}
     else c={k:rv?'rv':'e'};
-    c.pos=slotLab(i);rows.push(c);}
+    {const L=slotLab(i),SH={GK:'골키퍼',DF:'수비',MF:'미드',FW:'공격'},m=/\((왼|오른)\)/.exec(L[1]);c.pos=[L[0],(SH[L[0]]||L[1])+(m?' '+(m[1]==='왼'?'왼쪽':'오른쪽'):'')];}rows.push(c);}
   const sig=JSON.stringify(rows)+net.ranked;
   if(sig!==net.mmSig){net.mmSig=sig;const E=escapeHtml,fc=window.VXI?VXI.icon('face',''):'';
     const card=(c,t)=>{const tc=t?'b':'r';
