@@ -64,6 +64,7 @@ const VXN={
   // 접속 중인 사람(presence) + 같이 하기 초대(broadcast) : 채널 하나 'vx-online'
   online:async meta=>{
     if(VXN._on)return VXN._on;const c=client();if(!c)throw {code:initErr||'cfg'};const u=await VXN.ready();
+    for(const o of (c.getChannels?c.getChannels():[]))if(o.topic==='realtime:vx-online'){try{await c.removeChannel(o);}catch(e){}}
     const ch=c.channel('vx-online',{config:{presence:{key:u.id},broadcast:{self:false}}});
     let chg=()=>{},inv=()=>{},cur=Object.assign({},meta||{});
     const state=()=>{const st=ch.presenceState()||{},o={};for(const k in st){const a=st[k];if(a&&a.length)o[k]=a[a.length-1];}return o;};
@@ -94,6 +95,8 @@ const VXN={
   // 반환: {id, members():[{id,uid,t0}], onMembers(fn), onSignal(fn), signal(to,obj), leave()}
   room:async(name,me)=>{
     const c=client();if(!c)throw {code:initErr||'cfg'};const u=await VXN.ready();
+    // 같은 방 채널이 남아 있으면(이전 시도) 먼저 지워요 · 최신 supabase-js는 같은 이름 채널을 재사용해서 오류가 남
+    for(const o of (c.getChannels?c.getChannels():[]))if(o.topic==='realtime:vx-'+name){try{await c.removeChannel(o);}catch(e){}}
     const ch=c.channel('vx-'+name,{config:{presence:{key:me.id},broadcast:{self:false,ack:false}}});
     let memFn=()=>{},sigFn=()=>{};
     const list=()=>{const st=ch.presenceState()||{},out=[];for(const k in st){const a=st[k];if(a&&a.length){const p=a[0];out.push({id:k,uid:p.uid,t0:+p.t0||0});}}return out;};
