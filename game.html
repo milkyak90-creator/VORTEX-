@@ -4281,7 +4281,7 @@ async function goOnline(){
   if(room){try{nr=await room.join('ss'+TS+'-'+code);}catch(e){nr=null;try{window.claude.lastError='온라인에 연결할 수 없어요 ('+String(e&&(e.message||e)).slice(0,80)+')';}catch(_){}}}
   $('onlineBtn').disabled=false;
   if(!nr){const why=(window.claude&&window.claude.lastError)||'온라인에 연결할 수 없어요';$('status').textContent=why+' — AI 연습으로 시작해요';toast(why+' · AI 연습으로 시작해요',3200);setTimeout(()=>{startSolo();if(myWant===null&&/(?:^|;)m=/.test(window.name||''))pickSlot(TS-1);},1200);return;}
-  net.room=room;net.nr=nr;net.rkqOff=false;net.sawLobby=false;net.dodgeMark=0;OG.length=0;ogWarn=0;myRole=null;myRdy=false;setTimeout(loadMyAv,300);nr.presence(Object.assign({uid:myUid(),rb:(()=>{try{return net.ranked?VXE.rkBand((net.view||'tp')+(TS===3?'3':''))|0:0;}catch(e){return 0;}})(),lv:(()=>{try{return VXE.accLevel().lv|0;}catch(e){return 1;}})()},MY_PT?{pt:MY_PT}:{})).catch(()=>{});if(myFmLay)nr.presence({fm:myFmLay,fmn:myFmName}).catch(()=>{});net.t0=Date.now();net.joinT=time;net.lastSnap=null;net.hostPeer=null;net.lastRs=-1;net.lastEv=-1;net.lastMatch=-1;
+  net.room=room;net.nr=nr;net.rkqOff=false;net.sawLobby=false;net.dodgeMark=0;net.rkWide=(()=>{try{const M=parent.VXN&&parent.VXN._rkMine;return M&&(M.R|0)>=2?1:0;}catch(e){return 0;}})();OG.length=0;ogWarn=0;myRole=null;myRdy=false;setTimeout(loadMyAv,300);nr.presence(Object.assign({uid:myUid(),rb:(()=>{try{return net.ranked?VXE.rkBand((net.view||'tp')+(TS===3?'3':''))|0:0;}catch(e){return 0;}})(),lv:(()=>{try{return VXE.accLevel().lv|0;}catch(e){return 1;}})()},MY_PT?{pt:MY_PT}:{})).catch(()=>{});if(myFmLay)nr.presence({fm:myFmLay,fmn:myFmName}).catch(()=>{});net.t0=Date.now();net.joinT=time;net.lastSnap=null;net.hostPeer=null;net.lastRs=-1;net.lastEv=-1;net.lastMatch=-1;
   net.inp={k:0,kp:0,ka:0,kt:'s',p:0,t:0};
   nr.presence({t0:net.t0,nm:nick,lk:myLook(),hr:myHonor()}).catch(()=>{});
   for(let i=0;i<NF;i++)slotPeer[i]='';
@@ -4386,13 +4386,15 @@ function mmTick(){   // ① 매칭 화면 (양 팀 카드 · 경과 시간 · �
   const pos=(lobbyInfo[5]|0)===2,n=lobbyInfo[1]|0;el.classList.toggle('pos',pos);
   if(pos&&net.ranked&&!net.dodgeMark){net.dodgeMark=1;try{localStorage.setItem('vx_rk_dodge',JSON.stringify({v:(net.view||'tp')+(TS===3?'3':''),t:Date.now()}));}catch(e){}}   // 매칭 잡힘: 지금 나가면 닷지
   {const b=$('mmOut');const t=pos&&net.ranked?'나가기 (벌점)':'매칭 취소';if(b.textContent!==t&&!net.outArm)b.textContent=t;}
+  if(net.ranked&&!pos&&!net.rkWide&&performance.now()-(net.mmT0||performance.now())>90000){net.rkWide=1;   // 1분 30초 못 찾으면 티어 범위 ±1 → ±2
+    try{const P=parent!==window?parent:null;P&&P.VXN&&P.VXN.rkWiden&&P.VXN.rkWiden(2).then(ok=>{if(ok){toast('오래 걸려서 위아래 2티어까지 넓혀 찾아요',2600);net.rkPk=0;}});}catch(e){}}
   if(net.ranked&&!pos&&n<=1&&performance.now()-(net.rkPk||0)>4000){net.rkPk=performance.now();   // 혼자 기다리는 중: 대기열 다시 확인
     try{const P=parent!==window?parent:null,b=P&&P.VXN&&P.VXN.rkPeek&&P.VXN.rkPeek();const cur=(net.code||'');if(b&&b.room&&b.room!==cur&&P.vxRkSwitch)P.vxRkSwitch(b.room,b.t0);}catch(e){}}
   if(pos){const r=lobbyInfo[4]|0;$('mmC').textContent='0:'+String(r).padStart(2,'0');}
   else{const sec=Math.floor((performance.now()-net.mmT0)/1000);$('mmC').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
   const ttl=pos?'포지션을 고르고 준비 완료!':net.ranked?'경쟁전 '+TS+'대'+TS+' 매칭 중…':net.code==='random'?'일반전 '+TS+'대'+TS+' 매칭 중…':'친구 경기 · 사람 모으는 중…';
   if($('mmT').textContent!==ttl)$('mmT').textContent=ttl;
-  const sub=pos?'준비 '+(lobbyInfo[0]|0)+' / '+n+'명 · 모두 준비되면 바로 시작 · 시간이 끝나면 지금 고른 포지션으로 시작':lobbyInfo[2]?lobbyInfo[2]+'초 뒤 빈 자리는 AI가 채워요':lobbyInfo[3]&&n<lobbyInfo[3]?n+' / '+lobbyInfo[3]+'명 · 꽉 차면 포지션 고르기로 넘어가요':n+'명 모였어요';
+  const sub=pos?'준비 '+(lobbyInfo[0]|0)+' / '+n+'명 · 모두 준비되면 바로 시작 · 시간이 끝나면 지금 고른 포지션으로 시작':lobbyInfo[2]?lobbyInfo[2]+'초 뒤 빈 자리는 AI가 채워요':net.ranked&&net.rkWide&&lobbyInfo[3]&&n<lobbyInfo[3]?n+' / '+lobbyInfo[3]+'명 · 위아래 2티어까지 넓혀 찾는 중':lobbyInfo[3]&&n<lobbyInfo[3]?n+' / '+lobbyInfo[3]+'명 · 꽉 차면 포지션 고르기로 넘어가요':n+'명 모였어요';
   if($('mmS').textContent!==sub)$('mmS').textContent=sub;
   const RN={GK:'골키퍼',DF:'수비수',MF:'미드필더',FW:'공격수'},myT=myTeam();
   const rows=[];for(let i=0;i<NF;i++){const pe=slotPeer[i],mine=i===mySlot,rv=!pe&&rsvOf(i);let c;

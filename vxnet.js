@@ -95,28 +95,30 @@ const VXN={
     ch.on('presence',{event:'sync'},()=>{});   // presence 받기 켜기 (리스너가 있어야 목록이 와요)
     const pre=o.v==='fp'?'rkf-':'rk-',id=Math.random().toString(36).slice(2,7).replace(/[^a-z0-9]/g,'x').padEnd(5,'x');
     const ts=Array.isArray(o.tiers)&&o.tiers.length?o.tiers.map(t=>t|0):[o.tier|0];   // 파티면 파티원 모두의 티어
-    const mine={tier:o.tier|0,ts,room:pre+id+'-random',t0:Date.now()};
+    const R=o.range==null?1:o.range;const mine={tier:o.tier|0,ts,R,room:pre+id+'-random',t0:Date.now()};
     await new Promise((res,rej)=>{const t=setTimeout(()=>rej({code:'timeout'}),10000);
       ch.subscribe(st=>{if(st==='SUBSCRIBED'){clearTimeout(t);res();}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(t);rej({code:'realtime',msg:st});}});});
     try{await ch.track(mine);}catch(e){}   // 먼저 내 자리를 올리고
     await new Promise(r=>setTimeout(r,1200));   // 기다리는 사람 목록이 도착할 시간
-    const R=o.range==null?1:o.range;let best=null;const st=ch.presenceState()||{},rt={};
-    for(const k in st){const a=st[k],p=a&&a[a.length-1];if(p&&typeof p.room==='string')(rt[p.room]=rt[p.room]||[]).push(...(Array.isArray(p.ts)?p.ts.map(t=>t|0):[p.tier|0]));}   // 방마다 들어간 사람들 티어
+    let best=null;const st=ch.presenceState()||{},rt={},rr={};
+    for(const k in st){const a=st[k],p=a&&a[a.length-1];if(p&&typeof p.room==='string'){(rt[p.room]=rt[p.room]||[]).push(...(Array.isArray(p.ts)?p.ts.map(t=>t|0):[p.tier|0]));rr[p.room]=Math.max(rr[p.room]||1,+p.R||1);}}   // 방마다 들어간 사람들 티어 · 넓힌 범위
     for(const k in st){if(k===u.id)continue;const a=st[k],p=a&&a[a.length-1];if(!p||typeof p.room!=='string')continue;
-      if((rt[p.room]||[p.tier|0]).some(t=>ts.some(m=>Math.abs(t-m)>R)))continue;   // 방 안 모든 사람이 우리 모두와 ±R 안
+      const Re=Math.max(R,rr[p.room]||1);if((rt[p.room]||[p.tier|0]).some(t=>ts.some(m=>Math.abs(t-m)>Re)))continue;   // 방 안 모든 사람이 우리 모두와 ±R 안 (어느 쪽이든 오래 기다려 넓혔으면 넓은 쪽)
       if(+p.t0>mine.t0||(+p.t0===mine.t0&&k>u.id))continue;   // 나보다 먼저 기다린 사람만
       if(!best||(+p.t0)<(+best.t0))best=p;}
     const room=best?best.room:mine.room;
     if(best){try{await ch.track(Object.assign({},mine,{room,t0:+best.t0}));}catch(e){}}   // 그 방으로 옮김 (다른 사람도 여기로 모이게)
     VXN._rkq=ch;VXN._rkMine=Object.assign({},mine,{room,t0:best?+best.t0:mine.t0,uid:u.id,R});return room;},
   // 기다리는 동안 다시 확인: 범위 안에서 나보다 '먼저'(t0, 아이디 순서)인 방이 있으면 그 방 코드를 알려 줌 (양쪽이 같은 기준이라 한쪽만 옮겨요)
-  rkPeek:()=>{const ch=VXN._rkq,M=VXN._rkMine;if(!ch||!M)return null;const st=ch.presenceState()||{},rt={},R=M.R==null?1:M.R;
-    for(const k in st){const a=st[k],p=a&&a[a.length-1];if(p&&typeof p.room==='string')(rt[p.room]=rt[p.room]||[]).push(...(Array.isArray(p.ts)?p.ts.map(t=>t|0):[p.tier|0]));}
+  rkPeek:()=>{const ch=VXN._rkq,M=VXN._rkMine;if(!ch||!M)return null;const st=ch.presenceState()||{},rt={},rr={},R=M.R==null?1:M.R;
+    for(const k in st){const a=st[k],p=a&&a[a.length-1];if(p&&typeof p.room==='string'){(rt[p.room]=rt[p.room]||[]).push(...(Array.isArray(p.ts)?p.ts.map(t=>t|0):[p.tier|0]));rr[p.room]=Math.max(rr[p.room]||1,+p.R||1);}}
     let best=null;for(const k in st){if(k===M.uid)continue;const a=st[k],p=a&&a[a.length-1];if(!p||typeof p.room!=='string'||p.room===M.room)continue;
-      if((rt[p.room]||[]).some(t=>M.ts.some(m=>Math.abs(t-m)>R)))continue;
+      const Re=Math.max(R,rr[p.room]||1);if((rt[p.room]||[]).some(t=>M.ts.some(m=>Math.abs(t-m)>Re)))continue;
       const before=(+p.t0<M.t0)||(+p.t0===M.t0&&k<M.uid);if(!before)continue;if(!best||(+p.t0)<(+best.t0))best=p;}
     return best?{room:best.room,t0:+best.t0}:null;},
-  rkMove:async(room,t0)=>{const ch=VXN._rkq,M=VXN._rkMine;if(!ch||!M)return;M.room=room;M.t0=t0;try{await ch.track({tier:M.tier,ts:M.ts,room,t0});}catch(e){}},
+  rkMove:async(room,t0)=>{const ch=VXN._rkq,M=VXN._rkMine;if(!ch||!M)return;M.room=room;M.t0=t0;try{await ch.track({tier:M.tier,ts:M.ts,R:M.R,room,t0});}catch(e){}},
+  // 오래 못 찾으면 범위 넓히기 (±1 → ±2 티어)
+  rkWiden:async(R)=>{const ch=VXN._rkq,M=VXN._rkMine;if(!ch||!M||(M.R|0)>=R)return false;M.R=R;try{await ch.track({tier:M.tier,ts:M.ts,R,room:M.room,t0:M.t0});}catch(e){}return true;},
   rkClose:async()=>{const ch=VXN._rkq;VXN._rkq=null;VXN._rkMine=null;if(!ch)return;try{await ch.untrack();}catch(e){}try{await client().removeChannel(ch);}catch(e){}},
   // ---------- 연결 확인 (어디서 막혔는지)
   diag:async()=>{
