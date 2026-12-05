@@ -588,7 +588,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 <script src="player.js?v=56"></script>
 <script src="vxecon.js?v=59"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="vxnet.js?v=57"></script>
+<script src="vxnet.js?v=58"></script>
 <script>
 /* ★ 온라인 서버는 Supabase 예요. 주소와 키는 vxnet.js 맨 위(VX_SUPA)에 넣어요 */
 /* 로그인 화면: false면 숨기고 익명 계정으로 온라인을 해요. 출시 때 true로 바꾸세요 (Supabase에서 Email 로그인을 켜고 Confirm email은 꺼 두세요) */
@@ -712,11 +712,11 @@ $('go').onclick=()=>{if(cur.soon){toast('3 대 3은 준비 중이에요');return
   if(dest(cur)==='online'&&cur.rk){goFs();rkMatch();return;}
   if(dest(cur)==='online'){goFs();kickoff('random');return;}   // 경쟁전은 모든 티어가 한 대기열 (점수는 상대 평균 점수로 보정) · 1인칭·3인칭끼리 따로 매칭   // 온라인: 바로 빠른 매칭 (친구와는 👥 버튼)
   kickoff();};
-// 경쟁전 매칭: 내 티어 ±2 안에서 먼저 기다리는 사람의 방을 찾아 들어가요 (없으면 내가 방을 만들고 기다림)
+// 경쟁전 매칭: 내 티어 ±1 안에서 먼저 기다리는 사람의 방을 찾아 들어가요 (없으면 내가 방을 만들고 기다림)
 let rkBusy=false;
 async function rkMatch(){if(rkBusy)return;rkBusy=true;toast('비슷한 티어의 상대를 찾는 중…',1800);
   let code=view==='fp'?'rkf-random':'rk-random';
-  try{if(window.VXN&&VXN.ok())code=await VXN.rkFind({tier:VXE.rkTier(view),v:view,sz:cur.n===3?3:5,range:2});}catch(e){console.warn('경쟁전 매칭',e);}
+  try{if(window.VXN&&VXN.ok())code=await VXN.rkFind({tier:VXE.rkTier(view),v:view,sz:cur.n===3?3:5,range:1});}catch(e){console.warn('경쟁전 매칭',e);}
   rkBusy=false;kickoff(code);}
 $('frBtn').onclick=openRoom;
 function updFr(){$('frBtn').style.display=dest(cur)==='online'&&!cur.rk?'flex':'none';$('go').querySelectorAll('span')[1].textContent=dest(cur)==='online'?(cur.rk?'경쟁전':'빠른 매칭'):'킥오프';}
