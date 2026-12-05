@@ -4870,8 +4870,19 @@ function celebState(p){
   const sx2=sc&&sc.root?sc.root.position.x:tx,sz2=sc&&sc.root?sc.root.position.z:tz,ox=dx*e,oz=dz*e,fx=sx2-(p.pos.x+ox),fz=sz2-(p.pos.z+oz);
   return {k:'mate',t,ct:t-RT,wait:t<0,ox,oz,run:t>=0&&t<RT&&dist>0.6,fa:t<RT&&dist>0.5?Math.atan2(dx,dz):Math.atan2(fx,fz),ty:p.id%4};
 }
+/* 찰칵 세리머니 손가락: 손(팔 끝 뼈)에 엄지·검지를 붙여 'ㄱ'자 · 다른 때는 숨김 */
+function celebFingers(p,u,cl){
+  const E=[p.rig.armL.end,p.rig.armR.end];
+  if(!p.fing){if(!u)return;let col=0xf3cfb0;try{const L=(p.vx&&p.vx.look)||{};const S=(window.VXH&&VXH.SKIN)||[0xf3cfb0,0xe9a882,0xd99a6c,0xc68863,0x8d5a3b,0x5a3824];col=S[L.skin|0]||col;if(typeof col==='string')col=new THREE.Color(col);}catch(e){}
+    const m=new THREE.MeshLambertMaterial({color:col});
+    p.fing=E.map((end,i)=>{const s=i?-1:1,g=new THREE.Group();g.position.set(0,-0.05,0.02);end.add(g);
+      const ix=new THREE.Group();g.add(ix);const im=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.13,0.03).translate(0,-0.065,0),m);ix.add(im);   // 검지
+      const th=new THREE.Mesh(new THREE.BoxGeometry(0.032,0.09,0.032).translate(0,-0.045,0),m);th.rotation.z=s*1.45;g.add(th);           // 엄지 (검지와 직각)
+      return {g,ix};});}
+  for(let i=0;i<2;i++){const f=p.fing[i];f.g.visible=u>0.05;f.g.scale.setScalar(Math.max(0.001,u));f.ix.rotation.x=i===1?-cl*0.9:0;}   // 오른손 검지가 '찰칵' 하고 까딱
+}
 function celebPose(p,cs){
-  const r=p.rig,body=p.body,t=cs.t;if(p.vx&&p.vx.head)p.vx.head.rotation.set(0,0,0);
+  const r=p.rig,body=p.body,t=cs.t;if(p.vx&&p.vx.head)p.vx.head.rotation.set(0,0,0);if(p.fing&&cs.st!==12)celebFingers(p,0,0);
   p.root.position.x=clamp(p.pos.x+(cs.ox||0),-HW+1,HW-1);p.root.position.z=clamp(p.pos.z+(cs.oz||0),-HL+1.5,HL-1.5);
   const tuck=j=>{if(j>0.12){r.legL.a.rotation.x=-0.6;r.legR.a.rotation.x=-0.2;r.legL.b.rotation.x=1.1;r.legR.b.rotation.x=0.8;}};
   const armsUp=()=>{r.armL.a.rotation.set(-0.2,0,2.6);r.armR.a.rotation.set(-0.2,0,-2.6);r.armL.b.rotation.x=r.armR.b.rotation.x=-0.2;};
@@ -4929,12 +4940,14 @@ function celebPose(p,cs){
       r.armL.a.rotation.set(-1.55,0,0.2);r.armL.b.rotation.x=0;r.armR.a.rotation.set(-1.55+pull*0.2,0,-0.2-pull*0.6);r.armR.b.rotation.x=-2.2*pull;
       if(shot){r.armR.a.rotation.set(-0.4,0,-1.4);r.armR.b.rotation.x=-0.2;}
       r.legL.a.rotation.x=-0.25;r.legR.a.rotation.x=0.3;r.legR.b.rotation.x=0.2;
-    }else if(cs.st===12){  // 찰칵: 멈춰 서서 살짝 앉고 두 손으로 얼굴 앞에 사각 카메라를 만들어 '찰칵'
-      const hd=p.vx&&p.vx.head||p.head,u=clamp(t/0.4,0,1),cl=t>0.9?Math.max(0,1-Math.abs(((t-0.9)%1.1)-0.08)/0.08):0;   // 1.1초마다 셔터
-      body.rotation.set(0.12*u,0,0);body.position.y=-0.16*u;p.root.position.y=0;
-      r.legL.a.rotation.x=-0.55*u;r.legR.a.rotation.x=-0.35*u;r.legL.b.rotation.x=0.95*u;r.legR.b.rotation.x=0.75*u;
-      r.armL.a.rotation.set(-1.85*u,0,0.5*u);r.armR.a.rotation.set(-1.85*u,0,-0.5*u);r.armL.b.rotation.set(-1.45*u,0,-0.55*u);r.armR.b.rotation.set((-1.45-0.3*cl)*u,0,0.55*u);   // 오른손 검지로 셔터
-      if(hd)hd.rotation.set(-0.05*u,0.12*u,0);
+    }else if(cs.st===12){  // 찰칵: 두 손 엄지·검지로 'ㄱ'자를 만들어 얼굴 앞에 대각선 사각 프레임 → 한쪽 눈으로 들여다보며 검지로 '찰칵'
+      const hd=p.vx&&p.vx.head||p.head,u=clamp(t/0.35,0,1),ck=t>0.9?((t-0.9)%1.1):9,cl=ck<0.16?Math.sin(ck/0.16*Math.PI):0;   // 1.1초마다 셔터
+      body.rotation.set(0.06*u,-0.12*u,0.04*u);body.position.y=-0.1*u;p.root.position.y=0;
+      r.legL.a.rotation.x=-0.35*u;r.legR.a.rotation.x=-0.2*u;r.legL.b.rotation.x=0.6*u;r.legR.b.rotation.x=0.45*u;
+      r.armL.a.rotation.set(-1.95*u,0,0.62*u);r.armL.b.rotation.set(-1.55*u,0,-0.5*u);   // 왼손: 눈 위 왼쪽
+      r.armR.a.rotation.set(-1.62*u,0,-0.42*u);r.armR.b.rotation.set(-1.42*u,0,0.62*u);  // 오른손: 눈 아래 오른쪽
+      if(hd)hd.rotation.set(-0.04*u,0.18*u,0.12*u);
+      if(typeof celebFingers==='function')celebFingers(p,u,cl);
     }else if(cs.st===11){  // 포효: 관중석으로 달려가며 두 손으로 머리를 계속 내려침 · 소리치며 몸을 들썩
       const hd=p.vx&&p.vx.head||p.head,w=t,rn=cs.run?1:0.35,rp=w*10.5;
       p.root.position.y=Math.abs(Math.sin(rp))*0.1*rn;r.legL.a.rotation.x=Math.sin(rp)*0.85*rn;r.legR.a.rotation.x=-Math.sin(rp)*0.85*rn;r.legL.b.rotation.x=0.25+Math.max(0,-Math.sin(rp))*1.2*rn;r.legR.b.rotation.x=0.25+Math.max(0,Math.sin(rp))*1.2*rn;
@@ -5094,6 +5107,7 @@ function animate(p,dt){
     r.legL.a.rotation.x-=0.55*k;r.legR.a.rotation.x-=0.55*k;r.legL.b.rotation.x+=1.0*k;r.legR.b.rotation.x+=1.0*k;}}
   p.root.position.copy(p.pos);p.root.position.y=p.y||0;p.root.rotation.y=p.va-(p.turnDir||1)*mtU*Math.PI*2;   // 마르세유 턴: 한 바퀴 (공은 그대로 발 앞에)
   if(cs)celebPose(p,cs);else if(p.vx&&p.vx.head&&(p.vx.head.rotation.x||p.vx.head.rotation.y))p.vx.head.rotation.set(0,0,0);
+  if(!cs&&p.fing&&p.fing[0].g.visible)celebFingers(p,0,0);
   poseFilter(p,dt,!!cs);
   setTag(p);
 }
