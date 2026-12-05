@@ -197,7 +197,13 @@ img.ttb{width:24px;height:24px;vertical-align:middle;margin:-4px 4px -2px 0}
 .tgr .tp{font:700 16px 'Oswald','Noto Sans KR',sans-serif;color:#fff;white-space:nowrap}.tgr .tw{display:flex;flex-direction:column;font-size:12px;font-weight:800;text-align:right}.tgr .tw em{font-style:normal}.tgr .tr2{font-size:12px;color:#ffd23a;font-weight:800;white-space:nowrap}
 .gkTx{background:linear-gradient(90deg,#ff3b3b,#ffd23a,#fff6c8,#ffd23a,#ff3b3b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:ttgR 1.8s linear infinite;font-weight:900}
 .tgr.gk{background:linear-gradient(90deg,rgba(255,59,59,.18),rgba(255,210,58,.12));box-shadow:inset 0 0 0 1.5px rgba(255,210,58,.55)}
- #adOv{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.85)}
+ #shPvBar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:65;display:none;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:16px;background:rgba(8,14,32,.92);box-shadow:0 0 0 2px rgba(255,210,58,.5) inset,0 6px 20px rgba(0,0,0,.5);color:#fff;white-space:nowrap}
+#shPvBar .pvT{font-size:11px;font-weight:900;color:#1a0d00;background:#ffd23a;border-radius:6px;padding:2px 7px}#shPvBar b{font-size:16px}
+#shPvBar button{border:0;border-radius:10px;padding:8px 14px;font:900 15px 'Noto Sans KR',sans-serif;cursor:pointer}
+#shPvBar .pvBuy,#shPvBar .pvOwn{background:linear-gradient(#ffe066,#ffb02e);color:#1a0d00}#shPvBar .pvX{background:#2a3a5c;color:#dbe6ff}#shPvBar .pvEx{font-size:13px;color:#9db3de;font-weight:800}
+#look.pvMode #lkBody,#look.pvMode #lkTabs{pointer-events:none;opacity:.55}#look.pvMode #lkDone,#look.pvMode #lkBack{display:none}
+.sc[data-pv]{cursor:pointer}.sc .art{position:relative}.pvEye{position:absolute;left:4px;bottom:2px;display:flex;align-items:center;gap:3px;font-style:normal;font-size:10px;font-weight:900;color:#fff;background:rgba(0,0,0,.45);border-radius:6px;padding:1px 5px;z-index:2}
+#adOv{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.85)}
 .adBx{position:relative;width:min(460px,88vw);padding:26px 22px 20px;border-radius:18px;text-align:center;background:radial-gradient(circle at 50% 0,#2b3f78,#0c1430 70%);box-shadow:0 0 0 2px rgba(255,210,58,.35) inset;color:#fff}
 .adTag{position:absolute;left:12px;top:10px;font-size:11px;font-weight:900;color:#1a0d00;background:#ffd23a;border-radius:4px;padding:1px 6px}
 .adX{position:absolute;right:10px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font:900 15px sans-serif}
@@ -1501,18 +1507,45 @@ function shirtArt(p){if(!shirtCache[p]){try{const c=document.createElement('canv
 const RAR=[['일반','#8fa6d6'],['희귀','#38d6ff'],['영웅','#c78bff'],['전설','#ffae4a']];
 const rarity=c=>typeof c==='object'?RAR[c.r|0]:c>=800?RAR[3]:c>=500?RAR[2]:c>=300?RAR[1]:RAR[0];
 function walHTML(){const w=VXE.wallet();return '<span>🪙 '+fmtN(w.c)+'</span><span>💎 '+fmtN(w.d)+'</span>';}
+/* ===== 상점 미리보기: 아이템을 눌러 꾸미기 화면에서 미리 보기 (저장 안 함 · 닫으면 원래대로) ===== */
+let PVW=null;
+const PV_TAB={c:0,c2:0,p:0,sl:0,ba:1,boots:1,k:1,s:1,bd:2,face:2,hair:2,hairC:2,skin:2,cap:3,fp:3,gl:3,hb:3,wb:3,bw:4,ht:4,nf:4,nn:4,gx:9,tr:9,'C:cel':7,EM:7,'C:fr':10,'C:nc':10};
+function shPreview(key){const it=VXE.itemOf(key);if(!it)return;const [k,v]=shEqK(key);
+  if(PVW)shPvEnd();
+  PVW={key,look:JSON.parse(JSON.stringify(look)),stad:JSON.parse(JSON.stringify(stad)),cos:VXE.cos,shop:$('shop').style.display};
+  $('shop').style.display='none';
+  lkTab=k.startsWith('S:')?(/^S:(ball|adc)$/.test(k)?6:5):(PV_TAB[k]!=null?PV_TAB[k]:0);
+  if(k==='C:fr'||k==='C:nc'){const base=VXE.cos();VXE.cos=o=>o?base:Object.assign({},base,k==='C:fr'?{fr:v}:{nc:v});}
+  if(k.startsWith('S:')){const q=k.slice(2);stad[q]=q==='grass'?+v:v;}
+  else if(!k.startsWith('C:')&&k!=='EM'){look[k]=NUMK.includes(k)?+v:v;look=VXH.normLook(look);applyLook(false,true);}
+  $('look').classList.add('pvMode');openLook();
+  if(k==='C:cel')lcSet(true,+v);
+  if(k==='EM'){const b=$('lkBody').querySelector('[data-k="EM"][data-v="'+v+'"]');if(b){const bb=$('lkEmB');bb.innerHTML=b.innerHTML;if(window.VXI)VXI.fix(bb);bb.classList.remove('on');void bb.offsetWidth;bb.classList.add('on');lcSet(true);clearInterval(PVW.emT);PVW.emT=setInterval(()=>{bb.classList.remove('on');void bb.offsetWidth;bb.classList.add('on');},3200);}}
+  let bar=$('shPvBar');if(!bar){bar=document.createElement('div');bar.id='shPvBar';document.body.appendChild(bar);}
+  const own=VXE.owns(key),ex=it.ex;
+  bar.innerHTML='<span class="pvT">미리보기</span><b>'+it.n+'</b>'+(own?'<button class="pvOwn" data-pvw="1">착용하기</button>':ex?'<span class="pvEx">'+(ex==='box'?'상자 전용':ex==='rank'?VXE.TIERS[it.rt|0].n+' 달성 보상':'패스 전용')+'</span>':'<button class="pvBuy" data-pvb="1">'+VXE.priceTxt(key)+' 사기</button>')+'<button class="pvX" data-pvx="1">닫기</button>';
+  bar.style.display='flex';VXE.sfx('open',0.5);}
+function shPvEnd(){if(!PVW)return;const P=PVW;PVW=null;clearInterval(P.emT);VXE.cos=P.cos;
+  look=P.look;applyLook(false,true);stad=P.stad;try{drawStadium();}catch(e){}
+  $('look').classList.remove('pvMode');closeLook();$('shPvBar').style.display='none';$('shop').style.display=P.shop||'block';try{renderShop();}catch(e){}}
+document.addEventListener('click',e=>{const bar=e.target.closest('#shPvBar');if(!bar||!PVW)return;const key=PVW.key;
+  if(e.target.closest('[data-pvx]')){shPvEnd();return;}
+  if(e.target.closest('[data-pvw]')){shPvEnd();const [k,v]=shEqK(key);lkEquip(k,v);toast('착용 완료! 다음 경기부터 적용');renderShop();return;}
+  if(e.target.closest('[data-pvb]')){askBuy(key,()=>{if(VXE.owns(key)){shPvEnd();const [k,v]=shEqK(key);lkEquip(k,v);toast('구매 · 착용 완료!');renderShop();}});}});
 function shEqK(key){const i=key.lastIndexOf(':'),p=key.slice(0,i),v=key.slice(i+1);return [({cel:'C:cel',fr:'C:fr',nc:'C:nc',em:'EM'})[p]||p,v];}
 function shWorn(key){const [k,v]=shEqK(key);if(k==='EM')return null;if(k==='C:cel')return VXE.celebSet().includes(+v);if(k==='C:fr')return VXE.cos().fr===v;if(k==='C:nc')return VXE.cos().nc===v;
   if(k.startsWith('S:'))return String(stad[k.slice(2)])===v;return String(look[k])===v;}
 function lkEquip(k,v){if(k==='C:fr')VXE.cos({fr:v});else if(k==='C:nc')VXE.cos({nc:v});else if(k==='C:cel'){const r=VXE.celebSet();if(!r.includes(+v)){if(r.length>=3)r.pop();r.push(+v);VXE.celebSet(r);}}
   else if(k.startsWith('S:')){const q=k.slice(2);stad[q]=q==='grass'?+v:v;saveStadium();}else{look[k]=NUMK.includes(k)?+v:v;look=VXH.normLook(look);applyLook(true);}if(window.lobby41)lobby41();}
+const PVEYE='<i class="pvEye"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg>미리보기</i>';
 function shCard(it,price,note){const own=VXE.owns(it.k),R=RAR[it.r|0],ex=it.ex&&!price,worn=own?shWorn(it.k):false;
-  if(own)return '<div class="sc owned'+(worn?' worn':'')+'" style="--rc:'+R[1]+'"><span class="rr">'+(note||R[0])+'</span><div class="art">'+itemArt(it.k)+'</div><div class="nm">'+it.n+'</div>'
+  if(own)return '<div class="sc owned'+(worn?' worn':'')+'" data-pv="'+it.k+'" style="--rc:'+R[1]+'"><span class="rr">'+(note||R[0])+'</span><div class="art">'+PVEYE+itemArt(it.k)+'</div><div class="nm">'+it.n+'</div>'
     +(worn===null?'<button class="own">✓ 보유 중</button>':worn?'<button class="own wornb">✓ 착용 중</button>':'<button data-wear="'+it.k+'" class="wear">착용하기</button>')+'</div>';
   const btn=own?'✓ 보유 중':ex?(it.ex==='box'?'상자 전용':it.ex==='rank'?VXE.TIERS[it.rt|0].n+' 달성 보상':'패스 전용'):price?(price.d?'💎 '+fmtN(price.d):'🪙 '+fmtN(price.c)):(it.d?'💎 '+fmtN(it.d):'🪙 '+fmtN(it.c));
-  return '<div class="sc'+(own?' owned':'')+'" style="--rc:'+R[1]+'"><span class="rr">'+(note||R[0])+'</span>'+(it.nw&&!own?'<span class="nwb">신규</span>':'')+'<div class="art">'+itemArt(it.k)+'</div><div class="nm">'+it.n+'</div><button '+(price?'data-deal':'data-buy')+'="'+it.k+'" class="'+(own||ex?'own':'')+'">'+btn+'</button></div>';}
+  return '<div class="sc'+(own?' owned':'')+'" data-pv="'+it.k+'" style="--rc:'+R[1]+'"><span class="rr">'+(note||R[0])+'</span>'+(it.nw&&!own?'<span class="nwb">신규</span>':'')+'<div class="art">'+PVEYE+itemArt(it.k)+'</div><div class="nm">'+it.n+'</div><button '+(price?'data-deal':'data-buy')+'="'+it.k+'" class="'+(own||ex?'own':'')+'">'+btn+'</button></div>';}
 $('shCat').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;shCat=b.dataset.cat;renderShop();$('shBody').scrollTop=0;};
 $('shBody').onclick=e=>{
+  {const pc=e.target.closest('[data-pv]');if(pc&&!e.target.closest('button')){shPreview(pc.dataset.pv);return;}}
   const wr=e.target.closest('[data-wear]');if(wr){const [k,v]=shEqK(wr.dataset.wear);lkEquip(k,v);VXE.sfx('reward',0.6);toast('착용 완료! 다음 경기부터 적용');renderShop();return;}
   if(e.target.closest('[data-golook]')){$('shop').querySelector('[data-x]').click();openLook();return;}
   const ch=e.target.closest('[data-chip]');if(ch){shChip=ch.dataset.chip;renderShop();return;}
