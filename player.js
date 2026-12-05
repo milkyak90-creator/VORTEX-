@@ -69,7 +69,7 @@ const ready=Promise.all([loadImg(D.label),loadImg(D.head),loadImg(D.fx),loadImg(
   const px=im=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);return g.getImageData(0,0,im.width,im.height).data;};
   LAB=px(ims[0]);HEAD=px(ims[1]);FX=px(ims[2]);SML=px(ims[3]);SMI=px(ims[4]);
   isReady=true;for(const f of waiting.splice(0))try{f();}catch(e){console.error(e);}
-}).catch(e=>console.error('선수 텍스처를 불러오지 못했어요',e));
+}).catch(e=>console.error('선수 텍스처 불러오기 실패',e));
 // 라벨 번호 (maps2.py 와 같음)
 const SHIRT=1,SLEEVE=2,SKINL=3,SHORTS=4,SOCK=5,BOOT=6,HAIR=7,FACE=8,HAND=9,FARM=10,SOLE=11,UARM=12,BROW=13,MOUTH=14;
 const REF_SKIN=[240,150,110],REF_HAIR=[150,100,60];

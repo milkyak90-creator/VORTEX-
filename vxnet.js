@@ -123,18 +123,18 @@ const VXN={
   // ---------- 연결 확인 (어디서 막혔는지)
   diag:async()=>{
     const c=client();
-    if(!c){if(initErr==='cfg')return '① Supabase 주소와 키가 비어 있어요 → vxnet.js 맨 위 VX_SUPA에 Project URL과 anon key를 넣어 주세요';
-      if(initErr==='lib')return '① Supabase를 못 불러왔어요 · 인터넷 연결을 확인하고 github.io 주소에서 열어 주세요';return '① Supabase 초기화 실패';}
+    if(!c){if(initErr==='cfg')return '① Supabase 주소와 키가 비어 있음 → vxnet.js 맨 위 VX_SUPA에 Project URL과 anon key 입력';
+      if(initErr==='lib')return '① Supabase 불러오기 실패 · 인터넷 연결 확인 후 github.io 주소에서 열기';return '① Supabase 초기화 실패';}
     try{await VXN.ready();}catch(e){const m=(e.msg||'')+' '+(e.code||'');
-      if(/anonymous/i.test(m)&&/disabled|not enabled/i.test(m))return '② 익명 로그인이 꺼져 있어요 → Supabase › Authentication › Sign In / Providers › Allow anonymous sign-ins 켜기';
-      if(/timeout|fetch|network/i.test(m))return '② Supabase 서버에 연결이 안 돼요 · 주소(URL)가 맞는지, 인터넷이 되는지 확인해 주세요';
-      if(/invalid api key|apikey|jwt/i.test(m))return '② API 키가 틀렸어요 → Project Settings › API 의 anon public 키를 다시 복사해 주세요';
+      if(/anonymous/i.test(m)&&/disabled|not enabled/i.test(m))return '② 익명 로그인 꺼짐 → Supabase › Authentication › Sign In / Providers › Allow anonymous sign-ins 켜기';
+      if(/timeout|fetch|network/i.test(m))return '② Supabase 서버 연결 실패 · 주소(URL)와 인터넷 확인';
+      if(/invalid api key|apikey|jwt/i.test(m))return '② API 키 오류 → Project Settings › API 의 anon public 키 다시 복사';
       return '② 로그인 오류 ('+m.trim()+')';}
     try{await sel(client().from('vx_rank').select('uid',{head:true,count:'exact'}).limit(1));}catch(e){const m=(e.msg||'')+' '+(e.code||'');
-      if(/42P01|does not exist|schema cache|PGRST205/i.test(m))return '③ 테이블이 없어요 → Supabase › SQL Editor 에 vortex_supabase.sql 전체를 붙여 넣고 Run';
-      if(/permission|42501|RLS/i.test(m))return '③ 권한이 막혀 있어요 → vortex_supabase.sql 을 다시 한 번 Run 해 주세요';
+      if(/42P01|does not exist|schema cache|PGRST205/i.test(m))return '③ 테이블 없음 → Supabase › SQL Editor 에 vortex_supabase.sql 전체를 붙여 넣고 Run';
+      if(/permission|42501|RLS/i.test(m))return '③ 권한 막힘 → vortex_supabase.sql 을 다시 Run';
       return '③ 데이터베이스 오류 ('+m.trim()+')';}
-    return '✓ 연결은 정상이에요 · 잠시 뒤 다시 해 보세요';},
+    return '✓ 연결 정상 · 잠시 뒤 다시 시도';},
   // ---------- 온라인 방 (Realtime 채널: 접속자 목록 = presence, 연결 신호 = broadcast)
   // 반환: {id, members():[{id,uid,t0}], onMembers(fn), onSignal(fn), signal(to,obj), leave()}
   room:async(name,me)=>{
