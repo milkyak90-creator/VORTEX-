@@ -113,6 +113,7 @@ const ITEMS=[   // r: 등급 0 일반 · 1 희귀 · 2 영웅 · 3 전설 / c: �
   {k:'fr:rk9',n:'경쟁전 · 볼텍스 챔피언 테두리',g:'테두리',r:3,ex:'rank',rt:9},
   {k:'nc:rk9',n:'경쟁전 · 볼텍스 챔피언 카드',g:'테두리',r:3,ex:'rank',rt:9},
   {k:'fr:gold',n:'프로필 테두리 · 골드',g:'테두리',c:800,r:1},
+  {k:'pd:neon',n:'캐릭터 발판 · 네온',g:'발판',c:1200,r:1,nw:1},{k:'pd:ice',n:'캐릭터 발판 · 얼음',g:'발판',c:1400,r:1,nw:1},{k:'pd:gold',n:'캐릭터 발판 · 골드',g:'발판',c:2000,r:2,nw:1},{k:'pd:fire',n:'캐릭터 발판 · 불꽃',g:'발판',c:2400,r:2,nw:1},{k:'pd:galaxy',n:'캐릭터 발판 · 은하수',g:'발판',d:350,r:3,nw:1},{k:'pd:rainbow',n:'캐릭터 발판 · 무지개',g:'발판',r:3,ex:'box',nw:1},
   {k:'fr:neon',n:'프로필 테두리 · 네온',g:'테두리',c:1000,r:1},
   {k:'fr:fire',n:'프로필 테두리 · 불꽃',g:'테두리',c:1200,r:2},
   {k:'fr:ice',n:'프로필 테두리 · 얼음',g:'테두리',c:1200,r:2},
@@ -153,7 +154,7 @@ function priceTxt(k){const it=itemOf(k);if(!it)return '';if(it.ex)return it.ex==
 /* ---------- 감정표현 · 테두리 · 이름 카드 ---------- */
 const EMOS=[['thumb','최고!'],['fire','불타오른다'],['party','축하해'],['pray','미안해'],['ball','나이스 패스!'],['crowd','같이 가자'],['star','멋져!'],['trophy','우승이다']];
 function emoOwned(){return EMOS.map((_,i)=>owns('em:'+i));}
-function cos(v){let C=J('vx_cos');if(!C||typeof C!=='object')C={fr:'none',nc:'basic'};if(v){C=Object.assign(C,v);if(C.fr!=='none'&&!owns('fr:'+C.fr))C.fr='none';if(C.nc!=='basic'&&!owns('nc:'+C.nc))C.nc='basic';S('vx_cos',C);changed();}return C;}
+function cos(v){let C=J('vx_cos');if(!C||typeof C!=='object')C={fr:'none',nc:'basic'};if(!C.pd)C.pd='basic';if(v){C=Object.assign(C,v);if(C.fr!=='none'&&!owns('fr:'+C.fr))C.fr='none';if(C.nc!=='basic'&&!owns('nc:'+C.nc))C.nc='basic';if(C.pd!=='basic'&&!owns('pd:'+C.pd))C.pd='basic';S('vx_cos',C);changed();}return C;}
 
 /* ---------- 세리머니 ---------- */
 const CELEBS=['슬라이딩','시우','백플립','비행기','댄스','쉿!','하트','로봇 춤','무릎 기도','활 쏘기','박수 유도'];
