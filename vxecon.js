@@ -349,9 +349,9 @@ function stOne(g){const S2='S'+(g.n|0)+' '+(STS[g.v]||'')+' ';
     return {id:g.id,n:S2+tn+(r?' '+r+'위':''),g:gr,d:seasonName(g.s)+' '+STV[g.v]+' · '+tn+(r?' · 순위 '+r+'위':''),s:g.s};}
   if(g.k==='rk')return {id:g.id,n:S2+(g.r|0)+'위',g:5,d:seasonName(g.s)+' '+STV[g.v]+' 순위표 '+(g.r|0)+'위',s:g.s};
   if(g.k==='cq')return null;
-  if(g.k==='b3')return {id:g.id,n:'S'+(g.n|0)+' 스트리트 패왕',g:6,p:1,d:seasonName(g.s)+' 3대3 1인칭 · 3인칭 모두 500위 안',s:g.s};
-  if(g.k==='b5')return {id:g.id,n:'S'+(g.n|0)+' 필드의 폭군',g:6,p:1,d:seasonName(g.s)+' 5대5 1인칭 · 3인칭 모두 500위 안',s:g.s};
-  if(g.k==='ar')return {id:g.id,n:'S'+(g.n|0)+' 볼텍스 오버로드',g:6,p:2,d:seasonName(g.s)+' 5대5 · 3대3 1인칭 · 3인칭 네 모드 모두 500위 안',s:g.s};
+  if(g.k==='b3')return {id:g.id,n:'S'+(g.n|0)+' 3대3 더블 킹',g:6,p:1,d:seasonName(g.s)+' 3대3 1인칭 · 3인칭 모두 500위 안',s:g.s};
+  if(g.k==='b5')return {id:g.id,n:'S'+(g.n|0)+' 5대5 더블 킹',g:6,p:1,d:seasonName(g.s)+' 5대5 1인칭 · 3인칭 모두 500위 안',s:g.s};
+  if(g.k==='ar')return {id:g.id,n:'S'+(g.n|0)+' 차원 지배자',g:6,p:2,d:seasonName(g.s)+' 5대5 · 3대3 1인칭 · 3인칭 네 모드 모두 500위 안',s:g.s};
   if(g.k==='cq0')return {id:g.id,n:S2+'그라운드 킹',g:6,d:seasonName(g.s)+' '+STV[g.v]+' 그라운드 킹 (500위 안 · 월드클래스 이상)',s:g.s};
   if(g.k==='tr')return {id:g.id,n:S2+TIERS[g.t|0].n,g:(g.t|0)>=9?4:3,d:seasonName(g.s)+' '+STV[g.v]+' '+TIERS[g.t|0].n+' 달성',s:g.s};
   return null;}
