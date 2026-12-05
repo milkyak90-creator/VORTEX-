@@ -740,7 +740,7 @@ function kickoff(rc){
 $('go').onclick=()=>{if(cur.soon){toast('3 대 3은 준비 중이에요');return;}
   if(window.vxParty&&vxParty.member()){vxPtReady();return;}   // 파티원: 준비 완료 / 취소 · 다 준비되면 파티장이 시작 → 다 같이
   if(cur.rk){const G=VXE.rkGate();if(!G.ok){toast(G.why==='lv'?'경쟁전은 선수 레벨 '+G.need+'부터 할 수 있어요 (지금 '+G.lv+')':'경쟁전에서 나가서 '+Math.ceil(G.ms/60000)+'분 동안 경쟁전을 못 해요',2800);return;}}
-  if(dest(cur)==='online'&&window.vxParty){const P=vxParty.check(cur);if(P&&P.err){toast(P.err,2800);return;}rkParty=P;}else rkParty=null;
+  if(dest(cur)==='online'&&window.vxParty){const P=vxParty.check(cur);if(P&&(P.err||P.quiet)){if(P.err)toast(P.err,2800);return;}rkParty=P;}else rkParty=null;
   if(dest(cur)==='online'&&cur.rk){goFs();rkMatch();return;}
   if(dest(cur)==='online'){goFs();kickoff('random');return;}   // 경쟁전은 모든 티어가 한 대기열 (점수는 상대 평균 점수로 보정) · 1인칭·3인칭끼리 따로 매칭   // 온라인: 바로 빠른 매칭 (친구와는 👥 버튼)
   kickoff();};
@@ -1563,6 +1563,8 @@ async function goOnline(){if(onl||!(window.VXN&&VXN.ok()))return;
     ptSet();
     onl.onInvite(p=>{const f=FL.find(x=>x.uid===p.from&&x.kind==='ok');if(!f)return;   // 친구가 보낸 초대만
       if(p.t==='pgo'){if(PT&&p.pid===PT.id&&p.from===PT.lead)ptFollow(p);return;}
+      if(p.t==='pready'){if(PT&&p.pid===PT.id&&!myReady){try{VXE.sfx('open',0.7);navigator.vibrate&&navigator.vibrate([120,80,120]);}catch(e){}
+        vxAsk('<b style="color:#ffd23a">'+E(p.nick||'파티장')+' 님이 시작하려고 해요!</b><br><small style="font-size:14px;color:#9db3de">준비 완료를 눌러 주세요</small>','준비 완료','나중에',()=>{if(!myReady)vxPtReady();});}return;}
       if(p.t==='party'){try{VXE.sfx('reward');}catch(e){}
         const KN={tp:'3인칭 5대5',fp:'1인칭 5대5',tp3:'3인칭 3대3',fp3:'1인칭 3대3'},avh=p.av&&(p.av.t==='img'&&/^data:image\//.test(p.av.d||'')||p.av.t==='p')&&window.avHTML41?avHTML41(p.av):'';
         vxAsk('<div style="display:flex;align-items:center;gap:14px;justify-content:center;margin-bottom:8px">'+(avh?'<div style="width:72px;height:72px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px #ffd23a;flex:none">'+avh.replace('<img ','<img style="width:100%;height:100%;object-fit:cover" ')+'</div>':'')
@@ -1629,7 +1631,10 @@ window.vxParty={
   check(m){const M=ptMembers();if(!PT||M.length<2)return null;const me=VXN.uid();
     if(PT.lead!==me)return {member:true};
     if(M.length>m.n)return {err:m.n+' 대 '+m.n+'은 파티 '+m.n+'명까지 할 수 있어요'};
-    if(M.some(x=>!x.lead&&!x.ready))return {err:'파티원이 모두 준비 완료를 눌러야 시작할 수 있어요'};
+    {const nr=M.filter(x=>!x.lead&&!x.ready);if(nr.length){   // 준비 안 된 파티원: 파티장에게 창으로 알리고, 그 파티원에게도 알림
+      try{for(const x of nr)onl.invite(x.uid,{t:'pready',pid:PT.id,nick:myNick()});}catch(e){}
+      setTimeout(()=>vxAsk('<b style="color:#ffd23a">아직 준비 안 된 파티원이 있어요</b><br><span style="font-size:15px">'+nr.map(x=>E(x.nick||'파티원')).join(', ')+'</span><br><small style="font-size:13px;color:#9db3de">파티원에게 준비 완료를 눌러 달라고 알렸어요</small>','확인',null,()=>{}),50);
+      return {err:'',quiet:1};}}
     if(M.some(x=>x.uid!==me&&x.st==='game'))return {err:'경기 중인 파티원이 있어요 · 끝나면 시작해 주세요'};
     if(m.rk){const T=M.map(x=>(x.tr&&x.tr[rkv()])|0);if(Math.max(...T)-Math.min(...T)>2)return {err:'파티원끼리 티어 차이가 2단계를 넘어서 경쟁전을 할 수 없어요'};return {tiers:T};}
     return {tiers:[]};},
