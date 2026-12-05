@@ -31,7 +31,7 @@
 #mmOv .mm-bt button.go{background:linear-gradient(#3fd97a,#1f8a4f);box-shadow:none}#mmOv .mm-bt button.go.on{background:#24345c;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
 #mmOv.pos .mm-ball{display:none}#mmOv.pos #mmC{color:#ffd23a}
 #net{display:none!important}   /* 오른쪽 위 온라인 인원·방·내 자리 표시는 숨김 */
-#mmOv .mm-c .ps.tt{display:flex;align-items:center;justify-content:center;gap:3px;color:#1a0d00!important;background:linear-gradient(90deg,#b8862b,#ffe08a,#b8862b);clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}#mmOv .mm-c .ps.tt img{height:14px;width:auto}#mmOv .mm-c .ps.tt.g1{background:linear-gradient(90deg,#0d6b5a,#3fe0b8 50%,#0d6b5a)}#mmOv .mm-c .ps.tt.g1{color:#04201a!important}#mmOv .mm-c .ps.tt.g2{background:linear-gradient(90deg,#1a4fc0,#5fb4ff 50%,#1a4fc0);color:#fff!important}#mmOv .mm-c .ps.tt.g3{background:linear-gradient(90deg,#6a2bd0,#c78bff 50%,#6a2bd0);color:#fff!important}#mmOv .mm-c .ps.tt.g4{background:linear-gradient(90deg,#ff5f6d,#ffc371,#6dffb0,#5fb4ff,#c78bff,#ff5f6d);background-size:300% 100%;color:#1a1020!important;animation:luTT 2.4s linear infinite}#mmOv .mm-c .ps.tt i{font-style:normal;font-size:9px;padding:0 3px;border-radius:3px;background:rgba(0,0,0,.25);color:#fff}#mmOv .mm-c .ps:not(.tt){background:transparent}
+#mmOv .mm-c .ps.tt{display:flex;align-items:center;justify-content:center;gap:3px;color:#1a0d00!important;background:linear-gradient(90deg,#b8862b,#ffe08a,#b8862b);clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}#mmOv .mm-c .ps.tt img{height:14px;width:auto}#mmOv .mm-c .ps.tt.g1{background:linear-gradient(90deg,#0d6b5a,#3fe0b8 50%,#0d6b5a)}#mmOv .mm-c .ps.tt.g1{color:#04201a!important}#mmOv .mm-c .ps.tt.g2{background:linear-gradient(90deg,#1a4fc0,#5fb4ff 50%,#1a4fc0);color:#fff!important}#mmOv .mm-c .ps.tt.g3{background:linear-gradient(90deg,#6a2bd0,#c78bff 50%,#6a2bd0);color:#fff!important}#mmOv .mm-c .ps.tt.g4{background:linear-gradient(90deg,#ff5f6d,#ffc371,#6dffb0,#5fb4ff,#c78bff,#ff5f6d);background-size:300% 100%;color:#1a1020!important;animation:luTT 2.4s linear infinite}#mmOv .mm-c .ps.tt.g5{background:linear-gradient(90deg,#b0360c,#ff9a3a 50%,#b0360c);color:#fff!important}#mmOv .mm-c .ps.tt.g6{background:linear-gradient(90deg,#8a0f0f,#ff3b3b,#ffd23a,#ff3b3b,#8a0f0f);background-size:300% 100%;color:#fff!important;text-shadow:0 1px 0 #3a0000;animation:luTT 2s linear infinite}#mmOv .mm-c .ps.tt i{font-style:normal;font-size:9px;padding:0 3px;border-radius:3px;background:rgba(0,0,0,.25);color:#fff}#mmOv .mm-c .ps:not(.tt){background:transparent}
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1277,6 +1277,8 @@ body #qcBtn{top:max(8px,env(safe-area-inset-top,0px));left:136px;font-size:16px;
 @keyframes rkPop2{0%{transform:translateX(var(--tx,0)) scale(.4) rotate(-10deg);opacity:0}70%{transform:translateX(var(--tx,0)) scale(1.12)}100%{transform:translateX(var(--tx,0)) scale(1);opacity:1}}
 #rkRes .rk-up,#rkRes .rk-dn{--tx:-50%}
 .lu-in i.lu-tt.r4{background:linear-gradient(90deg,#ff5f6d,#ffc371,#6dffb0,#5fb4ff,#c78bff,#ff5f6d);background-size:300% 100%;color:#1a1020;animation:luTT 2.4s linear infinite;text-shadow:0 0 .4vh rgba(255,255,255,.8)}
+.lu-in i.lu-tt.r5{background:linear-gradient(90deg,#b0360c,#ff9a3a 50%,#b0360c);color:#fff}
+.lu-in i.lu-tt.r6{background:linear-gradient(90deg,#8a0f0f,#ff3b3b,#ffd23a,#ff3b3b,#8a0f0f);background-size:300% 100%;color:#fff;text-shadow:0 .2vh 0 #3a0000;animation:luTT 2s linear infinite}
 @keyframes luTT{to{background-position:300% 0}}
 .lu-in i.lu-tt{position:absolute;left:0;right:0;bottom:calc(var(--cw) * .24);height:calc(var(--cw) * .17);display:flex;align-items:center;justify-content:center;font:900 calc(var(--cw) * .115) 'Noto Sans KR',sans-serif;font-style:normal;color:#2a1a00;background:linear-gradient(90deg,#c8902a,#ffe08a 50%,#c8902a);white-space:nowrap;overflow:hidden;z-index:3;letter-spacing:.02em}
 @keyframes luCard{to{opacity:1;transform:none}}
@@ -1595,7 +1597,7 @@ async function join(roomName){
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=70"></script>
+<script src="vxecon.js?v=71"></script>
 <script>
 (function(){
 'use strict';
@@ -4407,7 +4409,7 @@ function mmTick(){   // ① 매칭 화면 (양 팀 카드 · 경과 시간 · �
   const RN={GK:'골키퍼',DF:'수비수',MF:'미드필더',FW:'공격수'},myT=myTeam();
   const rows=[];for(let i=0;i<NF;i++){const pe=slotPeer[i],mine=i===mySlot,rv=!pe&&rsvOf(i);let c;
     if(pe||mine){const q=players[i],h=honorOf(q)||{},pr=mine?null:peerPresence(pe),lv=mine?(()=>{try{return VXE.accLevel().lv;}catch(e){return 0;}})():(pr&&pr.lv|0);
-      c={k:'p',nm:mine?nick:sanitizeName(pr&&pr.nm||q.nm),me:mine,rk:h.rk,rd:h.rd,tt:h.tt|0,lv,av:mine?myAv:(pr&&pr.av),rdy:mine?myRdy:!!(pr&&pr.rdy),rl:i%TS===0?'GK':(q.rl||'')};}
+      c={k:'p',nm:mine?nick:sanitizeName(pr&&pr.nm||q.nm),me:mine,rk:h.rk,rd:h.rd,tt:h.tt|0,ti:window.VXE&&VXE.ttInfo?VXE.ttInfo(h):null,lv,av:mine?myAv:(pr&&pr.av),rdy:mine?myRdy:!!(pr&&pr.rdy),rl:i%TS===0?'GK':(q.rl||'')};}
     else c={k:rv?'rv':'e',rl:i%TS===0?'GK':(players[i].rl||'')};
     rows.push(c);}
   const gTaken=myT>=0&&slotPeer[myT*TS]&&myT*TS!==mySlot;
@@ -4418,7 +4420,7 @@ function mmTick(){   // ① 매칭 화면 (양 팀 카드 · 경과 시간 · �
       if(c.k==='e')return '<div class="mm-c e '+tc+'"><div class="av">'+(pos?fc:'<span class="dots"><i></i><i></i><i></i></span>')+'</div><div class="nm">'+(pos?'AI':'찾는 중…')+'</div><div class="tr">&nbsp;</div>'+rl+'<div class="ps">&nbsp;</div></div>';
       if(c.k==='rv')return '<div class="mm-c e '+tc+'"><div class="av">'+fc+'</div><div class="nm">재접속 대기</div><div class="tr">&nbsp;</div>'+rl+'<div class="ps">&nbsp;</div></div>';
       const tier=net.ranked?(c.rk>=0&&window.VXE?VXE.emblem(c.rk,c.rd,26)+'<span>'+E(VXE.TIERS[c.rk].n)+'</span>':'<span>배치고사</span>'):'<span class="lv">Lv.'+(c.lv||1)+'</span>';
-      return '<div class="mm-c '+tc+(c.me?' me':'')+(pos&&c.rdy?' rdy':'')+'"><div class="av">'+avHTMLg(c.av)+'</div><div class="nm">'+E(c.nm)+'</div><div class="tr">'+tier+'</div>'+rl+(c.tt&&TITLES.on[c.tt]?'<div class="ps tt g'+ttRank({k:'on',tt:c.tt})+'">'+(window.VXE&&VXE.TBADGE&&VXE.TBADGE[c.tt]?'<img src="'+VXE.TBADGE[c.tt]+'" alt="">':'<i>칭호</i>')+E(TITLES.on[c.tt])+'</div>':'<div class="ps">&nbsp;</div>')+(pos&&c.rdy?'<b class="ok">준비</b>':'')+'</div>';};
+      return '<div class="mm-c '+tc+(c.me?' me':'')+(pos&&c.rdy?' rdy':'')+'"><div class="av">'+avHTMLg(c.av)+'</div><div class="nm">'+E(c.nm)+'</div><div class="tr">'+tier+'</div>'+rl+(c.ti?'<div class="ps tt g'+c.ti.g+'"><img src="'+c.ti.img+'" alt="">'+E(c.ti.n)+'</div>':'<div class="ps">&nbsp;</div>')+(pos&&c.rdy?'<b class="ok">준비</b>':'')+'</div>';};
     let h='';for(const t of [0,1]){h+='<div class="mm-tm '+(t?'b':'r')+'">';for(let k=0;k<TS;k++)h+=card(rows[t*TS+k],t);h+='</div>';}
     $('mmCards').innerHTML=h;
     const cur=mySlot>=0?(mySlot%TS===0?'GK':players[mySlot].rl):null;
@@ -4471,7 +4473,7 @@ function myHonor(){
 function honorOf(p){
   if(p.id===mySlot)return Object.assign(myHonor(),{k:'on'});
   if(mode==='online'&&slotPeer[p.id]){const pr=peerPresence(slotPeer[p.id]),h=pr&&pr.hr;
-    if(h&&typeof h==='object')return {k:'on',tr:Math.max(0,Math.min(999,h.tr|0)),tt:Math.max(0,Math.min(TITLES.on.length-1,h.tt|0)),rk:typeof h.rk==='number'?Math.max(-1,Math.min(9,h.rk|0)):-1,rd:typeof h.rd==='number'?Math.max(-1,Math.min(4,h.rd|0)):-1,rp:typeof h.rp==='number'?Math.max(0,Math.min(20000,h.rp|0)):null};
+    if(h&&typeof h==='object')return {k:'on',ttx:typeof h.ttx==='string'?h.ttx.replace(/[<>&"'`]/g,'').slice(0,16):'',tg:Math.max(0,Math.min(6,h.tg|0)),tr:Math.max(0,Math.min(999,h.tr|0)),tt:Math.max(0,Math.min(TITLES.on.length-1,h.tt|0)),rk:typeof h.rk==='number'?Math.max(-1,Math.min(9,h.rk|0)):-1,rd:typeof h.rd==='number'?Math.max(-1,Math.min(4,h.rd|0)):-1,rp:typeof h.rp==='number'?Math.max(0,Math.min(20000,h.rp|0)):null};
     return {k:'on',tr:0,tt:0,rk:-1,rd:-1};}
   return null;   // 봇: 트로피·칭호 없음
 }
@@ -4608,7 +4610,7 @@ function luBuild(team){
     <path d="M${50-12} ${100/ar-1} A12 12 0 0 1 ${50+12} ${100/ar-1}"/><circle cx="50" cy="${13/ar*1.6}" r=".7" fill="rgba(190,240,255,.85)"/></g></svg>`;
   for(const k of cards){
     h+=`<div class="lu-card${k.me?' me':''}${k.pos==='GK'?' gk':''}" style="left:${(k.fx*100).toFixed(1)}%;top:${(k.fz*100).toFixed(1)}%;--d:${(0.45+k.j*0.32).toFixed(2)}s;--kc:${VXH.hex(k.c)}">
-      <div class="lu-in"><em>${k.num}</em>${k.hr&&k.hr.rk>=0&&window.VXE?`<s class="lu-rk" style="--tc:${VXE.TIERS[k.hr.rk].c}">${VXE.TIERS[k.hr.rk].n}${k.hr.rd>=0?' '+VXE.DIV[k.hr.rd]:''}</s>`:''}<small>${k.pos}</small>${k.hr?`<u class="lu-tr">🏆<span>${k.hr.tr}</span></u>`:''}${k.img?`<img src="${k.img}" alt="">`:''}${k.hr&&k.hr.tt?`<i class="lu-tt ${k.hr.k} r${ttRank(k.hr)}">${window.VXE&&VXE.TBADGE?`<img src="${VXE.TBADGE[k.hr.tt]}" alt="">`:''}${TITLES[k.hr.k][k.hr.tt]}</i>`:''}<b>${escapeHtml(k.nm)}</b></div></div>`;
+      <div class="lu-in"><em>${k.num}</em>${k.hr&&k.hr.rk>=0&&window.VXE?`<s class="lu-rk" style="--tc:${VXE.TIERS[k.hr.rk].c}">${VXE.TIERS[k.hr.rk].n}${k.hr.rd>=0?' '+VXE.DIV[k.hr.rd]:''}</s>`:''}<small>${k.pos}</small>${k.hr?`<u class="lu-tr">🏆<span>${k.hr.tr}</span></u>`:''}${k.img?`<img src="${k.img}" alt="">`:''}${(()=>{const ti=k.hr&&window.VXE&&VXE.ttInfo?VXE.ttInfo(k.hr):null;return ti?`<i class="lu-tt ${k.hr.k} r${ti.g}"><img src="${ti.img}" alt="">${escapeHtml(ti.n)}</i>`:'';})()}<b>${escapeHtml(k.nm)}</b></div></div>`;
   }
   h+=`</div></div>`;
   el.innerHTML=h;el.classList.remove('lu-out');void el.offsetWidth;el.classList.add('lu-on');
