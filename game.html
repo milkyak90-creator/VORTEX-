@@ -2581,7 +2581,7 @@ function lobbyReady(dt){
   const list=candidates();let picked=0;
   for(const c of list){const w=c.isMe?myWant:(c.pr&&typeof c.pr.want==='number'?c.pr.want:null);if(w!==null)picked++;}
   lobbyInfo=[picked,list.length];
-  if(picked>0)lobbyT+=dt;
+  if(picked>0||net.ranked)lobbyT+=dt;   // 경쟁전은 들어오자마자 20초 기다림 시작
   if(net.ranked&&list.length<TS*2){   // 경쟁전: 사람을 20초 동안 더 기다렸다가 빈 자리는 AI로
     lobbyInfo.rk=Math.max(0,Math.ceil(RK_WAIT-lobbyT));
     return list.length>0&&lobbyT>RK_WAIT&&(picked===list.length||lobbyT>RK_WAIT+15)&&slotPeer.some(Boolean);}
