@@ -2603,6 +2603,7 @@ function enterLobby(){
 }
 // host: start once everyone here has picked (or 25 s after the first pick)
 function lobbyReady(dt){
+  if(!practice&&!tut&&(mode!=='online'||isHost)&&(lobbyReady.t=(lobbyReady.t||0)+dt)>0.5){lobbyReady.t=0;applyTeamLays();}   // 자리 바뀌면 팀 포메이션 다시
   if(mode==='solo'){lobbyInfo=[myWant!==null?1:0,1];return myWant!==null;}
   const list=candidates();let picked=0;
   for(const c of list){const w=c.isMe?myWant:(c.pr&&typeof c.pr.want==='number'?c.pr.want:null);if(w!==null)picked++;}
@@ -4026,7 +4027,7 @@ function snapshot(){
   return {p:pa,b:[r2(b.x),r2(b.y),r2(b.z),r2(v.x),r2(v.y),r2(v.z)],o:ball.owner?ball.owner.id:-1,
     s:state,kw:koWait?1:0,kt:koTeam,gh:gkHold,h:half,c:Math.round(clockT*10)/10,rs:rsCount,ev:ev,ht:Math.round(time*1000)/1000};
 }
-function snapMeta(){return {lb:lobbyInfo,en:[ENV.ph,ENV.rain],fk:firstKick,sc:score.slice(),sl:slotPeer.slice(),nm:players.map(p=>p.nm),m:matchNo,sx:state==='end'?statPack():undefined};}
+function snapMeta(){return {fl:players.map(p=>[r2(p.bx),r2(p.bz),p.rl]),lb:lobbyInfo,en:[ENV.ph,ENV.rain],fk:firstKick,sc:score.slice(),sl:slotPeer.slice(),nm:players.map(p=>p.nm),m:matchNo,sx:state==='end'?statPack():undefined};}
 function publishHost(){
   if(!net.nr||time-net.lastPub<0.033)return;net.lastPub=time;   // 위치는 1초에 30번 (작게)
   net.nr.presence({st:snapshot()}).catch(()=>{});
@@ -4082,6 +4083,7 @@ function netInterp(){
   const L=B[B.length-1];return {A:L,B:L,u:0,ex:Math.min(0.15,t-L.ht)};   // 스냅샷이 늦으면 최대 0.15초만 앞질러 그림
 }
 function applySnapshot(s,dt){
+  if(s&&Array.isArray(s.fl)&&s.fl.length===NF){for(let i=0;i<NF;i++){const f=s.fl[i],q=players[i];if(q&&Array.isArray(f)&&isFinite(f[0])&&isFinite(f[1])){q.bx=f[0];q.bz=f[1];if(typeof f[2]==='string')q.rl=f[2];}}}   // 팀 포메이션 (호스트가 정함)
   if(!s||!Array.isArray(s.p)||s.p.length<NP*6)return;
   const fresh=s!==net.lastSnap;
   if(fresh){net.lastSnap=s;net.snapT=time;netBufPush(s);
@@ -4261,13 +4263,17 @@ function openPicker(){
   $('picker').classList.remove('hidden');if(mode==='solo'&&state!=='lobby')paused=true;
 }
 function closePicker(){$('picker').classList.add('hidden');if(state==='lobby'&&myWant===null)toast('👕 버튼으로 포지션을 골라야 시작해요',2200);if(mode==='solo'&&$('pauseMenu').classList.contains('hidden'))paused=false;}
+function slotLab(i){   // 팀 포메이션에 맞는 자리 이름 (팀마다 다를 수 있음)
+  const q=players[i],k=i%TS,rl=(q&&q.rl)||POSN[k];if(rl==='GK')return [rl,'골키퍼'];
+  const nm=rl==='DF'?'수비수':rl==='MF'?'미드필더':'공격수',x=q?q.bx:0;return [rl,nm+(x<-3?'(왼)':x>3?'(오른)':'')];}
 function renderPicker(){
+  if(mode!=='online'||isHost)applyTeamLays();
   for(const t of [0,1]){
     let h='';
     for(let k=0;k<TS;k++){
       const i=t*TS+k,pe=slotPeer[i],mine=i===mySlot,pend=myWant===i&&!mine,taken=pe&&!mine&&!pend;
       const who=mine?'나':pend?'이동 중…':pe?escapeHtml(players[i].nm):'AI';
-      h+=`<div class="ps${mine?' mine':''}${taken?' taken':''}" data-slot="${i}"><b class="rb rb-${POSN[k]}">${POSN[k]}</b><span><i>${POSK[k]}</i><small>${who}</small></span></div>`;
+      const SL=slotLab(i);h+=`<div class="ps${mine?' mine':''}${taken?' taken':''}" data-slot="${i}"><b class="rb rb-${SL[0]}">${SL[0]}</b><span><i>${SL[1]}</i><small>${who}</small></span></div>`;
     }
     $('pk'+t).innerHTML=h;
   }
