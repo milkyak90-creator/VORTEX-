@@ -1597,7 +1597,7 @@ async function join(roomName){
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=57"></script>
-<script src="vxecon.js?v=93"></script>
+<script src="vxecon.js?v=94"></script>
 <script>
 (function(){
 'use strict';
@@ -6015,8 +6015,8 @@ CSF.smoke=(o,dt)=>{const b=CS.boost>0;for(const q of o.src){const tm=sideIn(q.sd
     if(Math.random()<(b?0.12:0.03)){const c=teamCol(t);o.s.e(q.p.x+rnd(-1,1),q.p.y+1,q.p.z+rnd(-1,1),tm[0]*rnd(.5,1.5)+rnd(-.5,.5),rnd(1,2.2),tm[1]*rnd(.5,1.5)+rnd(-.5,.5),rnd(3,5),rnd(1.2,2),rnd(5,8),Math.min(1,c.r*1.3+.1),Math.min(1,c.g*1.3+.1),Math.min(1,c.b*1.3+.1),b?0.7:0.45,-0.08,0.35,0.5);}}};
 // ===== 공 꼬리 (세게 찬 공) =====
 const TRC={fire:[0xff5a1a,0xffd23a],ice:[0x7fe6ff,0xffffff],bolt:[0xffe14a,0x38d6ff],galaxy:[0x8a3fd0,0xffffff],rainbow:null};
-const TRRIB={aurora:{w:0.55,T:0.55,c:[[0.2,1,0.6],[0.2,0.8,1],[0.7,0.35,1]]},comet:{w:0.42,T:0.4,c:[[1,1,1],[0.55,0.8,1],[0.2,0.35,1]]},neon:{w:0.26,T:0.38,c:[[1,0.3,0.8],[1,0.3,0.8],[0.2,0.9,1]]},rk3:{w:0.4,T:0.45,c:[[1,1,1],[0.4,0.95,1],[0.1,0.5,0.8]]},rk7:{w:0.5,T:0.5,c:[[1,0.95,0.5],[1,0.45,0.15],[0.7,0.05,0.05]]}};
-const TRPS={rk7:['star',true],snow:['snow',false],sakura:['petal',false],heart:['heart',true],star:['star',true],spark:['spark',true],smoke:['puff',false],comet:['star',true]};
+const TRRIB={dim:{w:0.6,T:0.6,c:[[0.9,1,1],[0,0.9,1],[1,0.24,0.95]]},aurora:{w:0.55,T:0.55,c:[[0.2,1,0.6],[0.2,0.8,1],[0.7,0.35,1]]},comet:{w:0.42,T:0.4,c:[[1,1,1],[0.55,0.8,1],[0.2,0.35,1]]},neon:{w:0.26,T:0.38,c:[[1,0.3,0.8],[1,0.3,0.8],[0.2,0.9,1]]},rk3:{w:0.4,T:0.45,c:[[1,1,1],[0.4,0.95,1],[0.1,0.5,0.8]]},rk7:{w:0.5,T:0.5,c:[[1,0.95,0.5],[1,0.45,0.15],[0.7,0.05,0.05]]}};
+const TRPS={dim:['star',true],rk7:['star',true],snow:['snow',false],sakura:['petal',false],heart:['heart',true],star:['star',true],spark:['spark',true],smoke:['puff',false],comet:['star',true]};
 let trPool=null,trI=0,trHue=0;const trPS={},RB={pts:[],mesh:null,N:40};const _cd=new THREE.Vector3(),_sd=new THREE.Vector3(),_dd=new THREE.Vector3();
 function rbMesh(){const N=RB.N,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*2*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*2*3),3));
   const idx=[];for(let i=0;i<N-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}g.setIndex(idx);
@@ -6031,6 +6031,7 @@ function rbFrame(dt,kind){const R=TRRIB[kind]||RB.last;if(kind&&TRRIB[kind]){RB.
     P[i*6]=p.x+_sd.x*w;P[i*6+1]=p.y+_sd.y*w;P[i*6+2]=p.z+_sd.z*w;P[i*6+3]=p.x-_sd.x*w;P[i*6+4]=p.y-_sd.y*w;P[i*6+5]=p.z-_sd.z*w;
     const c=R.c,s=f*2,j=Math.min(1,s|0),u=s-j,c0=c[j],c1=c[Math.min(2,j+1)];let r=c0[0]+(c1[0]-c0[0])*u,g=c0[1]+(c1[1]-c0[1])*u,bb=c0[2]+(c1[2]-c0[2])*u;
     if(kind==='aurora'){const h=Math.sin(time*6+i*0.4)*0.15;g+=h;bb-=h;}
+    if(kind==='dim'){const h=Math.sin(time*5+i*0.35)*0.25;r+=h;bb-=h*0.5;}
     for(const o of [0,3]){C[i*6+o]=r*fade;C[i*6+o+1]=g*fade;C[i*6+o+2]=bb*fade;}}
   for(let i=n;i<RB.N;i++)for(let k=0;k<6;k++){P[i*6+k]=P[(n-1)*6+k];C[i*6+k]=0;}
   RB.mesh.geometry.attributes.position.needsUpdate=RB.mesh.geometry.attributes.color.needsUpdate=true;}

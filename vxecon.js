@@ -113,6 +113,8 @@ const ITEMS=[   // r: 등급 0 일반 · 1 희귀 · 2 영웅 · 3 전설 / c: �
   {k:'fr:rk9',n:'경쟁전 · 볼텍스 챔피언 테두리',g:'테두리',r:3,ex:'rank',rt:9},
   {k:'nc:rk9',n:'경쟁전 · 볼텍스 챔피언 카드',g:'테두리',r:3,ex:'rank',rt:9},
   {k:'pd:rk6',n:'경쟁전 · 월드클래스 발판',g:'발판',r:3,ex:'rank',rt:6},{k:'pd:rk8',n:'경쟁전 · 마에스트로 발판',g:'발판',r:3,ex:'rank',rt:8},{k:'pd:rk9',n:'경쟁전 · 볼텍스 챔피언 발판',g:'발판',r:3,ex:'rank',rt:9},{k:'pd:gk',n:'그라운드 킹 발판',g:'발판',r:3,ex:'rank',rt:10},
+  {k:'fr:dk',n:'시즌 · 더블 킹 테두리',g:'테두리',r:3,ex:'season'},{k:'nc:dk',n:'시즌 · 더블 킹 이름 카드',g:'테두리',r:3,ex:'season'},
+  {k:'pd:dim',n:'시즌 · 차원 지배자 발판',g:'발판',r:3,ex:'season'},{k:'fr:dim',n:'시즌 · 차원 지배자 테두리',g:'테두리',r:3,ex:'season'},{k:'nc:dim',n:'시즌 · 차원 지배자 이름 카드',g:'테두리',r:3,ex:'season'},{k:'tr:dim',n:'시즌 · 차원 지배자 꼬리',g:'이펙트',r:3,ex:'season'},
   {k:'fr:gold',n:'프로필 테두리 · 골드',g:'테두리',c:800,r:1},
   {k:'pd:neon',n:'캐릭터 발판 · 네온',g:'발판',c:1200,r:1,nw:1},{k:'pd:ice',n:'캐릭터 발판 · 얼음',g:'발판',c:1400,r:1,nw:1},{k:'pd:gold',n:'캐릭터 발판 · 골드',g:'발판',c:2000,r:2,nw:1},{k:'pd:fire',n:'캐릭터 발판 · 불꽃',g:'발판',c:2400,r:2,nw:1},{k:'pd:galaxy',n:'캐릭터 발판 · 은하수',g:'발판',d:350,r:3,nw:1},{k:'pd:rainbow',n:'캐릭터 발판 · 무지개',g:'발판',r:3,ex:'box',nw:1},
   {k:'fr:neon',n:'프로필 테두리 · 네온',g:'테두리',c:1000,r:1},
@@ -145,7 +147,7 @@ function grant(k){k=ALIAS(k);if(owns(k))return false;const o=ownList();o.push(k)
 function buy(k,price){k=ALIAS(k);if(owns(k))return 'own';const it=itemOf(k);if(!it)return 'own';if(it.ex&&!price)return 'ex';
   const w=wallet(),pc=price?price.c|0:(it.d?0:it.c|0),pd=price?price.d|0:(it.d|0);if(w.c<pc||w.d<pd)return pd?'poorD':'poor';
   w.c-=pc;w.d-=pd;S('vx_wallet',w);grant(k);return 'ok';}
-function priceTxt(k){const it=itemOf(k);if(!it)return '';if(it.ex)return it.ex==='box'?'상자 전용':it.ex==='rank'?'경쟁전 보상':'프리미엄 패스 전용';return it.d?'💎 '+it.d:'🪙 '+it.c;}
+function priceTxt(k){const it=itemOf(k);if(!it)return '';if(it.ex)return it.ex==='box'?'상자 전용':it.ex==='rank'?'경쟁전 보상':it.ex==='season'?'시즌 칭호 보상':'프리미엄 패스 전용';return it.d?'💎 '+it.d:'🪙 '+it.c;}
 // 예전엔 무료였던 아이템을 이미 쓰고 있었으면 그냥 가진 걸로 (처음 한 번)
 (function migrate(){if(J('vx_own'))return;const o=[];const L=J('vx_look')||{},St=J('vx_stadium')||{};
   for(const it of ITEMS){const p=it.k.split(':');
@@ -341,17 +343,19 @@ function stAward(v,sid,place,t,pt){const d=stData(),b=sid+'_'+v;if(d.chk[b])retu
   if(cq)push('cq',{r:place});   // 그라운드 킹 횟수 세기용
   {const top=w=>d.got.some(g=>g.k==='sn'&&g.s===sid&&g.v===w&&(g.r|0)>0&&(g.r|0)<=500);   // 같은 시즌 여러 모드 500위 안 → 묶음 칭호
    const cb=(k,ok)=>{if(!ok)return;const id=k+':'+sid;if(!d.got.some(g=>g.id===id)){const g={id,k,s:sid,v:'',n};d.got.push(g);add.push(g);}};
-   const t3=top('tp3')&&top('fp3'),t5=top('tp')&&top('fp');cb('b3',t3);cb('b5',t5);cb('ar',t3&&t5);}
+   const t3=top('tp3')&&top('fp3'),t5=top('tp')&&top('fp');cb('b3',t3);cb('b5',t5);cb('ar',t3&&t5);
+   const gi=L=>L.forEach(k=>{if(!owns(k))grant(k);});if(t3||t5)gi(SRW.dk);if(t3&&t5)gi(SRW.dim);}   // 묶음 칭호 → 전용 꾸미기
   d.got=d.got.slice(-60);S('vx_stt',d);if(add.length)changed();return add.map(stOne).filter(Boolean);}
+const SRW={dk:['fr:dk','nc:dk'],dim:['pd:dim','fr:dim','nc:dim','tr:dim']};   // 묶음 칭호 보상
 function stOne(g){const S2='S'+(g.n|0)+' '+(STS[g.v]||'')+' ';
   if(g.k==='sn'){const t=g.t|0,tn=g.cq?'그라운드 킹':(g.pt?tierName(g.pt|0):TIERS[t].n),r=g.r|0,
       gr=g.cq?6:(r>0&&r<=100)?5:t>=8?4:t>=6?3:t>=4?2:1;
     return {id:g.id,n:S2+tn+(r?' '+r+'위':''),g:gr,d:seasonName(g.s)+' '+STV[g.v]+' · '+tn+(r?' · 순위 '+r+'위':''),s:g.s};}
   if(g.k==='rk')return {id:g.id,n:S2+(g.r|0)+'위',g:5,d:seasonName(g.s)+' '+STV[g.v]+' 순위표 '+(g.r|0)+'위',s:g.s};
   if(g.k==='cq')return null;
-  if(g.k==='b3')return {id:g.id,n:'S'+(g.n|0)+' 3대3 더블 킹',g:6,p:1,d:seasonName(g.s)+' 3대3 1인칭 · 3인칭 모두 500위 안',s:g.s};
-  if(g.k==='b5')return {id:g.id,n:'S'+(g.n|0)+' 5대5 더블 킹',g:6,p:1,d:seasonName(g.s)+' 5대5 1인칭 · 3인칭 모두 500위 안',s:g.s};
-  if(g.k==='ar')return {id:g.id,n:'S'+(g.n|0)+' 차원 지배자',g:7,p:2,d:seasonName(g.s)+' 5대5 · 3대3 1인칭 · 3인칭 네 모드 모두 500위 안',s:g.s};
+  if(g.k==='b3')return {id:g.id,n:'S'+(g.n|0)+' 3대3 더블 킹',g:6,p:1,d:seasonName(g.s)+' 3대3 1인칭 · 3인칭 모두 500위 안',rw:'더블 킹 테두리 · 이름 카드',s:g.s};
+  if(g.k==='b5')return {id:g.id,n:'S'+(g.n|0)+' 5대5 더블 킹',g:6,p:1,d:seasonName(g.s)+' 5대5 1인칭 · 3인칭 모두 500위 안',rw:'더블 킹 테두리 · 이름 카드',s:g.s};
+  if(g.k==='ar')return {id:g.id,n:'S'+(g.n|0)+' 차원 지배자',g:7,p:2,d:seasonName(g.s)+' 5대5 · 3대3 1인칭 · 3인칭 네 모드 모두 500위 안',rw:'차원 지배자 발판 · 테두리 · 이름 카드 · 공 꼬리',s:g.s};
   if(g.k==='cq0')return {id:g.id,n:S2+'그라운드 킹',g:6,d:seasonName(g.s)+' '+STV[g.v]+' 그라운드 킹 (500위 안 · 월드클래스 이상)',s:g.s};
   if(g.k==='tr')return {id:g.id,n:S2+TIERS[g.t|0].n,g:(g.t|0)>=9?4:3,d:seasonName(g.s)+' '+STV[g.v]+' '+TIERS[g.t|0].n+' 달성',s:g.s};
   return null;}
@@ -428,7 +432,7 @@ function lvClaim(){const L=accLevel().lv;let A=J('vx_lvrw');if(!A||typeof A.g!==
 /* ---------- 볼텍스 상자 (뽑기) · 확률은 화면에 그대로 공개 ---------- */
 const BOX={dia:{n:'볼텍스 상자',d:120,p:[40,35,18,7],pity:30},coin:{n:'코인 상자',c:1200,p:[60,30,9,1]}},BOXREF=[100,300,800,2000];   // 볼텍스 상자: 30번 안에 전설 보장 · 전설이 나오면 50%는 상자 전용
 function boxPity(){const P=J('vx_boxp')||{};return Math.max(0,BOX.dia.pity-(P.dia|0));}
-function boxPool(r){return ITEMS.filter(x=>(x.r|0)===r&&x.ex!=='pass'&&x.ex!=='rank');}
+function boxPool(r){return ITEMS.filter(x=>(x.r|0)===r&&x.ex!=='pass'&&x.ex!=='rank'&&x.ex!=='season');}
 function boxOpen(kind,n){const B=BOX[kind];if(!B)return null;n=n===10?10:1;const w=wallet(),cost=FREE?{c:0,d:0}:{c:(B.c|0)*n,d:(B.d|0)*(n===10?9:1)};
   if(w.c<cost.c||w.d<cost.d)return {err:cost.d?'poorD':'poor'};w.c-=cost.c;w.d-=cost.d;S('vx_wallet',w);
   const out=[];let best=0;
