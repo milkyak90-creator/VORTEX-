@@ -5398,7 +5398,7 @@ function replayStep(dt){
   replayRecord();hlCapture();
   if(R.on&&state!=='goal'&&!(HLP.on&&state==='end')){replayEnd();return;}
   if(!R.on&&state==='goal'&&celeb&&R.done!==celeb){
-    const rs=celeb.sc?(celeb.t1!==undefined?celeb.t1+3.0:1e9):celeb.t0+2.5;
+    const rs=celeb.sc?(celeb.t1!==undefined?celeb.t1+4.8:1e9):celeb.t0+3.5;   // 세리머니 · 동료 환호를 충분히 보여 준 뒤 리플레이
     if(time>=rs){
       R.done=celeb;
       const g=celeb.t0,clip=R.buf.filter(f=>f.t>=g-4.5&&f.t<=g+0.9);
