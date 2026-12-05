@@ -316,6 +316,18 @@ function titleBest(c){const e=titlesEarned(c);for(let i=e.length-1;i>0;i--)if(e[
 function titleSel(v){   // -1 = 자동(가장 높은 것) · 0 = 안 달기 · 1~ = 고른 칭호 · 'rk:…' 같은 글자 = 시즌 칭호
   if(v!==undefined){S('vx_title',{sel:typeof v==='string'&&!/^-?\d+$/.test(v)?v:v|0});changed();}
   const t=J('vx_title');return t&&(typeof t.sel==='number'||typeof t.sel==='string')?t.sel:-1;}
+/* ---------- 그라운드 킹: 월드클래스 이상 + 이번 시즌 순위표 500위 안 (실시간 순위로 바뀌는 최상위 티어) ---------- */
+const GK={n:'그라운드 킹',c:'#ff5a3a',c2:'#ffd23a',top:500,min:6};
+function gkSet(v,place,pt){const d=J('vx_gk')||{};d[v]={p:place|0,pt:pt|0,s:season(),at:Date.now()};S('vx_gk',d);}
+function gkPlace(v){const d=(J('vx_gk')||{})[v];return d&&d.s===season()?d.p|0:0;}
+function gkOn(v){const R=rank(v);if(placing(R)||R.tier<GK.min)return false;const p=gkPlace(v);return p>0&&p<=GK.top;}
+function gkEmblem(sz){sz=sz||60;const id='gk'+Math.random().toString(36).slice(2,7);
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+sz+'" height="'+sz+'" viewBox="0 0 120 120"><defs><linearGradient id="'+id+'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffd23a"/><stop offset="1" stop-color="#b8740a"/></linearGradient><linearGradient id="'+id+'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a4a"/><stop offset="1" stop-color="#7a0a0a"/></linearGradient><radialGradient id="'+id+'c" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,120,60,.55)"/><stop offset="1" stop-color="rgba(255,120,60,0)"/></radialGradient></defs>'
+   +'<circle cx="60" cy="62" r="58" fill="url(#'+id+'c)"/>'
+   +'<path d="M14 40l14 6 8-18 12 14 12-22 12 22 12-14 8 18 14-6-8 34H22z" fill="url(#'+id+'a)" stroke="#5a2a00" stroke-width="3" stroke-linejoin="round"/>'
+   +'<path d="M24 70h72l-6 36q-30 12-60 0z" fill="url(#'+id+'b)" stroke="#5a2a00" stroke-width="3" stroke-linejoin="round"/>'
+   +'<path d="M60 76l5 10 11 1-8 7 3 11-11-6-11 6 3-11-8-7 11-1z" fill="url(#'+id+'a)" stroke="#5a2a00" stroke-width="2" stroke-linejoin="round"/>'
+   +'<circle cx="60" cy="26" r="5" fill="#ff3b3b" stroke="#5a2a00" stroke-width="2"/><circle cx="36" cy="31" r="4" fill="#5fb4ff" stroke="#5a2a00" stroke-width="2"/><circle cx="84" cy="31" r="4" fill="#5fb4ff" stroke="#5a2a00" stroke-width="2"/></svg>';}
 /* ---------- 시즌 칭호 (모배처럼): 시즌이 끝나면 지난 시즌 순위표 결과로 받음 ----------
    · 순위 칭호 'S2 12위' : 순위표 100위 안
    · 그라운드 킹 'S2 그라운드 킹'  : 500위 안 + 월드클래스 이상
@@ -349,7 +361,7 @@ function honor(v){   // 라인업 카드용: 트로피(온라인 MVP + 시즌 �
   const c=J('vx_career')||{},e=titlesEarned(c),sel=titleSel();
   let tt=sel===-1?titleBest(c):(typeof sel==='number'&&sel>0&&e[sel]?sel:0),ttx='',tg=0;
   {const L=stList(),x=typeof sel==='string'?L.find(q=>q.id===sel):sel===-1?L[0]:null;if(x){tt=0;ttx=x.n;tg=x.g;}}   // 시즌 칭호 (자동이면 가장 높은 것)
-  const R=rank(v),on=(R.n>0||R.pt>0)&&!placing(R);return {ttx,tg,tr:Math.min(999,(c.omvp|0)+seasonTrophies()),tt,rk:on?R.tier:-1,rd:on?divOf(R.pt|0):-1,rp:R.pt|0,pl:placing(R)?1:0};}   // 배치고사 중엔 티어 대신 '배치고사'
+  const R=rank(v),on=(R.n>0||R.pt>0)&&!placing(R);return {gk:on&&gkOn(v)?1:0,ttx,tg,tr:Math.min(999,(c.omvp|0)+seasonTrophies()),tt,rk:on?R.tier:-1,rd:on?divOf(R.pt|0):-1,rp:R.pt|0,pl:placing(R)?1:0};}   // 배치고사 중엔 티어 대신 '배치고사'
 
 /* ---------- 경기 보상 ---------- */
 function matchReward(st){   // st {res, g, a, mvp, online, ranked}
@@ -452,6 +464,6 @@ document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(
 addEventListener('pointerdown',function warm(){removeEventListener('pointerdown',warm,true);sctx();for(const n in SFXD)sload(n);},true);
 
 window.VXE={rankDodge,badWord,cleanWord,monthLeft,seasonName,placeAvg,placeScore,RKS:['tp','fp','tp3','fp3'],rkTier:v=>tierOf(rank(v).pt|0),rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,celebSet,celebToggle,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
-  ATT,att,claimAtt,TIERS,DIV,tierOf,divOf,tierName,nextGoal,pointsFor,pointsVs,expectWin,emblem,daysLeft,claimSeason,rank,rankRecord,seasonTrophies,TITLES,TGRADE,TGN,TCOL,ttG,season,seasonNo,stCheck,stAward,stList,stBadge,ttInfo,TCOND,titlesEarned,titleBest,titleSel,honor,
+  ATT,att,claimAtt,TIERS,DIV,tierOf,divOf,tierName,nextGoal,pointsFor,pointsVs,expectWin,emblem,daysLeft,claimSeason,rank,rankRecord,seasonTrophies,TITLES,TGRADE,TGN,TCOL,ttG,season,seasonNo,GK,gkSet,gkPlace,gkOn,gkEmblem,stCheck,stAward,stList,stBadge,ttInfo,TCOND,titlesEarned,titleBest,titleSel,honor,
   matchReward,badge,TBADGE,pass,passAdd,passClaim,passRw,passRwP,passClaimP,passPremium,PASS_PREM,BOX,BOXREF,boxOpen,deals,buyDeal,PACKS,buyPack,packBought,sets,buySet,FREE,itemOf,grant,priceTxt,DPRICE,EMOS,emoOwned,cos,accLevel,histAdd,hist,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title','vx_pass','vx_hist','vx_avatar','vx_club','vx_cos','vx_packs']};
 })();

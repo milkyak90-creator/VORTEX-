@@ -195,6 +195,8 @@ img.ttb{width:24px;height:24px;vertical-align:middle;margin:-4px 4px -2px 0}
 .tgr.me{box-shadow:inset 0 0 0 2px var(--or2);background:rgba(255,122,26,.12)}
 .tgr .te svg{display:block;width:46px;height:46px}.tgr .tn{display:flex;flex-direction:column}.tgr .tn b{font-size:17px}.tgr .tn i{font-style:normal;font-size:11px;font-weight:900;color:#1a0d00;background:var(--or2);border-radius:6px;padding:0 6px;width:max-content}.tgr .tn small{font-size:11px;color:#8fa3c8}
 .tgr .tp{font:700 16px 'Oswald','Noto Sans KR',sans-serif;color:#fff;white-space:nowrap}.tgr .tw{display:flex;flex-direction:column;font-size:12px;font-weight:800;text-align:right}.tgr .tw em{font-style:normal}.tgr .tr2{font-size:12px;color:#ffd23a;font-weight:800;white-space:nowrap}
+.gkTx{background:linear-gradient(90deg,#ff3b3b,#ffd23a,#fff6c8,#ffd23a,#ff3b3b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:ttgR 1.8s linear infinite;font-weight:900}
+.tgr.gk{background:linear-gradient(90deg,rgba(255,59,59,.18),rgba(255,210,58,.12));box-shadow:inset 0 0 0 1.5px rgba(255,210,58,.55)}
 #setOv{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(2,6,16,.72)}
 .setBx{width:min(420px,86vw);padding:18px 18px 14px;border-radius:18px;background:linear-gradient(#17315a,#0f1d3a);box-shadow:0 0 0 2px rgba(120,160,255,.25) inset,0 10px 40px rgba(0,0,0,.6)}
 .setBx h3{margin:0 0 12px;font-size:22px;color:#fff;text-align:center}
@@ -633,7 +635,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=74"></script>
+<script src="vxecon.js?v=75"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=64"></script>
 <script>
@@ -719,7 +721,7 @@ function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
-  ifr.src='game.html?v=93';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
+  ifr.src='game.html?v=94';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
   wakeOn();
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||!ifr||e.source!==ifr.contentWindow)return;if(e.data&&e.data.starLobby)closeGame();});
@@ -1714,7 +1716,7 @@ async function sendReq(n){if(busy)return;const m=$('frMsg')||{};busy=true;
 function profData(){let c={};try{c=JSON.parse(localStorage.getItem('vx_career')||'{}')||{};}catch(e){}
   let av=null;try{av=JSON.parse(localStorage.getItem('vx_avatar')||'null');}catch(e){}
   if(!av||av.t==='me'){const f=window.vxFace&&vxFace();av=f?{t:'img',d:f}:{t:'me'};}
-  const rk={};for(const k of VXE.RKS){const R=VXE.rank(k);rk[k]={pt:R.pt|0,best:R.best|0,pl:VXE.placing(R)?(R.pl|0):-1,n:R.n|0,w:R.w|0};}
+  const rk={};for(const k of VXE.RKS){const R=VXE.rank(k);rk[k]={gk:VXE.gkOn(k)?1:0,pt:R.pt|0,best:R.best|0,pl:VXE.placing(R)?(R.pl|0):-1,n:R.n|0,w:R.w|0};}
   let C=null;try{C=JSON.parse(localStorage.getItem('vx_club')||'null');}catch(e){}const hn=VXE.honor('tp');
   return {nick:myNick(),lv:VXE.accLevel().lv,tt:hn.tt|0,ttx:hn.ttx||'',tg:hn.tg|0,tro:hn.tr|0,av,lk:typeof look==='object'?look:null,rk,
     rec:{n:c.n|0,w:c.w|0,d:c.d|0,l:c.l|0,g:c.g|0,a:c.a|0,mvp:c.mvp|0,rs:+c.rs||0,on:c.on|0,ow:c.ow|0},club:C&&C.id?{nm:C.nm,em:C.em|0,c:C.c|0}:null};}
@@ -1739,7 +1741,7 @@ async function pfShow(uid,nick,pre){let el=$('pfPop');if(!el){el=document.create
     for(const k of ['tp','fp','tp3','fp3']){const x=d.rk&&d.rk[k];
       if(!x||(!(x.n|0)&&!(x.pt|0)))h+='<div class="tc"><small>'+RKN[k]+'</small><div style="height:54px;display:flex;align-items:center;justify-content:center;color:#5b6b8f;font-size:12px">기록 없음</div></div>';
       else if((x.pl|0)>=0)h+='<div class="tc"><small>'+RKN[k]+'</small><div style="height:54px;display:flex;align-items:center;justify-content:center;font:900 22px Oswald,sans-serif;color:#ffd23a">'+(x.pl|0)+'/'+VXE.PLN+'</div><b>배치고사</b></div>';
-      else{const pt=x.pt|0;h+='<div class="tc"><small>'+RKN[k]+'</small>'+VXE.emblem(VXE.tierOf(pt),VXE.divOf(pt),54)+'<b>'+VXE.tierName(pt)+'</b><i>'+pt+'점'+(x.n?' · '+Math.round((x.w|0)/x.n*100)+'%':'')+'</i></div>';}}
+      else{const pt=x.pt|0;h+='<div class="tc"><small>'+RKN[k]+'</small>'+(x.gk?VXE.gkEmblem(54)+'<b class="gkTx">그라운드 킹</b>':VXE.emblem(VXE.tierOf(pt),VXE.divOf(pt),54)+'<b>'+VXE.tierName(pt)+'</b>')+'<i>'+pt+'점'+(x.n?' · '+Math.round((x.w|0)/x.n*100)+'%':'')+'</i></div>';}}
     const n=r.n|0;h+='</div><div class="sec">경기 기록</div><div class="stats">'
       +[['경기',n],['승률',n?Math.round((r.w|0)/n*100)+'%':'-'],['골',r.g|0],['도움',r.a|0],['MVP',r.mvp|0],['평균 평점',n&&r.rs?(r.rs/n).toFixed(1):'-']].map(x=>'<div class="sb"><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join('')+'</div>';}
   h+='<div class="btns">';
@@ -1791,10 +1793,15 @@ function rankPush(v){clearTimeout(rkPushT[v]);rkPushT[v]=setTimeout(async()=>{
   if(!window.VXN||!VXN.ok())return;let u=null;try{u=await VXN.ready();}catch(e){return;}const R=VXE.rank(v);if(!R.n)return;
   const sig=R.s+'/'+(R.pt|0)+'/'+(R.n|0)+'/'+u.id;if(localStorage.getItem('vx_rkpush_'+v)===sig)return;   // 바뀐 게 없으면 안 올림
   const nm=(($('nm').textContent||'')+'').replace(/\s+/g,' ').trim().slice(0,10)||'PLAYER';
-  try{await VXN.rankPush(R.s+'_'+v,{nm,pt:R.pt|0,t:R.tier,d:VXE.divOf(R.pt|0),n:R.n|0,w:R.w|0});localStorage.setItem('vx_rkpush_'+v,sig);}
+  try{await VXN.rankPush(R.s+'_'+v,{nm,pt:R.pt|0,t:R.tier,d:VXE.divOf(R.pt|0),n:R.n|0,w:R.w|0});localStorage.setItem('vx_rkpush_'+v,sig);gkRefresh(v);}
   catch(e){console.warn('순위 올리기 실패',e&&e.code||e);}},1500);}
 addEventListener('storage',e=>{const k={vx_rank:'tp',vx_rank_fp:'fp',vx_rank_3:'tp3',vx_rank_fp_3:'fp3'}[e.key];if(k)rankPush(k);});
 setTimeout(()=>{['tp','fp','tp3','fp3'].forEach(rankPush);},5000);
+/* 그라운드 킹: 지금 시즌 순위표에서 내 순위 확인 (월드클래스 이상일 때만 의미 있음) */
+async function gkRefresh(v){const R=VXE.rank(v);if(!R.n||VXE.placing(R)||!window.VXN||!VXN.ok())return;try{await VXN.ready();const p=(await VXN.rankAbove(R.s+'_'+v,R.pt|0))+1;const was=VXE.gkOn(v);VXE.gkSet(v,p,R.pt|0);const now=VXE.gkOn(v);
+  if(now!==was){try{rkCardRender();}catch(e){}try{if($('rankV').style.display!=='none'&&$('rankV').style.display!=='')renderRank();}catch(e){}if(now)toast('그라운드 킹 달성! 순위 '+p+'위',3000);}}catch(e){}}
+function rkRender(){}
+setTimeout(()=>{['tp','fp','tp3','fp3'].forEach(gkRefresh);},9000);
 /* 시즌 칭호: 지난 시즌 순위표에서 내 순위를 확인해 칭호 받기 (시즌이 바뀐 뒤 한 번) */
 async function stCheckRun(){try{const L=VXE.stCheck();if(!L.length||!window.VXN||!VXN.ok())return;await VXN.ready();const got=[];
   for(const x of L){let place=0;try{place=(await VXN.rankAbove(x.board,x.pt))+1;}catch(e){continue;}got.push(...VXE.stAward(x.v,x.s,place,x.t));}
@@ -1826,13 +1833,14 @@ async function renderBoard(v,R){
     let C=lbCache[key];
     if(!C||Date.now()-C.at>30000){const list=await VXN.rankTop(key,100);C=lbCache[key]={at:Date.now(),list};}
     if(rkTab!=='lb'||(rkV||view)!==v)return;
-    const row=(no,x,me)=>{const T=VXE.TIERS[Math.max(0,Math.min(9,x.t|0))];return '<div class="lbr'+(me?' me':'')+'"><span class="no'+(no<=3&&no>0?' m'+no:'')+'">'+(no>0?no:'-')+'</span>'+VXE.emblem(x.t|0,typeof x.d==='number'?x.d:-1,34)+'<span class="nm">'+String(x.nm||'PLAYER').replace(/[<>&"]/g,'')+'</span><span class="tn" style="color:'+T.c+'">'+VXE.tierName(x.pt|0)+'</span><span class="pp">'+fmtN(x.pt|0)+'</span></div>';};
+    const row=(no,x,me)=>{const T=VXE.TIERS[Math.max(0,Math.min(9,x.t|0))],gk=no>0&&no<=VXE.GK.top&&(x.t|0)>=VXE.GK.min;return '<div class="lbr'+(me?' me':'')+'"><span class="no'+(no<=3&&no>0?' m'+no:'')+'">'+(no>0?no:'-')+'</span>'+(gk?VXE.gkEmblem(34):VXE.emblem(x.t|0,typeof x.d==='number'?x.d:-1,34))+'<span class="nm">'+String(x.nm||'PLAYER').replace(/[<>&"]/g,'')+'</span>'+(gk?'<span class="tn gkTx">그라운드 킹</span>':'<span class="tn" style="color:'+T.c+'">'+VXE.tierName(x.pt|0)+'</span>')+'<span class="pp">'+fmtN(x.pt|0)+'</span></div>';};
     let h=rkTabsHTMLv();
     if(!C.list.length)h+='<div class="lbmsg">아직 이번 시즌 순위가 없어요<br>경쟁전을 한 판 하면 순위에 올라가요</div>';
     C.list.forEach((x,i)=>{h+=row(i+1,x,x.id===u.id);});
     let myNo=C.list.findIndex(x=>x.id===u.id)+1;
     if(R.n){
       if(!myNo){try{myNo=(await VXN.rankAbove(key,R.pt|0))+1;}catch(e){myNo=0;}}
+      if(myNo>0)VXE.gkSet(v,myNo,R.pt|0);
       h+='<div id="lbMe">'+row(myNo,{nm:$('nm').textContent,pt:R.pt|0,t:R.tier,d:VXE.divOf(R.pt|0)},true).replace('<span class="no">-</span>','<span class="no" style="font-size:13px">100+</span>')+'</div>';
     }else h+='<div class="lbmsg" style="padding:12px">경쟁전을 한 판 하면 내 순위가 나와요</div>';
     h+='<p class="hist" style="margin-top:8px">'+VXE.seasonName(R.s)+' · '+vname(v.replace('3',''))+' '+(/3$/.test(v)?'3대3':'5대5')+' 순위 · 30초마다 새로고침</p>';
@@ -1847,11 +1855,14 @@ function renderRank(){
     +'<div class="nx"><span>'+(N?fmtN(N.from)+'':'')+'</span><span>'+(N?N.name+'까지 '+N.need+'점':'최고 티어 달성!')+'</span><span>'+(N?fmtN(N.to):'')+'</span></div>'
     +(VXE.promo(v)?'<div class="promo">🔥 승급전! '+VXE.promo(v).name+'까지 '+VXE.promo(v).need+'점 · 올라가면 보너스 🪙 '+fmtN(VXE.promo(v).bonus)+'</div>':'')
     +'<div class="ss">'+VXE.seasonName(R.s)+' · '+VXE.daysLeft()+'일 남음</div>';
+  if(!VXE.placing(R)&&VXE.gkOn(v))$('rkL').innerHTML='<div class="emw">'+VXE.gkEmblem(200)+'</div><h2 class="gkTx">그라운드 킹</h2><div class="pt">'+fmtN(pt)+' 점 · '+VXE.gkPlace(v)+'위</div><div class="nx" style="justify-content:center"><span>'+VXE.tierName(pt)+' · 순위표 500위 안이면 그라운드 킹이에요</span></div><div class="ss">'+VXE.seasonName(R.s)+' · '+VXE.daysLeft()+'일 남음</div>';
+  if(!VXE.placing(R)&&R.n&&!rkRender.gk){rkRender.gk=1;gkRefresh(v).then(()=>{rkRender.gk=0;}).catch(()=>{rkRender.gk=0;});}
   if(VXE.placing(R))$('rkL').innerHTML='<div class="emw" style="height:200px;display:flex;align-items:center;justify-content:center;font:900 64px Oswald,sans-serif;color:#ffd23a">'+(R.pl|0)+' / '+VXE.PLN+'</div><h2 style="color:#ffd23a">배치고사</h2><div style="display:flex;justify-content:center;margin:8px 0" id="rkPd">'+rkDots(R)+'</div><div class="ss" style="line-height:1.5">'+VXE.PLN+'판의 <b>실력</b>(경기 평점이 가장 크게 · 승패·MVP 조금)으로 시작 티어가 정해져요<br>평균 평점 7이면 루키 · 9면 세미프로 정도에서 시작 + 지난 시즌 점수 절반'+((R.pl|0)>0?'<br>지금까지 평균 평점 <b style="color:#ffd23a">'+VXE.placeAvg(R)+'</b>':'')+'</div><div class="ss">'+VXE.seasonName(R.s)+' · '+VXE.daysLeft()+'일 남음</div>';
   requestAnimationFrame(()=>{const b=document.querySelector('#rkL .rkbar i');if(b)b.style.width=Math.round((N?N.frac:1)*100)+'%';});
   const wr=R.n?Math.round(R.w/R.n*100):0,best=VXE.TIERS[R.best|0];
   if(rkTab==='lb'){renderBoard(v,R);return;}
   if(rkTab==='tier'){let h=rkTabsHTML()+'<div class="tgl">';   // 티어 종류 · 몇 점부터 · 이기면/지면
+    h+='<div class="tgr gk'+(VXE.gkOn(v)?' me':'')+'"><span class="te">'+VXE.gkEmblem(46)+'</span><span class="tn"><b class="gkTx">그라운드 킹</b>'+(VXE.gkOn(v)?'<i>지금 여기</i>':'')+'<small>순위로 정해지는 최고 티어</small></span><span class="tp" style="font-size:13px;white-space:normal;text-align:right">월드클래스 이상<br>+ 순위 500위 안</span><span class="tw"><em style="color:#9db3de">점수는</em><em style="color:#9db3de">원래 티어</em></span><span class="tr2">시즌 칭호<br>그라운드 킹</span></div>';
     for(let i=VXE.TIERS.length-1;i>=0;i--){const T=VXE.TIERS[i],nx=VXE.TIERS[i+1],me=i===t,P=VXE.pointsFor(T.p);
       h+='<div class="tgr'+(me?' me':'')+'"><span class="te">'+VXE.emblem(i,i>=6?-1:4,46)+'</span><span class="tn"><b style="color:'+T.c+'">'+T.n+'</b>'+(me?'<i>지금 여기</i>':'')+'<small>'+(i>=6?'단계 없음 · 점수로 경쟁':'V → I · 100점마다 한 단계')+'</small></span>'
         +'<span class="tp">'+fmtN(T.p)+'점'+(nx?' ~ '+fmtN(nx.p-1)+'점':' 이상')+'</span><span class="tw"><em style="color:#3fd97a">승 +'+P.w+'</em><em style="color:#ff7a7a">패 −'+P.l+'</em></span><span class="tr2">시즌 보상<br>'+fmtN(T.rw)+' 코인</span></div>';}
@@ -1878,7 +1889,8 @@ function rkCardRender(){const el=$('rkCard');if(!el)return;const v=rkv(),R=VXE.r
   if(VXE.placing(R)){$('rkEm').innerHTML='<div style="font:900 30px Oswald,sans-serif;color:#ffd23a;text-align:center;line-height:1">'+(R.pl|0)+'/'+VXE.PLN+'<br><span style="font-size:13px">배치</span></div>';$('rkT').textContent='배치고사 '+(R.pl|0)+' / '+VXE.PLN;$('rkMid').innerHTML=rkDots(R);$('rkS').textContent=VXE.PLN+'판 하면 시작 티어가 정해져요';}
   else{$('rkEm').innerHTML=VXE.emblem(t,VXE.divOf(pt),84);$('rkT').innerHTML='<span style="color:'+T.c+'">'+VXE.tierName(pt)+'</span> <small style="display:inline;color:#fff;font-size:14px;letter-spacing:0">'+fmtN(pt)+'점</small>';
     $('rkMid').innerHTML='<span class="bar"><i style="width:'+Math.round((N?N.frac:1)*100)+'%;background:linear-gradient(90deg,'+T.c2+','+T.c+')"></i></span>';
-    const pm=VXE.promo(v);$('rkS').textContent=pm?'승급전! '+pm.name+'까지 '+pm.need+'점':N?N.name+'까지 '+N.need+'점':'최고 티어!';}
+    const pm=VXE.promo(v);$('rkS').textContent=pm?'승급전! '+pm.name+'까지 '+pm.need+'점':N?N.name+'까지 '+N.need+'점':'최고 티어!';
+    if(VXE.gkOn(v)){$('rkEm').innerHTML=VXE.gkEmblem(84);$('rkT').innerHTML='<span class="gkTx">그라운드 킹</span> <small style="display:inline;color:#fff;font-size:14px;letter-spacing:0">'+fmtN(pt)+'점</small>';$('rkS').textContent='순위 '+VXE.gkPlace(v)+'위 · 500위 안을 지켜요';}}
   const go=$('rkStart');go.classList.toggle('lock',!G.ok);
   if(!G.ok&&G.why==='ban'){const m=Math.ceil(G.ms/1000);go.innerHTML='탈주 벌점<br>'+Math.floor(m/60)+':'+String(m%60).padStart(2,'0');}
   else if(!G.ok&&G.why==='lv'){go.innerHTML='레벨 '+G.need+'<br>부터';}else go.innerHTML='경쟁전<br>하기';
