@@ -85,15 +85,16 @@ const VXN={
     for(const x of (c.getChannels?c.getChannels():[]))if(x.topic==='realtime:'+topic){try{await c.removeChannel(x);}catch(e){}}
     const ch=c.channel(topic,{config:{presence:{key:u.id}}});
     const pre=o.v==='fp'?'rkf-':'rk-',id=Math.random().toString(36).slice(2,7).replace(/[^a-z0-9]/g,'x').padEnd(5,'x');
-    const mine={tier:o.tier|0,room:pre+id+'-random',t0:Date.now()};
+    const ts=Array.isArray(o.tiers)&&o.tiers.length?o.tiers.map(t=>t|0):[o.tier|0];   // 파티면 파티원 모두의 티어
+    const mine={tier:o.tier|0,ts,room:pre+id+'-random',t0:Date.now()};
     await new Promise((res,rej)=>{const t=setTimeout(()=>rej({code:'timeout'}),10000);
       ch.subscribe(st=>{if(st==='SUBSCRIBED'){clearTimeout(t);res();}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(t);rej({code:'realtime',msg:st});}});});
     try{await ch.track(mine);}catch(e){}   // 먼저 내 자리를 올리고
     await new Promise(r=>setTimeout(r,1200));   // 기다리는 사람 목록이 도착할 시간
     const R=o.range==null?1:o.range;let best=null;const st=ch.presenceState()||{},rt={};
-    for(const k in st){const a=st[k],p=a&&a[a.length-1];if(p&&typeof p.room==='string')(rt[p.room]=rt[p.room]||[]).push(p.tier|0);}   // 방마다 들어간 사람들 티어
+    for(const k in st){const a=st[k],p=a&&a[a.length-1];if(p&&typeof p.room==='string')(rt[p.room]=rt[p.room]||[]).push(...(Array.isArray(p.ts)?p.ts.map(t=>t|0):[p.tier|0]));}   // 방마다 들어간 사람들 티어
     for(const k in st){if(k===u.id)continue;const a=st[k],p=a&&a[a.length-1];if(!p||typeof p.room!=='string')continue;
-      if((rt[p.room]||[p.tier|0]).some(t=>Math.abs(t-mine.tier)>R))continue;if(Date.now()-(+p.t0||0)>10*60000)continue;
+      if((rt[p.room]||[p.tier|0]).some(t=>ts.some(m=>Math.abs(t-m)>R)))continue;   // 방 안 모든 사람이 우리 모두와 ±R 안if(Date.now()-(+p.t0||0)>10*60000)continue;
       if(+p.t0>mine.t0||(+p.t0===mine.t0&&k>u.id))continue;   // 나보다 먼저 기다린 사람만
       if(!best||(+p.t0)<(+best.t0))best=p;}
     const room=best?best.room:mine.room;

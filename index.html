@@ -359,6 +359,8 @@ img.ttb{width:24px;height:24px;vertical-align:middle;margin:-4px 4px -2px 0}
 /* 전체 화면들 */
 #frL{left:36px;top:86px;width:360px;height:430px;overflow:auto;padding:14px 18px;background:linear-gradient(#17315a,#0f1d3a);text-align:center}
 #frR{left:412px;top:86px;width:722px;height:430px;padding:14px 18px;background:linear-gradient(#17315a,#0f1d3a);overflow:auto}
+#ptyBar{position:absolute;left:606px;top:104px;width:168px;z-index:6;display:none;flex-direction:column;gap:4px;padding:8px 10px;border-radius:14px;background:linear-gradient(90deg,rgba(10,20,44,.94),rgba(16,32,66,.88));box-shadow:inset 0 0 0 2px #ffd23a,0 6px 18px rgba(0,0,0,.35);color:#fff;font-size:12px}
+#ptyBar b{font-size:13px;color:#ffd23a}#ptyBar .pm{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden}#ptyBar .pm i{font-style:normal;color:#9db3de}#ptyBar button{margin-top:2px;height:26px;border-radius:8px;background:#24345c;color:#fff;font-size:12px;font-weight:800}
 #frdBtn{left:606px;top:12px;width:168px;height:84px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:18px;text-align:left;background:linear-gradient(90deg,rgba(10,20,44,.92),rgba(16,32,66,.85));box-shadow:inset 0 0 0 2px var(--ln),0 6px 18px rgba(0,0,0,.35)}
 #frdBtn .fic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#3fd97a,#1a7a46)}#frdBtn .fic svg.vxi{width:30px!important;height:30px!important}
 #frdBtn b{display:block;font-size:19px;font-weight:900}#frdBtn small{display:block;font-size:13px;color:#3fd97a;font-weight:900}
@@ -538,7 +540,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
   <button class="a" id="clCard"><span class="ic" id="clIc">🛡</span><span><b id="clT">클럽</b><small id="clS"></small></span><i>›</i></button>
   <div class="a fsv" id="prfV"><button class="a cut bt" data-x>‹</button><div class="a fsT">프로필</div><div class="a fsW" id="pfWal"></div><div class="a cut" id="prfL"></div><div class="a cut" id="prfR"></div></div>
   <div class="a fsv" id="passV"><button class="a cut bt" data-x>‹</button><div class="a fsT">시즌 패스</div><div class="a fsW" id="psWal"></div><div class="a cut" id="psL"></div><div class="a cut" id="psR"></div></div>
-  <button class="a" id="frdBtn"><span class="fic"></span><span><b>친구</b><small id="frdCnt">친구</small></span><i class="dt" id="frdDot" style="display:none"></i></button>
+  <button class="a" id="frdBtn"><span class="fic"></span><span><b>친구</b><small id="frdCnt">친구</small></span><i class="dt" id="frdDot" style="display:none"></i></button><div id="ptyBar"></div>
   <div class="a fsv" id="frdV"><button class="a cut bt" data-x>‹</button><div class="a fsT">친구</div><div class="a fsW" id="frWal"></div><div class="a cut" id="frL"></div><div class="a cut" id="frR"></div></div>
   <div class="a fsv" id="clubV"><button class="a cut bt" data-x>‹</button><div class="a fsT">클럽</div><div class="a fsW" id="clWal"></div><div class="a cut" id="clL"></div><div class="a cut" id="clR"></div></div>
   <button class="a cut" id="frBtn">👥<span>친구와 하기<small>방 코드로 같이 들어가요</small></span></button>
@@ -588,7 +590,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 <script src="player.js?v=56"></script>
 <script src="vxecon.js?v=59"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="vxnet.js?v=58"></script>
+<script src="vxnet.js?v=59"></script>
 <script>
 /* ★ 온라인 서버는 Supabase 예요. 주소와 키는 vxnet.js 맨 위(VX_SUPA)에 넣어요 */
 /* 로그인 화면: false면 숨기고 익명 계정으로 온라인을 해요. 출시 때 true로 바꾸세요 (Supabase에서 Email 로그인을 켜고 Confirm email은 꺼 두세요) */
@@ -666,10 +668,10 @@ let ifr=null,kitHex='2f56d6';
 function closeGame(){try{window.VXN&&VXN.rkClose&&VXN.rkClose();}catch(e){}try{window.vxFrState&&vxFrState('lobby');}catch(e){}if(ifr){try{rkLeaveCheck(true);}catch(e){}try{ifr.contentWindow.__vxLeave&&ifr.contentWindow.__vxLeave();}catch(e){}ifr.remove();ifr=null;try{localStorage.setItem('vx_last','null');}catch(e){}}window.__pause=false;wakeOff();renderCareer();setTimeout(lbgm,300);}
 function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   closeGame();
-  ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'');
+  ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
-  ifr.src='game.html?v=65';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
+  ifr.src='game.html?v=66';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
   wakeOn();
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||!ifr||e.source!==ifr.contentWindow)return;if(e.data&&e.data.starLobby)closeGame();});
@@ -704,19 +706,21 @@ async function wakeOn(){try{if('wakeLock' in navigator&&!wl&&document.visibility
 function wakeOff(){try{if(wl)wl.release();}catch(e){}wl=null;}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ifr)wakeOn();});
 function kickoff(rc){
+  try{if(window.vxParty&&dest(cur)==='online'&&vxParty.id())vxParty.go(rc||'random',cur);}catch(e){}
   const n=($('nm').textContent||'').replace(/\s+/g,' ').trim().slice(0,10)||'PLAYER';
   try{localStorage.setItem('ss_nick',n);}catch(e){}
   launch(dest(cur),cur.n===3?3:5,rc);}
 $('go').onclick=()=>{if(cur.soon){toast('3 대 3은 준비 중이에요');return;}
   if(cur.rk){const G=VXE.rkGate();if(!G.ok){toast(G.why==='lv'?'경쟁전은 선수 레벨 '+G.need+'부터 할 수 있어요 (지금 '+G.lv+')':'경쟁전에서 나가서 '+Math.ceil(G.ms/60000)+'분 동안 경쟁전을 못 해요',2800);return;}}
+  if(dest(cur)==='online'&&window.vxParty){const P=vxParty.check(cur);if(P&&P.err){toast(P.err,2800);return;}rkParty=P;}else rkParty=null;
   if(dest(cur)==='online'&&cur.rk){goFs();rkMatch();return;}
   if(dest(cur)==='online'){goFs();kickoff('random');return;}   // 경쟁전은 모든 티어가 한 대기열 (점수는 상대 평균 점수로 보정) · 1인칭·3인칭끼리 따로 매칭   // 온라인: 바로 빠른 매칭 (친구와는 👥 버튼)
   kickoff();};
 // 경쟁전 매칭: 내 티어 ±1 안에서 먼저 기다리는 사람의 방을 찾아 들어가요 (없으면 내가 방을 만들고 기다림)
-let rkBusy=false;
+let rkBusy=false,rkParty=null;
 async function rkMatch(){if(rkBusy)return;rkBusy=true;toast('비슷한 티어의 상대를 찾는 중…',1800);
   let code=view==='fp'?'rkf-random':'rk-random';
-  try{if(window.VXN&&VXN.ok())code=await VXN.rkFind({tier:VXE.rkTier(view),v:view,sz:cur.n===3?3:5,range:1});}catch(e){console.warn('경쟁전 매칭',e);}
+  try{if(window.VXN&&VXN.ok()){const T=rkParty&&rkParty.tiers&&rkParty.tiers.length>1?rkParty.tiers:null;code=await VXN.rkFind({tier:T?Math.round(T.reduce((a,b)=>a+b,0)/T.length):VXE.rkTier(view),tiers:T,v:view,sz:cur.n===3?3:5,range:1});}}catch(e){console.warn('경쟁전 매칭',e);}
   rkBusy=false;kickoff(code);}
 $('frBtn').onclick=openRoom;
 function updFr(){$('frBtn').style.display=dest(cur)==='online'&&!cur.rk?'flex':'none';$('go').querySelectorAll('span')[1].textContent=dest(cur)==='online'?(cur.rk?'경쟁전':'빠른 매칭'):'킥오프';}
@@ -1479,15 +1483,57 @@ function badge(){const inn=FL.filter(f=>f.kind==='in').length,on=FL.filter(f=>f.
 async function load(){if(!(window.VXN&&VXN.ok()))return;try{FL=await VXN.friendList();}catch(e){console.warn('친구 목록',e);}badge();if($('frdV').style.display==='block')render();}
 async function goOnline(){if(onl||!(window.VXN&&VXN.ok()))return;
   try{onl=await VXN.online({nick:myNick(),st:'lobby'});
-    onl.onChange(s=>{ON=s;badge();if($('frdV').style.display==='block')render();});
+    onl.onChange(s=>{ON=s;badge();ptCheck();if($('frdV').style.display==='block')render();});
+    ptSet();
     onl.onInvite(p=>{const f=FL.find(x=>x.uid===p.from&&x.kind==='ok');if(!f)return;   // 친구가 보낸 초대만
+      if(p.t==='pgo'){if(PT&&p.pid===PT.id&&p.from===PT.lead)ptFollow(p);return;}
+      if(p.t==='party'){try{VXE.sfx('reward');}catch(e){}
+        vxAsk('<b>'+E(p.nick||f.nick)+'</b> 님이 파티에 초대했어요<br><small style="font-size:14px;color:#9db3de">파티장이 일반전·경쟁전을 시작하면 같은 팀으로 같이 들어가요</small>','파티 들어가기','거절',()=>{PT={id:p.pid,lead:p.from};ptSet();toast('파티에 들어갔어요 · 파티장이 시작하면 같이 들어가요',2600);});return;}
       try{VXE.sfx('reward');}catch(e){}
       vxAsk('<b>'+E(p.nick||f.nick)+'</b> 님이 같이 하자고 해요<br><small style="font-size:14px;color:#9db3de">'+(p.sz|0||5)+' 대 '+(p.sz|0||5)+' 친선 경기</small>','같이 하기','거절',()=>join(p.code,p.sz));});
   }catch(e){console.warn('접속 표시',e);onl=null;}}
 function join(code,sz){if(typeof ifr!=='undefined'&&ifr)closeGame();const n=(sz|0)===3?3:5;cur=MODES.find(m=>m.tab===1&&m.n===n)||MODES[2];upd();
   setTimeout(()=>{goFs&&goFs();rcGo(code);},250);}
-function invite(uid){const f=FL.find(x=>x.uid===uid);if(!f||!onl)return;const code='f'+Math.random().toString(36).slice(2,9),sz=cur&&cur.n===3?3:5;
-  onl.invite(uid,{code,sz,nick:myNick()});toast(f.nick+' 님에게 초대를 보냈어요 · 방에서 기다려요');$('frdV').style.display='none';join(code,sz);}
+function invite(uid){const f=FL.find(x=>x.uid===uid);if(!f||!onl)return;const me=VXN.uid();
+  if(PT&&PT.lead!==me){toast('파티장만 초대할 수 있어요');return;}
+  if(ptMembers().length>=5){toast('파티는 5명까지예요');return;}
+  if(!PT)PT={id:'p'+Math.random().toString(36).slice(2,8),lead:me};ptSet();
+  onl.invite(uid,{t:'party',pid:PT.id,nick:myNick()});toast(f.nick+' 님에게 파티 초대를 보냈어요');}
+/* ===== 파티: 친구 2~5명이 같은 팀으로 일반전·경쟁전 (경쟁전은 파티원 티어 차이 2단계까지) ===== */
+let PT=null;
+const myTr=()=>({tp:VXE.rkTier('tp'),fp:VXE.rkTier('fp')});
+function ptSet(){if(onl)onl.set({party:PT?PT.id:'',plead:PT?PT.lead:'',tr:myTr(),nick:myNick()});ptRender();}
+function ptMembers(){if(!PT)return [];const me=window.VXN&&VXN.uid(),out=[];
+  for(const uid in ON){const o=ON[uid];if(o&&o.party===PT.id)out.push({uid,nick:o.nick||'',tr:o.tr||{},st:o.st,lead:uid===PT.lead});}
+  if(me&&!out.some(x=>x.uid===me))out.push({uid:me,nick:myNick(),tr:myTr(),st:'lobby',lead:PT.lead===me});
+  return out.sort((a,b)=>(b.lead?1:0)-(a.lead?1:0));}
+let ptGone=0;
+function ptCheck(){if(!PT)return ptRender();const me=VXN.uid();
+  if(PT.lead!==me){const L=ON[PT.lead];if(!L||L.party!==PT.id){if(!ptGone)ptGone=Date.now();else if(Date.now()-ptGone>4000){PT=null;ptGone=0;ptSet();toast('파티가 해산됐어요');return;}}else ptGone=0;}
+  else if(ptMembers().length<2&&ptCheck.solo&&Date.now()-ptCheck.solo>60000){PT=null;ptSet();return;}
+  if(PT&&PT.lead===me&&ptMembers().length<2){if(!ptCheck.solo)ptCheck.solo=Date.now();}else ptCheck.solo=0;
+  ptRender();}
+function ptRender(){const el=$('ptyBar');if(!el)return;const M=ptMembers();if(!PT||M.length<2){el.style.display='none';return;}
+  const me=VXN.uid(),TN=['유스','루키','세미프로','프로','스타','슈퍼스타','월드클래스','레전드','마에스트로','볼텍스'];
+  el.innerHTML='<b>파티 '+M.length+'명'+(PT.lead===me?' · 내가 파티장':'')+'</b>'+M.map(m=>'<div class="pm"><span>'+(m.lead?'★ ':'')+E(m.nick)+'</span><i>'+(TN[(m.tr&&m.tr[view])|0]||'')+'</i></div>').join('')
+    +'<button id="ptOut">'+(PT.lead===me?'파티 해산':'파티 나가기')+'</button>';
+  el.style.display='flex';$('ptOut').onclick=()=>{PT=null;ptSet();toast('파티에서 나왔어요');};}
+// 파티장이 온라인 경기를 시작할 때 검사
+window.vxParty={
+  check(m){const M=ptMembers();if(!PT||M.length<2)return null;const me=VXN.uid();
+    if(PT.lead!==me)return {err:'파티장이 경기를 시작하면 같이 들어가요'};
+    if(M.length>m.n)return {err:m.n+' 대 '+m.n+'은 파티 '+m.n+'명까지 할 수 있어요'};
+    if(M.some(x=>x.uid!==me&&x.st==='game'))return {err:'경기 중인 파티원이 있어요 · 끝나면 시작해 주세요'};
+    if(m.rk){const T=M.map(x=>(x.tr&&x.tr[view])|0);if(Math.max(...T)-Math.min(...T)>2)return {err:'파티원끼리 티어 차이가 2단계를 넘어서 경쟁전을 할 수 없어요'};return {tiers:T};}
+    return {tiers:[]};},
+  go(code,m){const M=ptMembers(),me=VXN.uid();if(!PT||PT.lead!==me||M.length<2||!onl)return;
+    for(const x of M)if(x.uid!==me)onl.invite(x.uid,{t:'pgo',pid:PT.id,code,rk:m.rk?1:0,n:m.n,v:view});},
+  id:()=>PT&&ptMembers().length>1?PT.id:''};
+function ptFollow(p){if(typeof ifr!=='undefined'&&ifr)closeGame();
+  if((p.v==='fp'||p.v==='tp')&&p.v!==view){view=p.v;try{localStorage.setItem('ss_view',view);}catch(e){}try{renderView();}catch(e){}}
+  const n=(p.n|0)===3?3:5;cur=MODES.find(x=>(p.rk?x.rk:(x.tab===1&&!x.rk))&&x.n===n)||cur;upd();
+  if(p.rk){const G=VXE.rkGate();if(!G.ok){toast('경쟁전 벌점·레벨 때문에 파티 경기에 못 들어가요',3000);return;}}
+  toast('파티장을 따라 경기에 들어가요',1600);setTimeout(()=>kickoff(String(p.code||'random')),400);}
 function stTxt(uid){const o=ON[uid];return o?(o.st==='game'?'<i class="fon g"></i>경기 중':'<i class="fon"></i>로비에 있어요'):'<i class="foff"></i>오프라인';}
 function render(){const ok=FL.filter(f=>f.kind==='ok').sort((a,b)=>(ON[b.uid]?1:0)-(ON[a.uid]?1:0)),inn=FL.filter(f=>f.kind==='in'),out=FL.filter(f=>f.kind==='out');
   $('frL').innerHTML='<div class="frme"><small>내 닉네임</small><b>'+E(myNick())+'</b><small>친구가 이 이름으로 찾아요</small></div>'
@@ -1496,7 +1542,7 @@ function render(){const ok=FL.filter(f=>f.kind==='ok').sort((a,b)=>(ON[b.uid]?1:
     +(inn.length?inn.map(f=>'<div class="crow"><span class="nm">'+E(f.nick)+'</span><button data-ok="'+f.uid+'">수락</button><button class="nb" data-del="'+f.uid+'">거절</button></div>').join(''):'<div class="frnone">받은 요청이 없어요</div>');
   $('frR').innerHTML='<div class="frsec">내 친구 '+ok.length+'명 <small>· 접속 '+ok.filter(f=>ON[f.uid]).length+'명</small></div>'
     +(ok.length?ok.map(f=>'<div class="crow"><span class="ce" style="background:linear-gradient(160deg,#2f56d6,#0b1730)">'+(window.VXI?VXI.icon('run',''):'')+'</span><span class="nm">'+E(f.nick)+'<small>'+stTxt(f.uid)+'</small></span>'
-      +(ON[f.uid]&&ON[f.uid].st!=='game'?'<button data-inv="'+f.uid+'">같이 하기</button>':'')+'<button class="nb" data-rm="'+f.uid+'">삭제</button></div>').join(''):'<div class="cmsg">아직 친구가 없어요<br>왼쪽에서 닉네임으로 친구를 추가해 보세요</div>')
+      +(ON[f.uid]&&ON[f.uid].st!=='game'?'<button data-inv="'+f.uid+'">파티 초대</button>':'')+'<button class="nb" data-rm="'+f.uid+'">삭제</button></div>').join(''):'<div class="cmsg">아직 친구가 없어요<br>왼쪽에서 닉네임으로 친구를 추가해 보세요</div>')
     +(out.length?'<div class="frsec">보낸 요청</div>'+out.map(f=>'<div class="crow"><span class="nm">'+E(f.nick)+'<small>수락 기다리는 중</small></span><button class="nb" data-del="'+f.uid+'">취소</button></div>').join(''):'');
   $('frAdd').onclick=add;$('frQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();}};
   if(window.VXI)VXI.fix($('frdV'));}
