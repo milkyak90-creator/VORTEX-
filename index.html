@@ -642,7 +642,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=57"></script>
-<script src="vxecon.js?v=80"></script>
+<script src="vxecon.js?v=81"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=65"></script>
 <script>
@@ -1405,7 +1405,7 @@ function renderShop(){
   if(shCat==='rec'){
     const PS=VXE.pass();
     h+='<div class="shsec">기간 한정 세트 <small>매주 월요일 갱신 · 보유 아이템은 가격에서 차감</small></div><div class="sgrid sg2">'+VXE.sets().map(setCard).join('')+'</div>';
-    h+='<div class="shbn"><div><b>프리미엄 시즌 패스</b><small>즉시 💎'+VXE.PASS_BONUS.d+' + 🪙'+fmtN(VXE.PASS_BONUS.c)+' · 경험치 +25% · 레벨마다 보상 하나 더 · 은하수 유니폼·공 · 볼텍스 이펙트·테두리</small></div>'+(PS.pr?'<button class="own">✓ 구매함</button>':'<button data-pay="pass">₩'+VXE.PASS_KRW+'</button><button data-prem="1">💎 '+VXE.PASS_PREM+'</button>')+'</div>';
+    h+='<div class="shbn"><div><b>프리미엄 시즌 패스</b><small>현금 구매 시 즉시 💎'+VXE.PASS_BONUS.d+' · 🪙'+fmtN(VXE.PASS_BONUS.c)+' · 경험치 +25% · 레벨마다 보상 하나 더 · 은하수 유니폼·공 · 볼텍스 이펙트·테두리</small></div>'+(PS.pr?'<button class="own">✓ 구매함</button>':'<button data-pay="pass">₩'+VXE.PASS_KRW+'</button><button data-prem="1">💎 '+VXE.PASS_PREM+'</button>')+'</div>';
     h+='<div class="shbn" style="background:linear-gradient(90deg,#123a4a,#1d5a6e)"><div><b>광고 제거</b><small>한 번 결제로 경기 후 광고 영구 제거</small></div>'+(VXE.adFree()?'<button class="own">✓ 구매함</button>':'<button data-pay="ad">₩'+VXE.ADFREE_KRW+'</button>')+'</div>';
     h+='<div class="shsec">오늘의 특가 <small>40% 할인 · 자정에 갱신</small></div><div class="sgrid">';
     for(const x of VXE.deals()){const it=VXE.itemOf(x.k);h+=shCard(it,{c:x.c,d:x.d},'-40%');}
@@ -1445,7 +1445,7 @@ function renderShop(){
       h+='<div class="sc" style="--rc:#7fd8ff"><span class="rr">'+(P.best?'인기':P.b?'+'+fmtN(P.b)+' 보너스':'충전')+'</span><div class="art" style="font-size:'+(36+Math.min(30,P.d/300))+'px;color:#7fd8ff">💎</div><div class="nm">다이아 '+fmtN(P.d+P.b)+'개'+(P.b?'<br><small>'+fmtN(P.d)+' + 보너스 '+fmtN(P.b)+'</small>':'')+'</div><button class="own" data-pay="1">₩'+P.w+'</button></div>';
     h+='</div><div class="shsec">특별 상품</div><div class="sgrid">';
     h+='<div class="sc" style="--rc:#3fe0b8"><span class="rr">'+(VXE.adFree()?'보유':'한 번만')+'</span><div class="art"><svg width="64" height="64" viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="34" rx="6" fill="#1b2a4a" stroke="#7fd8ff" stroke-width="3"/><text x="32" y="37" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="15" fill="#7fd8ff">AD</text><path d="M12 54L52 10" stroke="#ff5a5a" stroke-width="6" stroke-linecap="round"/></svg></div><div class="nm">광고 제거<br><small>경기 후 광고 영구 제거</small></div>'+(VXE.adFree()?'<button class="own">보유 중</button>':'<button class="own" data-pay="ad">₩'+VXE.ADFREE_KRW+'</button>')+'</div>';
-    h+='<div class="sc" style="--rc:#ffd23a"><span class="rr">이번 달</span>'+ic('PASS','#ffd23a')+'<div class="nm">프리미엄 시즌 패스<br><small>💎'+VXE.PASS_BONUS.d+' 즉시 + 경험치 +25%</small></div>'+(VXE.pass().pr?'<button class="own">보유 중</button>':'<button class="own" data-pay="pass">₩'+VXE.PASS_KRW+'</button>')+'</div>';
+    h+='<div class="sc" style="--rc:#ffd23a"><span class="rr">이번 달</span>'+ic('PASS','#ffd23a')+'<div class="nm">프리미엄 시즌 패스<br><small>현금 구매 시 💎'+VXE.PASS_BONUS.d+' 즉시 · 경험치 +25%</small></div>'+(VXE.pass().pr?'<button class="own">보유 중</button>':'<button class="own" data-pay="pass">₩'+VXE.PASS_KRW+'</button>')+'</div>';
     h+='</div>';
   }
   h+='<p class="shnote">구매한 아이템은 꾸미기에서 바로 사용 · 코인은 경기 · 미션 · 출석으로 획득</p>';
@@ -1592,7 +1592,7 @@ function adUpsell(){if(VXE.adFree())return;setTimeout(()=>vxAsk('<b style="font-
 function adHouse(done,rw){let o=document.getElementById('adOv');if(!o){o=document.createElement('div');o.id='adOv';document.body.appendChild(o);}
   const P=VXE.pass(),pick=!P.pr&&Math.random()<0.6?'pass':'ad';
   o.innerHTML='<div class="adBx"><span class="adTag">광고</span><button class="adX" id="adX" disabled>5</button>'
-    +(pick==='pass'?'<div class="adArt" style="color:#ffd23a">PREMIUM PASS</div><h3>프리미엄 시즌 패스</h3><p>💎 '+VXE.PASS_BONUS.d+' + 🪙 '+fmt(VXE.PASS_BONUS.c)+' 즉시 · 경험치 +25% · 전용 유니폼·공·이펙트</p><button class="adGo" data-ad="pass">패스 보기</button>'
+    +(pick==='pass'?'<div class="adArt" style="color:#ffd23a">PREMIUM PASS</div><h3>프리미엄 시즌 패스</h3><p>🪙 '+fmt(VXE.PASS_BONUS.c)+' 즉시 · 경험치 +25% · 전용 유니폼·공·이펙트</p><button class="adGo" data-ad="pass">패스 보기</button>'
       :'<div class="adArt" style="color:#7fd8ff">NO ADS</div><h3>광고 없이 플레이</h3><p>₩'+VXE.ADFREE_KRW+' 한 번 결제로 경기 후 광고 영구 제거</p><button class="adGo" data-ad="shop">상점에서 보기</button>')+'</div>';
   o.style.display='flex';let t=rw?8:5;if(rw)o.querySelector('.adTag').textContent='광고 · 끝까지 보면 보상';const x=document.getElementById('adX');const iv=setInterval(()=>{t--;if(t<=0){clearInterval(iv);x.disabled=false;x.textContent='✕';}else x.textContent=t;},1000);
   o.onclick=e=>{if(e.target.closest('#adX')&&!x.disabled){o.style.display='none';done&&done();return;}const g=e.target.closest('[data-ad]');if(g&&!x.disabled){o.style.display='none';done&&done();if(g.dataset.ad==='pass')document.getElementById('passBtn').click();else if(window.openShop)openShop();else document.getElementById('shopBtn').click();}};}
@@ -2099,9 +2099,9 @@ function renderPass(){
   const claim=l=>{const r=VXE.passClaim(l);if(!r)return null;return r;};
   q('psR').querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const r=VXE.passClaimP(+b.dataset.pp);if(!r)return;VXE.sfx('reward');toast('프리미엄 '+b.dataset.pp+'레벨: '+(r.it&&!r.dup?r.n:r.d&&!r.c?'💎 '+r.d:'🪙 '+fmt(r.c)));renderPass();renderWal();});
   if(q('psPrem'))q('psPrem').onclick=()=>vxAsk('<b style="color:#ffd23a;font-size:20px">프리미엄 시즌 패스</b><div style="text-align:left;font-size:14px;line-height:1.75;margin:8px auto 4px;max-width:330px;color:#dbe6ff">'
-      +'· 즉시 지급: 💎 '+VXE.PASS_BONUS.d+' + 🪙 '+fmt(VXE.PASS_BONUS.c)+'<br>· 패스 경험치 +25% (레벨업 빠름)<br>· 레벨마다 보상 하나 더 (30개)<br>· 전용: 은하수 유니폼·공 · 볼텍스 골 이펙트·테두리 · 우승 감정표현<br>· 상자 전용: 무지개 공 꼬리 · 컬러 연막 응원<br>· 다이아 보상 합계 💎 '+(()=>{let d=0;for(let l=1;l<=30;l++){const r=VXE.passRwP(l);d+=r.d|0;}return d+VXE.PASS_BONUS.d;})()+'</div>'
+      +'· 즉시 지급: 🪙 '+fmt(VXE.PASS_BONUS.c)+' (현금 구매 시 💎 '+VXE.PASS_BONUS.d+' 추가)<br>· 패스 경험치 +25% (레벨업 빠름)<br>· 레벨마다 보상 하나 더 (30개)<br>· 전용: 은하수 유니폼·공 · 볼텍스 골 이펙트·테두리 · 우승 감정표현<br>· 상자 전용: 무지개 공 꼬리 · 컬러 연막 응원<br>· 레벨 보상 다이아 합계 💎 '+(()=>{let d=0;for(let l=1;l<=30;l++){const r=VXE.passRwP(l);d+=r.d|0;}return d;})()+'</div>'
       +'<button class="prm" id="psCash" style="width:100%;margin-top:6px;padding:10px;font-size:16px">₩'+VXE.PASS_KRW+' 결제 · 앱 출시 후 오픈</button>'
-      +'<small style="font-size:12px;color:#9db3de">또는 다이아로 열기</small>','💎 '+VXE.PASS_PREM+'로 열기','취소',()=>{const r=VXE.passPremium(true);if(r==='poorD'){VXE.sfx('error');toast('다이아 부족 · 상점 → 다이아');return;}VXE.sfx('reward');toast('프리미엄 패스 해제! 💎 '+VXE.PASS_BONUS.d+' + 🪙 '+fmt(VXE.PASS_BONUS.c)+' 지급');renderPass();renderWal();});
+      +'<small style="font-size:12px;color:#9db3de">또는 다이아로 열기</small>','💎 '+VXE.PASS_PREM+'로 열기','취소',()=>{const r=VXE.passPremium(true);if(r==='poorD'){VXE.sfx('error');toast('다이아 부족 · 상점 → 다이아');return;}VXE.sfx('reward');toast('프리미엄 패스 해제! 🪙 '+fmt(VXE.PASS_BONUS.c)+' 지급');renderPass();renderWal();});
   q('psR').querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const r=claim(+b.dataset.pl);if(!r)return;VXE.sfx('reward');setTimeout(()=>VXE.sfx('coin',0.7),250);
     toast('레벨 '+b.dataset.pl+' 보상: '+(r.it&&!r.dup?r.n+'을(를) 획득':r.d&&!r.c?'💎 '+r.d:'🪙 '+fmt(r.c)));renderPass();renderWal();});
   const all=q('psAll');if(all&&PS.ready)all.onclick=()=>{let c=0,d=0,its=[];for(let l=1;l<=PS.lv;l++){for(const r of [claim(l),PS.pr?VXE.passClaimP(l):null])if(r){c+=r.c|0;d+=r.d|0;if(r.it&&!r.dup)its.push(r.n);}}

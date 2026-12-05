@@ -381,17 +381,17 @@ function pass(){const s=monthId();let P=J('vx_pass');
 const PASS_PREM=600,PASS_KRW='9,900',PASS_PITEM={1:'tr:rainbow',5:'em:7',10:'p:galaxy',15:'fr:vortex',20:'S:ball:galaxy',25:'S:cs:smoke',30:'gx:vortex'};
 const PASS_BONUS={d:150,c:3000},PASS_XPB=1.25;   // 프리미엄: 사자마자 💎150 + 🪙3,000 · 경험치 +25%
 function passRwP(l){if(PASS_PITEM[l])return {it:PASS_PITEM[l],n:(ITEMS.find(x=>x.k===PASS_PITEM[l])||{}).n||'아이템'};
-  if(l%3===0)return {d:l>=24?25:15};return {c:150+l*15};}
+  if(l%3===0)return {d:l>=24?20:12};return {c:180+l*20};}   // 프리미엄 다이아 합계 약 124
 function passPremium(buy){const st=pass();if(st.pr)return 'own';if(!buy)return false;
   if(buy!=='cash'){const w=wallet();if(w.d<PASS_PREM)return 'poorD';w.d-=PASS_PREM;S('vx_wallet',w);}   // 'cash' = 앱 결제로 산 경우 (다이아 안 씀)
-  const P=J('vx_pass');P.pr=1;S('vx_pass',P);add(PASS_BONUS.c,PASS_BONUS.d);changed();return 'ok';}
+  const P=J('vx_pass');P.pr=1;S('vx_pass',P);add(PASS_BONUS.c,buy==='cash'?PASS_BONUS.d:0);changed();return 'ok';}   // 즉시 다이아는 현금 구매만
 /* 다이아 충전 (원화 · 앱 결제) · 많이 살수록 보너스 · 기준 약 ₩15 = 💎1 */
 const DIA_PACKS=[{d:80,b:0,w:'1,200'},{d:400,b:40,w:'5,900'},{d:800,b:100,w:'12,000'},{d:1950,b:300,w:'29,000'},{d:3950,b:800,w:'59,000',best:1},{d:8000,b:2000,w:'119,000'}];
 /* 다이아 → 코인 (많이 바꿀수록 보너스) */
 const COIN_PACKS=[{d:10,c:100},{d:50,c:550},{d:120,c:1400},{d:300,c:3800}];   // 💎1 ≈ 🪙10 기준
 function buyCoins(i){const P=COIN_PACKS[i|0];if(!P)return 'none';const w=wallet();if(w.d<P.d)return 'poorD';add(P.c,-P.d);return 'ok';}
 /* 광고 보고 보상 (하루 횟수 제한 · 광고 제거를 사도 볼 수 있음) */
-const AD_RW={c:{n:5,v:100},d:{n:3,v:5}};
+const AD_RW={c:{n:5,v:100},d:{n:1,v:5}};
 function adRw(){const d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();let A=J('vx_adrw');if(!A||A.day!==day)A={day,c:0,d:0};return A;}
 function adRwLeft(k){const A=adRw();return Math.max(0,AD_RW[k].n-(A[k]|0));}
 function adRwGive(k){if(!AD_RW[k]||adRwLeft(k)<=0)return 0;const A=adRw();A[k]=(A[k]|0)+1;S('vx_adrw',A);const v=AD_RW[k].v;if(k==='c')add(v,0);else add(0,v);return v;}
