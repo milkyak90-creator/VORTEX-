@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>try{if(/(?:^|;)m=\w+/.test(window.name||'')||/[?&]m=/.test(location.search))document.documentElement.className+=' vxl';}catch(e){}</script>
+<style>html.vxl #menu,html.vxl #menu *{visibility:hidden!important}html.vxl body{background:#070d1c}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>스타 사커 3D</title>
@@ -4185,7 +4187,7 @@ async function goOnline(){
   net.ranked=/^rkf?-/.test(code);net.code=code;net.view=/^rkf-/.test(code)?'fp':/^rk-/.test(code)?'tp':(fpv?'fp':'tp');   // 경쟁전 시점: 방 이름으로 (rkf- = 1인칭)
   if(room){try{nr=await room.join('ss'+TS+'-'+code);}catch(e){nr=null;try{window.claude.lastError='온라인에 연결할 수 없어요 ('+String(e&&(e.message||e)).slice(0,80)+')';}catch(_){}}}
   $('onlineBtn').disabled=false;
-  if(!nr){const why=(window.claude&&window.claude.lastError)||'온라인에 연결할 수 없어요';$('status').textContent=why+' — AI 연습으로 시작해요';toast(why+' · AI 연습으로 시작해요',3200);setTimeout(startSolo,1200);return;}
+  if(!nr){const why=(window.claude&&window.claude.lastError)||'온라인에 연결할 수 없어요';$('status').textContent=why+' — AI 연습으로 시작해요';toast(why+' · AI 연습으로 시작해요',3200);setTimeout(()=>{startSolo();if(myWant===null&&/(?:^|;)m=/.test(window.name||''))pickSlot(TS-1);},1200);return;}
   net.room=room;net.nr=nr;net.t0=Date.now();net.joinT=time;net.lastSnap=null;net.hostPeer=null;net.lastRs=-1;net.lastEv=-1;net.lastMatch=-1;
   net.inp={k:0,kp:0,ka:0,kt:'s',p:0,t:0};
   nr.presence({t0:net.t0,nm:nick,lk:myLook(),hr:myHonor()}).catch(()=>{});
@@ -6457,14 +6459,17 @@ document.addEventListener('click',e=>{
   function check(){
     if(!started)return;
     var busy=menu.classList.contains('hidden')||!fmt.classList.contains('hidden')||lgOpen();
-    if(busy){seen=true;clearTimeout(backT);if(cv.parentNode)cv.parentNode.removeChild(cv);}
+    var ob=$('onlineBtn'),conn=menu&&!menu.classList.contains('hidden')&&fmt.classList.contains('hidden')&&((ob&&ob.disabled)||/연결 중|AI 연습으로 시작/.test(($('status')||{}).textContent||''));
+    if(conn){cv.textContent=($('status')||{}).textContent||'온라인 연결 중…';if(!cv.parentNode)document.body.appendChild(cv);}
+    if(busy){seen=true;clearTimeout(backT);if(!conn&&cv.parentNode)cv.parentNode.removeChild(cv);}
     else if(seen){clearTimeout(backT);backT=setTimeout(function(){if(!(menu.classList.contains('hidden')||!fmt.classList.contains('hidden')||lgOpen()))back();},400);}
   }
   function start(){if(started)return;var b=$(id);if(!b||b.disabled)return;started=true;b.click();check();
-    setTimeout(function(){if(!seen){if(cv.parentNode)cv.parentNode.removeChild(cv);if(st.parentNode)st.parentNode.removeChild(st);}},8000);}   /* 시작을 못 하면 기존 메뉴를 보여줌 */
+    setTimeout(function(){if(!seen){if(cv.parentNode)cv.parentNode.removeChild(cv);if(st.parentNode)st.parentNode.removeChild(st);document.documentElement.classList.remove('vxl');}},8000);}   /* 시작을 못 하면 기존 메뉴를 보여줌 */
   var mo=new MutationObserver(check);
   mo.observe(menu,{attributes:true,attributeFilter:['class']});mo.observe(fmt,{attributes:true,attributeFilter:['class']});
   var lo=$('lgOv');if(lo)mo.observe(lo,{attributes:true,attributeFilter:['style']});
+  var sx=$('status');if(sx)mo.observe(sx,{childList:true,characterData:true,subtree:true});
   addEventListener('vxmenu',function(){setTimeout(check,0);});
   if(window.__vxReady)start();else addEventListener('vxready',start);
 })();
