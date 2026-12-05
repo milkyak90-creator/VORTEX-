@@ -156,7 +156,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-
 .fmt-card[aria-checked="true"] .fmt-chk{transform:scale(1)}
 .fmt-foot{display:flex;gap:10px;justify-content:center;margin-top:14px}
 .fmt-foot button{font:900 17px 'Noto Sans KR',sans-serif;height:46px;border-radius:40px;border:3px solid #fff;color:#fff;padding:0 22px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#fmtBack{background:#333;box-shadow:0 4px 0 #111;font-size:15px}
+#fmtBack{display:none!important}
 #fmtGo{background:#c8364f;box-shadow:0 4px 0 #6d1324;min-width:190px}
 #fmtGo:disabled{background:#555;box-shadow:0 4px 0 #222;opacity:.75;border-color:rgba(255,255,255,.5)}
 #fmtGo:not(:disabled):active,#fmtBack:active{transform:translateY(2px)}
@@ -1536,7 +1536,7 @@ async function join(roomName){
   <div id="stBody"></div>
   <div class="st-btns"><button type="button" id="stHl" class="alt" style="display:none">🎬 하이라이트</button><button type="button" id="stHlG" class="alt" style="display:none">🥅 골대 시점</button><br><button type="button" id="stAgain">다시 하기</button><button type="button" id="stMenu" class="dark">메뉴로</button><button type="button" id="stClose" class="alt">닫기</button></div>
 </div></div>
-<div class="overlay hidden" id="picker"><div class="panel"><h1>포지션 선택</h1><p>원하는 자리를 누르세요 · 흐린 자리는 다른 사람이 쓰는 중</p><div class="pk"><div class="col"><div class="ch r">RED</div><div id="pk0"></div></div><div class="col"><div class="ch b">BLUE</div><div id="pk1"></div></div></div><button id="pkSpec" class="dark">관전하기</button> <button id="pkClose" class="dark">닫기</button></div></div>
+<div class="overlay hidden" id="picker"><div class="panel"><h1>포지션 선택</h1><p>원하는 자리를 누르세요 · 흐린 자리는 다른 사람이 쓰는 중</p><div class="pk"><div class="col"><div class="ch r">RED</div><div id="pk0"></div></div><div class="col"><div class="ch b">BLUE</div><div id="pk1"></div></div></div><button id="pkFmt" class="dark">포메이션 바꾸기</button> <button id="pkSpec" class="dark">관전하기</button> <button id="pkClose" class="dark">닫기</button></div></div>
 <div class="overlay hidden" id="endMenu"><div class="panel"><h1 id="endTitle">경기 종료</h1><div id="res">0 : 0</div><span id="resGoals" class="goals"></span><button id="stBtn" class="alt">📊 통계 · 평점</button><br><button id="againBtn">다시 하기</button><br><button id="hlBtn" class="alt" style="display:none">🎬 하이라이트 보기</button><br><button id="hlBtnG" class="alt" style="display:none">🥅 골대 시점 하이라이트</button><br><button id="menuBtn" class="dark">메뉴로</button></div></div>
 
 
@@ -4170,7 +4170,8 @@ function clientStep(dt){
 }
 function netTick(dt){
   if(!net.nr)return;
-  if(net.ranked&&state!=='lobby'&&!net.rkqOff){net.rkqOff=true;try{const P=parent!==window?parent:window;P.VXN&&P.VXN.rkClose&&P.VXN.rkClose();}catch(e){}}   // 경기가 시작되면 경쟁전 대기열에서 빠짐
+  if(state==='lobby')net.sawLobby=true;
+  if(net.ranked&&net.sawLobby&&state!=='lobby'&&!net.rkqOff){net.rkqOff=true;try{const P=parent!==window?parent:window;P.VXN&&P.VXN.rkClose&&P.VXN.rkClose();}catch(e){}}   // 경기가 시작되면 경쟁전 대기열에서 빠짐
   if(net.nr.busy&&net.nr.busy()){net.status='연결 중…';net.joinT=time;
     if(time-(netTick.bt||0)>0.5){netTick.bt=time;$('net').innerHTML='<span class="d" style="background:#e67e22"></span>연결 중…';}
     return 'wait';}
@@ -4226,7 +4227,7 @@ async function goOnline(){
   if(room){try{nr=await room.join('ss'+TS+'-'+code);}catch(e){nr=null;try{window.claude.lastError='온라인에 연결할 수 없어요 ('+String(e&&(e.message||e)).slice(0,80)+')';}catch(_){}}}
   $('onlineBtn').disabled=false;
   if(!nr){const why=(window.claude&&window.claude.lastError)||'온라인에 연결할 수 없어요';$('status').textContent=why+' — AI 연습으로 시작해요';toast(why+' · AI 연습으로 시작해요',3200);setTimeout(()=>{startSolo();if(myWant===null&&/(?:^|;)m=/.test(window.name||''))pickSlot(TS-1);},1200);return;}
-  net.room=room;net.nr=nr;net.rkqOff=false;if(MY_PT)nr.presence({pt:MY_PT}).catch(()=>{});if(myFmLay)nr.presence({fm:myFmLay,fmn:myFmName}).catch(()=>{});net.t0=Date.now();net.joinT=time;net.lastSnap=null;net.hostPeer=null;net.lastRs=-1;net.lastEv=-1;net.lastMatch=-1;
+  net.room=room;net.nr=nr;net.rkqOff=false;net.sawLobby=false;if(MY_PT)nr.presence({pt:MY_PT}).catch(()=>{});if(myFmLay)nr.presence({fm:myFmLay,fmn:myFmName}).catch(()=>{});net.t0=Date.now();net.joinT=time;net.lastSnap=null;net.hostPeer=null;net.lastRs=-1;net.lastEv=-1;net.lastMatch=-1;
   net.inp={k:0,kp:0,ka:0,kt:'s',p:0,t:0};
   nr.presence({t0:net.t0,nm:nick,lk:myLook(),hr:myHonor()}).catch(()=>{});
   for(let i=0;i<NF;i++)slotPeer[i]='';
@@ -6073,6 +6074,7 @@ function partyTeam(){if(!MY_PT||mode!=='online')return -1;
   for(let j=0;j<NF;j++){const pe=slotPeer[j];if(!pe||j===mySlot)continue;const pr=peerPresence(pe);if(pr&&pr.pt===MY_PT)return j<TS?0:1;}
   return -1;}
 $('pkSpec').addEventListener('click',()=>pickSlot(-1));
+$('pkFmt').addEventListener('click',()=>{if(window.vxFmtOpen)vxFmtOpen();});
 $('pkClose').addEventListener('click',closePicker);
 $('posBtn').addEventListener('click',()=>{if(mode!=='menu')openPicker();});
 $('soloBtn').addEventListener('click',()=>startSolo(false));
@@ -6412,15 +6414,21 @@ function choose(id){
 function openFmt(btn){pendingBtn=btn;refresh();$('fmt').classList.remove('hidden');}
 function closeFmt(){$('fmt').classList.add('hidden');}
 function confirmFmt(){
-  if(!sel||!pendingBtn)return;
+  if(!sel)return;
   const f=FORMATIONS.find(x=>x.id===sel);
   window.STAR_FORMATION={id:f.id,name:f.name,players:f.players.map(p=>({role:p.role,x:p.x,y:p.y}))};
   try{localStorage.setItem(LS_KEY,sel);}catch(e){}
   try{window.dispatchEvent(new CustomEvent('starformation',{detail:window.STAR_FORMATION}));}catch(e){}
   const b=pendingBtn;pendingBtn=null;closeFmt();
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  if(!b){toast('포메이션을 '+f.name+'(으)로 바꿨어요',1800);return;}   // 경기 대기 중에 바꾼 경우
   bypass=true;try{b.click();}finally{bypass=false;}
 }
+function savedFmt(){   // 온라인: 포메이션 화면 없이 지난번 고른 포메이션(없으면 첫 번째)으로 바로
+  let id=sel;try{id=id||localStorage.getItem(LS_KEY);}catch(e){}const f=FORMATIONS.find(x=>x.id===id)||FORMATIONS[0];sel=f.id;
+  window.STAR_FORMATION={id:f.id,name:f.name,players:f.players.map(p=>({role:p.role,x:p.x,y:p.y}))};
+  try{window.dispatchEvent(new CustomEvent('starformation',{detail:window.STAR_FORMATION}));}catch(e){}}
+window.vxFmtOpen=()=>{openFmt(null);};
 
 build();
 $('fmtCards').addEventListener('click',e=>{
@@ -6445,6 +6453,7 @@ document.addEventListener('click',e=>{
   if(bypass)return;
   const b=e.target.closest&&e.target.closest('#soloBtn,#onlineBtn,#againBtn,#lgGo');
   if(!b||b.disabled)return;
+  if(b.id==='onlineBtn'){savedFmt();return;}   // 온라인은 바로 상대 찾기 (포메이션은 대기 중 포지션 화면에서 바꿀 수 있음)
   e.stopPropagation();e.preventDefault();
   openFmt(b);
 },true);
