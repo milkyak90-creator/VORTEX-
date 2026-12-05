@@ -1853,8 +1853,8 @@ function renderRank(){
   if(rkTab==='lb'){renderBoard(v,R);return;}
   if(rkTab==='tier'){let h=rkTabsHTML()+'<div class="tgl">';   // 티어 종류 · 몇 점부터 · 이기면/지면
     for(let i=VXE.TIERS.length-1;i>=0;i--){const T=VXE.TIERS[i],nx=VXE.TIERS[i+1],me=i===t,P=VXE.pointsFor(T.p);
-      h+='<div class="tgr'+(me?' me':'')+'"><span class="te">'+VXE.emblem(i,i>=6?-1:4,46)+'</span><span class="tn"><b style="color:'+T.c+'">'+T.n+'</b>'+(me?'<i>지금 여기</i>':'')+'<small>'+(i>=6?(i===6?'단계 없음':'단계 없음'):'V → I (100점마다 한 단계)')+'</small></span>'
-        +'<span class="tp">'+fmtN(T.p)+'점'+(nx?' ~ '+fmtN(nx.p-1)+'점':' 이상')+'</span><span class="tw"><em style="color:#3fd97a">승 +'+P.w+'</em><em style="color:#ff7a7a">패 −'+P.l+'</em></span><span class="tr2">시즌 보상 '+fmtN(T.rw)+'</span></div>';}
+      h+='<div class="tgr'+(me?' me':'')+'"><span class="te">'+VXE.emblem(i,i>=6?-1:4,46)+'</span><span class="tn"><b style="color:'+T.c+'">'+T.n+'</b>'+(me?'<i>지금 여기</i>':'')+'<small>'+(i>=6?'단계 없음 · 점수로 경쟁':'V → I · 100점마다 한 단계')+'</small></span>'
+        +'<span class="tp">'+fmtN(T.p)+'점'+(nx?' ~ '+fmtN(nx.p-1)+'점':' 이상')+'</span><span class="tw"><em style="color:#3fd97a">승 +'+P.w+'</em><em style="color:#ff7a7a">패 −'+P.l+'</em></span><span class="tr2">시즌 보상<br>'+fmtN(T.rw)+' 코인</span></div>';}
     h+='</div><p class="lbmsg" style="margin-top:8px;font-size:12px">점수는 같은 점수 상대 기준 · 강한 상대를 이기면 더 많이 올라요 · 시즌 보상은 시즌 최고 티어 기준 (5경기 이상)</p>';
     $('rkR').innerHTML=h;return;}
   let h=rkTabsHTML()+'<div class="st4"><div><b>'+(R.n|0)+'</b><span>이번 시즌 경기</span></div><div><b>'+(R.w|0)+'</b><span>승리</span></div><div><b>'+wr+'%</b><span>승률</span></div><div><b style="color:'+best.c+';font-size:17px">'+best.n+'</b><span>시즌 최고 티어</span></div></div>';
