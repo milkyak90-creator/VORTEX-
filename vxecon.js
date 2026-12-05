@@ -385,6 +385,16 @@ function passRwP(l){if(PASS_PITEM[l])return {it:PASS_PITEM[l],n:(ITEMS.find(x=>x
 function passPremium(buy){const st=pass();if(st.pr)return 'own';if(!buy)return false;
   if(buy!=='cash'){const w=wallet();if(w.d<PASS_PREM)return 'poorD';w.d-=PASS_PREM;S('vx_wallet',w);}   // 'cash' = 앱 결제로 산 경우 (다이아 안 씀)
   const P=J('vx_pass');P.pr=1;S('vx_pass',P);add(PASS_BONUS.c,PASS_BONUS.d);changed();return 'ok';}
+/* 다이아 충전 (원화 · 앱 결제) · 많이 살수록 보너스 · 기준 약 ₩15 = 💎1 */
+const DIA_PACKS=[{d:80,b:0,w:'1,200'},{d:400,b:40,w:'5,900'},{d:800,b:100,w:'12,000'},{d:1950,b:300,w:'29,000'},{d:3950,b:800,w:'59,000',best:1},{d:8000,b:2000,w:'119,000'}];
+/* 다이아 → 코인 (많이 바꿀수록 보너스) */
+const COIN_PACKS=[{d:10,c:1000},{d:50,c:5500},{d:120,c:14000},{d:300,c:38000}];
+function buyCoins(i){const P=COIN_PACKS[i|0];if(!P)return 'none';const w=wallet();if(w.d<P.d)return 'poorD';add(P.c,-P.d);return 'ok';}
+/* 광고 보고 보상 (하루 횟수 제한 · 광고 제거를 사도 볼 수 있음) */
+const AD_RW={c:{n:5,v:200},d:{n:3,v:5}};
+function adRw(){const d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();let A=J('vx_adrw');if(!A||A.day!==day)A={day,c:0,d:0};return A;}
+function adRwLeft(k){const A=adRw();return Math.max(0,AD_RW[k].n-(A[k]|0));}
+function adRwGive(k){if(!AD_RW[k]||adRwLeft(k)<=0)return 0;const A=adRw();A[k]=(A[k]|0)+1;S('vx_adrw',A);const v=AD_RW[k].v;if(k==='c')add(v,0);else add(0,v);return v;}
 /* 광고 제거 (₩5,500 · 앱 결제) */
 const ADFREE_KRW='5,500';
 function adFree(v){if(v){S('vx_adfree',{on:1,at:Date.now()});changed();}const a=J('vx_adfree');return FREE||!!(a&&a.on);}
@@ -464,5 +474,5 @@ addEventListener('pointerdown',function warm(){removeEventListener('pointerdown'
 
 window.VXE={rankDodge,badWord,cleanWord,monthLeft,seasonName,placeAvg,placeScore,RKS:['tp','fp','tp3','fp3'],rkTier:v=>tierOf(rank(v).pt|0),rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,celebSet,celebToggle,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
   ATT,att,claimAtt,TIERS,DIV,tierOf,divOf,tierName,nextGoal,pointsFor,pointsVs,expectWin,emblem,daysLeft,claimSeason,rank,rankRecord,seasonTrophies,TITLES,TGRADE,TGN,TCOL,ttG,season,seasonNo,GK,gkSet,gkPlace,gkOn,gkEmblem,stCheck,stAward,stList,stBadge,ttInfo,TCOND,titlesEarned,titleBest,titleSel,honor,
-  matchReward,badge,TBADGE,pass,passAdd,passClaim,passRw,passRwP,passClaimP,passPremium,PASS_PREM,PASS_KRW,PASS_BONUS,ADFREE_KRW,adFree,BOX,BOXREF,boxOpen,deals,buyDeal,PACKS,buyPack,packBought,sets,buySet,FREE,itemOf,grant,priceTxt,DPRICE,EMOS,emoOwned,cos,accLevel,histAdd,hist,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title','vx_pass','vx_hist','vx_avatar','vx_club','vx_cos','vx_packs','vx_adfree','vx_stt']};
+  matchReward,badge,TBADGE,pass,passAdd,passClaim,passRw,passRwP,passClaimP,passPremium,PASS_PREM,PASS_KRW,PASS_BONUS,ADFREE_KRW,adFree,DIA_PACKS,COIN_PACKS,buyCoins,AD_RW,adRwLeft,adRwGive,BOX,BOXREF,boxOpen,deals,buyDeal,PACKS,buyPack,packBought,sets,buySet,FREE,itemOf,grant,priceTxt,DPRICE,EMOS,emoOwned,cos,accLevel,histAdd,hist,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title','vx_pass','vx_hist','vx_avatar','vx_club','vx_cos','vx_packs','vx_adfree','vx_stt']};
 })();
