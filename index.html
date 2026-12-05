@@ -1577,7 +1577,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#psCash'))toast('현�
    (앱에서는 window.VXAD.show(done) 를 AdMob 전면 광고로 바꿔 끼우면 됨 · 지금은 자체 광고 화면) */
 window.VXAD=window.VXAD||{show(done){adHouse(done);}};
 function adAfterMatch(){try{if(VXE.adFree())return;const a=lsJ('vx_ad')||{};a.n=(a.n|0)+1;if(!a.k)a.k=1+Math.floor(Math.random()*2);
-  if(a.n>=a.k){a.n=0;a.k=1+Math.floor(Math.random()*2);localStorage.setItem('vx_ad',JSON.stringify(a));setTimeout(()=>window.VXAD.show(adUpsell),700);   // 광고가 끝나면 광고 제거 권유}
+  if(a.n>=a.k){a.n=0;a.k=1+Math.floor(Math.random()*2);localStorage.setItem('vx_ad',JSON.stringify(a));setTimeout(()=>window.VXAD.show(adUpsell),700);}   // 광고가 끝나면 광고 제거 권유
   else localStorage.setItem('vx_ad',JSON.stringify(a));}catch(e){}}
 function adUpsell(){if(VXE.adFree())return;setTimeout(()=>vxAsk('<b style="font-size:20px;color:#7fd8ff">광고 없이 플레이</b><br><span style="font-size:15px">경기 끝날 때마다 나오는 광고를 영구 제거</span><br><b style="font-size:24px;color:#ffd23a">₩'+VXE.ADFREE_KRW+'</b><br><small style="font-size:12px;color:#9db3de">한 번 결제 · 계정에 저장</small>','광고 제거하기','나중에',()=>{toast('광고 제거는 플레이스토어 앱 출시 후 결제 가능');}),250);}
 function adHouse(done){let o=document.getElementById('adOv');if(!o){o=document.createElement('div');o.id='adOv';document.body.appendChild(o);}
