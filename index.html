@@ -594,7 +594,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=61"></script>
+<script src="vxecon.js?v=62"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=59"></script>
 <script>
@@ -679,7 +679,7 @@ function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
-  ifr.src='game.html?v=67';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
+  ifr.src='game.html?v=68';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
   wakeOn();
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||!ifr||e.source!==ifr.contentWindow)return;if(e.data&&e.data.starLobby)closeGame();});
@@ -1683,7 +1683,7 @@ function renderRank(){
     +'<div class="nx"><span>'+(N?fmtN(N.from)+'':'')+'</span><span>'+(N?N.name+'까지 '+N.need+'점':'최고 티어 달성!')+'</span><span>'+(N?fmtN(N.to):'')+'</span></div>'
     +(VXE.promo(v)?'<div class="promo">🔥 승급전! '+VXE.promo(v).name+'까지 '+VXE.promo(v).need+'점 · 올라가면 보너스 🪙 '+fmtN(VXE.promo(v).bonus)+'</div>':'')
     +'<div class="ss">시즌 '+R.s+' · '+VXE.daysLeft()+'일 남음</div>';
-  if(VXE.placing(R))$('rkL').innerHTML='<div class="emw" style="height:200px;display:flex;align-items:center;justify-content:center;font:900 64px Oswald,sans-serif;color:#ffd23a">'+(R.pl|0)+' / '+VXE.PLN+'</div><h2 style="color:#ffd23a">배치고사</h2><div style="display:flex;justify-content:center;margin:8px 0" id="rkPd">'+rkDots(R)+'</div><div class="ss" style="line-height:1.5">'+VXE.PLN+'판을 하면 이긴 판 수로 시작 티어가 정해져요<br>'+VXE.PLN+'승이면 '+fmtN(VXE.PLB[VXE.PLN])+'점 · 0승이면 '+fmtN(VXE.PLB[0])+'점 + 지난 시즌 점수 절반</div><div class="ss">시즌 '+R.s+' · '+VXE.daysLeft()+'일 남음</div>';
+  if(VXE.placing(R))$('rkL').innerHTML='<div class="emw" style="height:200px;display:flex;align-items:center;justify-content:center;font:900 64px Oswald,sans-serif;color:#ffd23a">'+(R.pl|0)+' / '+VXE.PLN+'</div><h2 style="color:#ffd23a">배치고사</h2><div style="display:flex;justify-content:center;margin:8px 0" id="rkPd">'+rkDots(R)+'</div><div class="ss" style="line-height:1.5">'+VXE.PLN+'판의 <b>실력</b>(경기 평점이 가장 크게 · 승패·MVP 조금)으로 시작 티어가 정해져요<br>평균 평점 7이면 루키 · 9면 세미프로 정도에서 시작 + 지난 시즌 점수 절반'+((R.pl|0)>0?'<br>지금까지 평균 평점 <b style="color:#ffd23a">'+VXE.placeAvg(R)+'</b>':'')+'</div><div class="ss">시즌 '+R.s+' · '+VXE.daysLeft()+'일 남음</div>';
   requestAnimationFrame(()=>{const b=document.querySelector('#rkL .rkbar i');if(b)b.style.width=Math.round((N?N.frac:1)*100)+'%';});
   const wr=R.n?Math.round(R.w/R.n*100):0,best=VXE.TIERS[R.best|0];
   if(rkTab==='lb'){renderBoard(v,R);return;}

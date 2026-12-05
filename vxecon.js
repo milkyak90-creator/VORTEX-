@@ -228,10 +228,15 @@ function rank(v){
   if(!Array.isArray(R.hist))R.hist=[];if(!Array.isArray(R.tro))R.tro=[];while(R.tro.length<TIERS.length)R.tro.push(0);
   if(R.s!==s){   // 시즌이 바뀜: 지난 시즌 최고 티어 트로피 (5경기 이상) + 점수 절반으로
     if((R.n|0)>=5){R.tro[R.best|0]=(R.tro[R.best|0]|0)+1;R.hist.unshift({s:R.s,t:R.best|0,pt:R.pt|0});R.hist=R.hist.slice(0,24);R.rwPend=(R.rwPend|0)+TIERS[R.best|0].rw;}   // 시즌 보상은 랭크 화면에서 받기
-    R.s=s;R.pt=Math.floor((R.pt|0)*0.5);R.best=tierOf(R.pt);R.n=0;R.w=0;R.pl=0;R.plw=0;R.plh=[];S(RK(v),R);changed();}
+    R.s=s;R.pt=Math.floor((R.pt|0)*0.5);R.best=tierOf(R.pt);R.n=0;R.w=0;R.pl=0;R.plw=0;R.plh=[];R.plr=[];R.plm=0;S(RK(v),R);changed();}
   R.tier=tierOf(R.pt|0);return R;}
-/* 배치고사: 시즌 첫 3판. 끝나면 이긴 판 수로 시작 점수가 정해져요 (지난 시즌 점수 절반 + 보너스) */
-const PLN=3,PLB=[0,250,550,900];
+/* 배치고사: 시즌 첫 3판. 끝나면 '실력'(경기 평점 중심 + 승패·MVP 조금)으로 시작 점수가 정해져요 (지난 시즌 점수 절반 + 배치 점수) */
+const PLN=3,PLB=[0,250,550,900];   // PLB: 예전(이긴 판 수) 방식 · 바뀔 때 옮기는 데만 씀
+function placeScore(R){   // 평균 평점 6 → 250 · 7 → 500 · 8 → 750 · 9 → 1000(세미프로) · 10 → 1250 + 승 60 · 무 20 · MVP 40 (최대 1400)
+  const rs=(Array.isArray(R.plr)?R.plr:[]).slice(-PLN),n=rs.length||1,avg=rs.reduce((a,b)=>a+(+b||0),0)/n;
+  const h=(Array.isArray(R.plh)?R.plh:[]).slice(-PLN),w=h.filter(x=>x==='w').length,d=h.filter(x=>x==='d').length;
+  return Math.max(0,Math.min(1400,Math.round((avg-5)*250+w*60+d*20+(R.plm|0)*40)));}
+const placeAvg=R=>{const rs=(Array.isArray(R.plr)?R.plr:[]).slice(-PLN);return rs.length?Math.round(rs.reduce((a,b)=>a+(+b||0),0)/rs.length*10)/10:0;};
 const placing=R=>(R.pl|0)<PLN;
 /* 탈주: 경쟁전 중에 나가면 패배 처리 · 1·2번째는 경고, 3번째 3분, 4번째부터 5분 금지 (5판 끝까지 하면 다시 3분부터) · 경쟁전은 선수 레벨 5부터 */
 const RK_LV=5,LEAVE_FORGIVE=5;
@@ -241,7 +246,7 @@ const rkWait=b=>[60,90,120][b|0]||60;
 function rkBan(){const b=J('vx_rk_ban');return b&&b.u>Date.now()?b.u-Date.now():0;}
 function rkGate(){const b=rkBan();if(b)return {ok:false,why:'ban',ms:b};const lv=accLevel().lv;if(!FREE&&lv<RK_LV)return {ok:false,why:'lv',lv,need:RK_LV};return {ok:true};}
 function rankLeave(v){const R=rank(v);let d;
-  if(placing(R)){R.pl=(R.pl|0)+1;R.plh=(Array.isArray(R.plh)?R.plh:[]).concat('l').slice(-PLN);d=0;if(!placing(R)){R.pt=Math.max(R.pt|0,0)+PLB[R.plw|0];R.best=Math.max(R.best|0,tierOf(R.pt));}}
+  if(placing(R)){R.pl=(R.pl|0)+1;R.plh=(Array.isArray(R.plh)?R.plh:[]).concat('l').slice(-PLN);R.plr=(Array.isArray(R.plr)?R.plr:[]).concat(3).slice(-PLN);d=0;if(!placing(R)){R.pt=Math.max(R.pt|0,0)+placeScore(R);R.best=Math.max(R.best|0,tierOf(R.pt));}}
   else{d=-(30+TIERS[tierOf(R.pt|0)].l);R.pt=Math.max(0,(R.pt|0)+d);}
   R.n=(R.n|0)+1;delete R.tier;S(RK(v),R);
   // 탈주 횟수: 1·2번째는 경고만 · 3번째 3분 · 4번째부터 5분 · 끝까지 한 경기가 쌓이면(5판) 다시 3분부터
@@ -268,9 +273,11 @@ function rankRecord(res,o,v){   // res 'w'|'d'|'l', o {mvp, aiOnly, opp(상대 �
   const R=rank(v);
   if(o&&o.aiOnly&&res==='w'&&placing(R))res='d';   // 배치고사: AI만 상대로 이긴 판은 승리로 안 쳐요
   if(placing(R)){R.pl=(R.pl|0)+1;if(res==='w')R.plw=(R.plw|0)+1;R.plh=(Array.isArray(R.plh)?R.plh:[]).concat(res).slice(-PLN);R.n=(R.n|0)+1;if(res==='w')R.w=(R.w|0)+1;let done=false,before=R.pt|0;
-    if(!placing(R)){done=true;R.pt=(R.pt|0)+PLB[Math.min(PLN,R.plw|0)]+(o&&o.mvp?20:0);R.best=Math.max(R.best|0,tierOf(R.pt));}
+    let rt=+(o&&o.rt)||6;if(o&&o.aiOnly)rt=Math.min(rt,7);rt=Math.max(3,Math.min(10,rt));   // AI만 상대한 판은 평점 7까지만 인정
+    R.plr=(Array.isArray(R.plr)?R.plr:[]).concat(rt).slice(-PLN);if(o&&o.mvp&&!(o&&o.aiOnly))R.plm=(R.plm|0)+1;
+    if(!placing(R)){done=true;R.pt=(R.pt|0)+placeScore(R);R.best=Math.max(R.best|0,tierOf(R.pt));}
     delete R.tier;S(RK(v),R);changed();const un=done?rankUnlock(tierOf(R.pt)):[];
-    return {placing:true,done,pl:R.pl,plw:R.plw,plh:R.plh,res,d:done?R.pt-before:0,pt:R.pt,before,tier:tierOf(R.pt),div:divOf(R.pt),name:tierName(R.pt),opp:null,E:0.5,promo:null,unlock:un};}
+    return {placing:true,done,pl:R.pl,plw:R.plw,plh:R.plh,pavg:placeAvg(R),res,d:done?R.pt-before:0,pt:R.pt,before,tier:tierOf(R.pt),div:divOf(R.pt),name:tierName(R.pt),opp:null,E:0.5,promo:null,unlock:un};}
   const P=pointsVs(R.pt|0,o&&o.opp,o&&o.mine);let d=res==='w'?P.w:res==='d'?P.d:-P.l;
   if(o&&o.mvp)d+=5;if(o&&o.aiOnly){const t=tierOf(R.pt|0);d=d>0?Math.round(d*(t>=7?0:t>=4?0.25:0.5)):Math.round(d*0.5);}   // 상대가 AI뿐이면: 이긴 점수 유스~프로 1/2 · 스타~월드클래스 1/4 · 레전드부터 0
   R.pt=Math.max(0,(R.pt|0)+d);R.n=(R.n|0)+1;if(res==='w')R.w=(R.w|0)+1;R.best=Math.max(R.best|0,tierOf(R.pt));delete R.tier;S(RK(v),R);changed();
@@ -392,7 +399,7 @@ document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(
 // 첫 터치 때 소리 준비 (모바일은 사용자가 화면을 눌러야 소리가 남)
 addEventListener('pointerdown',function warm(){removeEventListener('pointerdown',warm,true);sctx();for(const n in SFXD)sload(n);},true);
 
-window.VXE={RKS:['tp','fp','tp3','fp3'],rkTier:v=>tierOf(rank(v).pt|0),rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
+window.VXE={placeAvg,placeScore,RKS:['tp','fp','tp3','fp3'],rkTier:v=>tierOf(rank(v).pt|0),rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
   ATT,att,claimAtt,TIERS,DIV,tierOf,divOf,tierName,nextGoal,pointsFor,pointsVs,expectWin,emblem,daysLeft,claimSeason,rank,rankRecord,seasonTrophies,TITLES,TCOND,titlesEarned,titleBest,titleSel,honor,
   matchReward,badge,TBADGE,pass,passAdd,passClaim,passRw,passRwP,passClaimP,passPremium,PASS_PREM,BOX,BOXREF,boxOpen,deals,buyDeal,PACKS,buyPack,packBought,sets,buySet,FREE,itemOf,grant,priceTxt,DPRICE,EMOS,emoOwned,cos,accLevel,histAdd,hist,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title','vx_pass','vx_hist','vx_avatar','vx_club','vx_cos','vx_packs']};
 })();

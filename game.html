@@ -1565,7 +1565,7 @@ async function join(roomName){
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=61"></script>
+<script src="vxecon.js?v=62"></script>
 <script>
 (function(){
 'use strict';
@@ -2341,7 +2341,7 @@ function careerRecord(){
         // 팀 평균 점수 (사람만): 우리 팀 vs 상대 팀 → 점수 보정
         const avg=tm=>{let s=0,n=0;for(let i=0;i<NF;i++){const q=players[i];if(q.team!==tm||!(i===mySlot||slotPeer[i]))continue;const h=honorOf(q);if(h&&typeof h.rp==='number'){s+=h.rp;n++;}}return n?s/n:null;};
         const mine=avg(t),opp=avg(1-t);
-        try{localStorage.removeItem('vx_rk_live');}catch(e){}const rr=VXE.rankRecord(res,{mvp:isMvp,aiOnly:!hum,mine,opp},net.view+(TS===3?'3':''));HE.rd=rr.d;HE.rn=rr.placing&&!rr.done?'배치고사 '+rr.pl+'/'+VXE.PLN:rr.name;msg+=' · '+(net.view==='fp'?'1인칭':'3인칭')+' '+TS+'대'+TS+' 경쟁전 '+(rr.d>=0?'+':'')+rr.d+'점 ('+rr.name+' '+rr.pt+'점)';setTimeout(()=>rankResult(rr),2400+mvD);}
+        try{localStorage.removeItem('vx_rk_live');}catch(e){}const rr=VXE.rankRecord(res,{mvp:isMvp,aiOnly:!hum,mine,opp,rt:o.rt},net.view+(TS===3?'3':''));HE.rd=rr.d;HE.rn=rr.placing&&!rr.done?'배치고사 '+rr.pl+'/'+VXE.PLN:rr.name;msg+=' · '+(net.view==='fp'?'1인칭':'3인칭')+' '+TS+'대'+TS+' 경쟁전 '+(rr.d>=0?'+':'')+rr.d+'점 ('+rr.name+' '+rr.pt+'점)';setTimeout(()=>rankResult(rr),2400+mvD);}
       try{VXE.histAdd(HE);}catch(e){}
       setTimeout(()=>{toast(msg,3200);if(window.VXE)VXE.sfx('coin',0.7);},2600+mvD);
     }
@@ -4568,7 +4568,7 @@ function rkPlaceShow(rr){let el=$('rkRes');
   const dots=[];for(let i=0;i<VXE.PLN;i++){const r=(rr.plh||[])[i];dots.push('<i class="pd '+(r||'')+'">'+(r==='w'?'승':r==='l'?'패':r==='d'?'무':'')+'</i>');}
   el.innerHTML='<div class="rk-in"><div class="rk-tag" style="opacity:1;color:#ffd23a">배치고사</div><div class="rk-em" style="height:auto;font:900 64px Oswald,sans-serif;color:#fff">'+rr.pl+' / '+VXE.PLN+'</div>'
     +'<b class="rk-nm" style="color:'+(rr.res==='w'?'#3fd97a':rr.res==='l'?'#ff7a7a':'#fff')+'">'+(rr.res==='w'?'승리!':rr.res==='l'?'패배':'무승부')+'</b><div class="pdots">'+dots.join('')+'</div>'
-    +'<div class="rk-pt">'+(VXE.PLN-rr.pl)+'판 더 하면 시작 티어가 정해져요 · 이긴 판이 많을수록 높게 시작</div></div>';
+    +'<div class="rk-pt">'+(VXE.PLN-rr.pl)+'판 더 하면 시작 티어가 정해져요 · 평점(실력)이 높을수록 높게 시작'+(rr.pavg?' · 지금 평균 평점 '+rr.pavg:'')+'</div></div>';
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');try{VXE.sfx(rr.res==='w'?'reward':'click');}catch(e){}setTimeout(()=>el.classList.remove('on'),5200);}
 function rankResult(rr){
   if(!window.VXE)return;if(rr.unlock&&rr.unlock.length)setTimeout(()=>{toast('경쟁전 보상 획득! '+rr.unlock.map(k=>(VXE.itemOf(k)||{n:k}).n.replace('경쟁전 · ','')).join(', ')+' · 꾸미기에서 써 보세요',4200);VXE.sfx('reward');},rr.placing?5200:4200);
