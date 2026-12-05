@@ -1595,7 +1595,7 @@ async function join(roomName){
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=66"></script>
+<script src="vxecon.js?v=67"></script>
 <script>
 (function(){
 'use strict';
@@ -1673,7 +1673,7 @@ const isTouch=('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches
 const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
 const MY_PT=(/(?:^|;)pt=([a-z0-9]{2,12})/.exec(window.name||'')||[])[1]||'';   // 파티 아이디 (같은 팀으로)
 const myUid=()=>{try{return (parent!==window&&parent.VXN&&parent.VXN.uid())||'';}catch(e){return '';}};
-const RSV={};const peerUid={};   // 재접속: 끊긴 사람 자리를 3분 동안 비워 둠 {슬롯:{u,until}}
+const RSV={};const peerUid={};const OG=[];let ogWarn=0;const ogRep={};   // 자책골 장난 방지: 슬롯별 자책골 수   // 재접속: 끊긴 사람 자리를 3분 동안 비워 둠 {슬롯:{u,until}}
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
 
 // ================= renderer =================
@@ -2337,7 +2337,7 @@ function pushEv(kind,team,text){if(net.predicting)return;evN++;ev=[evN,kind,team
 function showEv(e){
   const [,kind,team,text]=e;
   if(kind==='goal'){celeb={team:team,name:String(text||'').trim(),t0:time};celeb.sc=players.find(q=>q.team===team&&q.nm===celeb.name)||null;if(celeb.sc&&celeb.sc.fxL&&celeb.sc.fxL.gx!=='none')setTimeout(()=>gxRun(celeb&&celeb.sc&&celeb.sc.fxL?celeb.sc.fxL.gx:'none'),120);if(celeb.sc&&celeb.sc===me()){celeb.st=celebPick;showCelebUI();}else celeb.st=Math.floor(Math.random()*3);$('gcName').textContent=text;$('gcSide').style.background=team===0?'#a8283f':'#2f56d6';try{$('gcSide').innerHTML=gcPic(celeb.sc);}catch(e){bad(e);}$('goalCard').classList.add('show');sCheer();sWhistle(1);goalLog.push({team:team,name:String(text||'').trim(),min:curMin()});goalFx(team);}
-  else if(kind==='ko'){try{if(mode==='online'&&net.ranked)localStorage.setItem('vx_rk_live',JSON.stringify({v:net.view+(TS===3?'3':''),t:Date.now()}));}catch(e){}hideStats();R.buf.length=0;R.last=-1;$('goalCard').classList.remove('show');$('c').classList.remove('gray');$('endBox').classList.add('hidden');$('goalBig').classList.remove('show');toast(text);kickoffFx(text);}
+  else if(kind==='ko'){try{if(mode==='online'&&net.ranked){localStorage.setItem('vx_rk_live',JSON.stringify({v:net.view+(TS===3?'3':''),t:Date.now()}));localStorage.removeItem('vx_rk_dodge');}}catch(e){}hideStats();R.buf.length=0;R.last=-1;$('goalCard').classList.remove('show');$('c').classList.remove('gray');$('endBox').classList.add('hidden');$('goalBig').classList.remove('show');toast(text);kickoffFx(text);}
   else if(kind==='end'){sWhistle(3,true);showEnd();}
   else if(kind==='half'){sWhistle(2,true);toast(text,3500);banner('HALF TIME',score[0]+' : '+score[1],2600);}
   else if(kind==='add'){toast('⏱ '+text,2600);}
@@ -2664,7 +2664,7 @@ function lobbyReady(dt){
   return false;
 }
 function rkWaitSec(){try{if(window.VXE&&VXE.rkWait)return VXE.rkWait(VXE.rkBand((net.view||'tp')+(TS===3?'3':'')));}catch(e){}return 60;}   // 방장(호스트) 티어 기준: 높을수록 오래 기다림
-function newMatch(){aiLvSet();applyTeamLays();try{if(!practice&&!tut)$('qcBtn').classList.remove('hidden');}catch(e){}if(window.VXE)VXE.musicStop(0.3);bgmBack();statReset();goalLog.length=0;HLS.length=0;HLP.pend=null;pickEnv();for(const q of players){q.stam=1;q.tired=false;q.sprinting=false;}score=[0,0];clockT=0;lastMin=-1;matchNo++;half=1;koPk=null;koET=false;penRun=false;firstKick=Math.random()<0.5?0:1;kickoff(firstKick,'전반전 킥오프!');drawScreen(0);}
+function newMatch(){OG.length=0;ogWarn=0;aiLvSet();applyTeamLays();try{if(!practice&&!tut)$('qcBtn').classList.remove('hidden');}catch(e){}if(window.VXE)VXE.musicStop(0.3);bgmBack();statReset();goalLog.length=0;HLS.length=0;HLP.pend=null;pickEnv();for(const q of players){q.stam=1;q.tired=false;q.sprinting=false;}score=[0,0];clockT=0;lastMin=-1;matchNo++;half=1;koPk=null;koET=false;penRun=false;firstKick=Math.random()<0.5?0:1;kickoff(firstKick,'전반전 킥오프!');drawScreen(0);}
 function give(p,hands){
   statOwn(p);p.setPiece=false;
   ball.trap.set(0,0,0);
@@ -3607,6 +3607,7 @@ function goalScored(team){
   }
   statGoal(team);score[team]++;gH[half-1]=(gH[half-1]||0)+1;state='goal';stateT=18;pendingKick=1-team;
   const lt=ball.lastTouch,own=lt&&lt.team!==team;
+  if(own&&mode==='online'&&lt&&slotPeer[lt.id])OG[lt.id]=(OG[lt.id]|0)+1;   // 사람 자책골 세기 (장난 방지)
   pushEv('goal',team,lt?(own?lt.nm+' (자책골)':lt.nm):'');
   drawScreen(curMin());
 }
@@ -4058,6 +4059,7 @@ function hostAssignSlots(list){
   for(let i=0;i<NF;i++){
     const p=players[i],pe=slotPeer[i];
     if(!pe){p.ctrl='ai';p.nm=BOTN[i];continue;}
+    if((OG[i]|0)>=3&&mode==='online'){p.ctrl='ai';p.nm=pe===myPeer?nick:sanitizeName((peerPresence(pe)||{}).nm);continue;}   // 자책골 3번: 이번 경기는 AI가 대신
     if(pe===myPeer){p.ctrl=afkAI?'ai':'local';p.nm=nick;}
     else if(peerPresence(pe)&&peerPresence(pe).afk){p.ctrl='ai';p.nm=sanitizeName(peerPresence(pe).nm);}   // 잠수 중: AI가 대신
     else{if(p.ctrl!=='remote'){p.ctrl='remote';p.lk=null;p.netPos.copy(p.pos);p.netT=undefined;p.nrx=p.nrz=undefined;}const pr=peerPresence(pe);p.nm=sanitizeName(pr&&pr.nm);}
@@ -4081,7 +4083,7 @@ function snapshot(){
   return {p:pa,b:[r2(b.x),r2(b.y),r2(b.z),r2(v.x),r2(v.y),r2(v.z)],o:ball.owner?ball.owner.id:-1,
     s:state,kw:koWait?1:0,kt:koTeam,gh:gkHold,h:half,c:Math.round(clockT*10)/10,rs:rsCount,ev:ev,ht:Math.round(time*1000)/1000};
 }
-function snapMeta(){return {rv:Object.keys(RSV).filter(k=>RSV[k].until>Date.now()).map(k=>[+k,RSV[k].u]),fl:players.map(p=>[r2(p.bx),r2(p.bz),p.rl]),lb:lobbyInfo,en:[ENV.ph,ENV.rain],fk:firstKick,sc:score.slice(),sl:slotPeer.slice(),nm:players.map(p=>p.nm),m:matchNo,sx:state==='end'?statPack():undefined};}
+function snapMeta(){return {og:OG.slice(0,NF).map(x=>x|0),rv:Object.keys(RSV).filter(k=>RSV[k].until>Date.now()).map(k=>[+k,RSV[k].u]),fl:players.map(p=>[r2(p.bx),r2(p.bz),p.rl]),lb:lobbyInfo,en:[ENV.ph,ENV.rain],fk:firstKick,sc:score.slice(),sl:slotPeer.slice(),nm:players.map(p=>p.nm),m:matchNo,sx:state==='end'?statPack():undefined};}
 function publishHost(){
   if(!net.nr||time-net.lastPub<0.033)return;net.lastPub=time;   // 위치는 1초에 30번 (작게)
   net.nr.presence({st:snapshot()}).catch(()=>{});
@@ -4220,7 +4222,7 @@ function clientStep(dt){
     if(pr&&pr.st){if(pr.st!==net.rawSt||pr.sm!==net.rawSm){net.rawSt=pr.st;net.rawSm=pr.sm;net.merged=Object.assign({},pr.sm||{},pr.st);}applySnapshot(net.merged,dt);}}
 }
 function netTick(dt){
-  try{mmTick();afkTick();}catch(e){}
+  try{mmTick();afkTick();ogTick();}catch(e){}
   if(!net.nr)return;
   if(state==='lobby')net.sawLobby=true;
   if(net.ranked&&net.sawLobby&&state!=='lobby'&&!net.rkqOff){net.rkqOff=true;try{const P=parent!==window?parent:window;P.VXN&&P.VXN.rkClose&&P.VXN.rkClose();}catch(e){}}   // 경기가 시작되면 경쟁전 대기열에서 빠짐
@@ -4279,7 +4281,7 @@ async function goOnline(){
   if(room){try{nr=await room.join('ss'+TS+'-'+code);}catch(e){nr=null;try{window.claude.lastError='온라인에 연결할 수 없어요 ('+String(e&&(e.message||e)).slice(0,80)+')';}catch(_){}}}
   $('onlineBtn').disabled=false;
   if(!nr){const why=(window.claude&&window.claude.lastError)||'온라인에 연결할 수 없어요';$('status').textContent=why+' — AI 연습으로 시작해요';toast(why+' · AI 연습으로 시작해요',3200);setTimeout(()=>{startSolo();if(myWant===null&&/(?:^|;)m=/.test(window.name||''))pickSlot(TS-1);},1200);return;}
-  net.room=room;net.nr=nr;net.rkqOff=false;net.sawLobby=false;myRole=null;myRdy=false;setTimeout(loadMyAv,300);nr.presence(Object.assign({uid:myUid(),lv:(()=>{try{return VXE.accLevel().lv|0;}catch(e){return 1;}})()},MY_PT?{pt:MY_PT}:{})).catch(()=>{});if(myFmLay)nr.presence({fm:myFmLay,fmn:myFmName}).catch(()=>{});net.t0=Date.now();net.joinT=time;net.lastSnap=null;net.hostPeer=null;net.lastRs=-1;net.lastEv=-1;net.lastMatch=-1;
+  net.room=room;net.nr=nr;net.rkqOff=false;net.sawLobby=false;net.dodgeMark=0;OG.length=0;ogWarn=0;myRole=null;myRdy=false;setTimeout(loadMyAv,300);nr.presence(Object.assign({uid:myUid(),lv:(()=>{try{return VXE.accLevel().lv|0;}catch(e){return 1;}})()},MY_PT?{pt:MY_PT}:{})).catch(()=>{});if(myFmLay)nr.presence({fm:myFmLay,fmn:myFmName}).catch(()=>{});net.t0=Date.now();net.joinT=time;net.lastSnap=null;net.hostPeer=null;net.lastRs=-1;net.lastEv=-1;net.lastMatch=-1;
   net.inp={k:0,kp:0,ka:0,kt:'s',p:0,t:0};
   nr.presence({t0:net.t0,nm:nick,lk:myLook(),hr:myHonor()}).catch(()=>{});
   for(let i=0;i<NF;i++)slotPeer[i]='';
@@ -4350,9 +4352,15 @@ function loadMyAv(){try{const P=parent!==window?parent:window;let a=JSON.parse(P
 function avHTMLg(a){try{const P=parent!==window?parent:window;if(a&&(a.t==='img'&&typeof a.d==='string'&&a.d.startsWith('data:image/')||a.t==='p')&&P.avHTML41)return P.avHTML41(a);}catch(e){}return window.VXI?VXI.icon('face',''):'';}
 // ===== 잠수 방지 (온라인): 경기 중 10초 안 움직이면 경고 · 20초면 내 선수를 AI가 대신 · 다시 조작하면 바로 내가 다시 =====
 let afkT=performance.now(),afkW=false,afkAI=false;
-function afkBack(){if(!afkAI)return;afkAI=false;afkW=false;try{if(net.nr)net.nr.presence({afk:0}).catch(()=>{});}catch(e){}
+function afkBack(){if(!afkAI)return;if(mySlot>=0&&((isHost?OG:(net.merged&&net.merged.og)||[])[mySlot]|0)>=3)return;afkAI=false;afkW=false;try{if(net.nr)net.nr.presence({afk:0}).catch(()=>{});}catch(e){}
   try{const p=players[mySlot];if(p&&isClient){p.ctrl='local';}}catch(e){}toast('다시 내가 조작해요',1200);}
 ['pointerdown','pointermove','touchstart','touchmove','keydown'].forEach(ev=>addEventListener(ev,()=>{afkT=performance.now();if(afkAI)afkBack();},{capture:true,passive:true}));
+function ogTick(){   // 자책골 2번 경고 · 3번이면 AI로 바뀌고 같은 팀이 자동으로 신고
+  if(mode!=='online'||!net.nr)return;const og=isHost?OG:(net.merged&&net.merged.og)||[];
+  if(mySlot>=0){const n=og[mySlot]|0;if(n>=2&&ogWarn<2){ogWarn=2;toast('자책골이 2번이에요 · 한 번 더 하면 이번 경기는 AI가 대신 뛰고 신고돼요',4000);}
+    if(n>=3&&ogWarn<3){ogWarn=3;toast('자책골 3번 · 이번 경기는 AI가 대신 뛰어요',4000);afkAI=true;try{if(isClient&&players[mySlot])players[mySlot].ctrl='remote';}catch(e){}}}
+  for(let i=0;i<NF;i++){if((og[i]|0)<3||i===mySlot||mySlot<0||(i<TS)!==(mySlot<TS))continue;const pe=slotPeer[i],pr=pe&&peerPresence(pe),u=pr&&pr.uid;
+    if(u&&!ogRep[u]){ogRep[u]=1;try{parent.VXN&&parent.VXN.rep(u,'troll').catch(()=>{});}catch(e){}}}}
 function afkTick(){
   if(mode!=='online'||state!=='play'||mySlot<0||!net.nr){afkT=performance.now();if(!afkAI)afkW=false;return;}
   const idle=(performance.now()-afkT)/1000;
@@ -4367,13 +4375,17 @@ function mmTick(){   // ① 매칭 화면 (양 팀 카드 · 경과 시간 · �
       +'<div class="mm-hd"><b class="r">RED TEAM</b><span id="mmC">00:00</span><b class="b">BLUE TEAM</b></div>'
       +'<div class="mm-cards" id="mmCards"></div><div class="mm-roles" id="mmRoles"></div><div class="mm-sub" id="mmS"></div></div>'
       +'<div class="mm-bt"><button id="mmRdy" class="go">준비 완료</button><button id="mmOut" class="x">매칭 취소</button></div>';
-    $('mmOut').onclick=()=>{try{$('quitBtn').click();}catch(e){toMenu();}};
+    $('mmOut').onclick=()=>{const pos=(lobbyInfo[5]|0)===2;
+      if(pos&&net.ranked&&!net.outArm){net.outArm=1;$('mmOut').textContent='한 번 더 누르면 나가요';toast('지금 나가면 닷지 · 점수 -10 · 2분 동안 경쟁전 금지',2600);setTimeout(()=>{net.outArm=0;},3000);return;}
+      net.outArm=0;try{$('quitBtn').click();}catch(e){toMenu();}};
     $('mmRdy').onclick=()=>setReady(!myRdy);
     $('mmRoles').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b&&!b.disabled)setRole(b.dataset.r);});}
   if(!on){if(el.style.display!=='none'){el.style.display='none';net.mmT0=0;net.mmSig='';}return;}
   if(!net.mmT0)net.mmT0=performance.now();el.style.display='flex';
   if(myWant!==null&&myWant>=0&&mySlot!==myWant&&net.pickAt&&performance.now()-net.pickAt>3500){myWant=null;net.pickAt=0;autoPick();}   // 자리가 겹쳐 안 됐으면 다른 자리로
   const pos=(lobbyInfo[5]|0)===2,n=lobbyInfo[1]|0;el.classList.toggle('pos',pos);
+  if(pos&&net.ranked&&!net.dodgeMark){net.dodgeMark=1;try{localStorage.setItem('vx_rk_dodge',JSON.stringify({v:(net.view||'tp')+(TS===3?'3':''),t:Date.now()}));}catch(e){}}   // 매칭 잡힘: 지금 나가면 닷지
+  {const b=$('mmOut');const t=pos&&net.ranked?'나가기 (벌점)':'매칭 취소';if(b.textContent!==t&&!net.outArm)b.textContent=t;}
   if(net.ranked&&!pos&&n<=1&&performance.now()-(net.rkPk||0)>4000){net.rkPk=performance.now();   // 혼자 기다리는 중: 대기열 다시 확인
     try{const P=parent!==window?parent:null,b=P&&P.VXN&&P.VXN.rkPeek&&P.VXN.rkPeek();const cur=(net.code||'');if(b&&b.room&&b.room!==cur&&P.vxRkSwitch)P.vxRkSwitch(b.room,b.t0);}catch(e){}}
   if(pos){const r=lobbyInfo[4]|0;$('mmC').textContent='0:'+String(r).padStart(2,'0');}

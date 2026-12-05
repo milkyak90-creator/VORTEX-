@@ -612,7 +612,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=66"></script>
+<script src="vxecon.js?v=67"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=63"></script>
 <script>
@@ -698,7 +698,7 @@ function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
-  ifr.src='game.html?v=85';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
+  ifr.src='game.html?v=86';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
   wakeOn();
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||!ifr||e.source!==ifr.contentWindow)return;if(e.data&&e.data.starLobby)closeGame();});
@@ -1835,6 +1835,9 @@ function rkLeaveCheck(fromGame){let L=null,Q=null;try{L=JSON.parse(localStorage.
     if(!rkLeaveCheck.asked){rkLeaveCheck.asked=1;setTimeout(()=>vxAsk('<b style="color:#ffd23a">경쟁전 경기가 아직 진행 중이에요</b><br><small style="font-size:13px;color:#9db3de">'+Math.max(1,Math.ceil((180000-(Date.now()-RJ.at))/60000))+'분 안에 돌아가면 탈주가 아니에요 · 원래 자리로 들어가요</small>','경기로 돌아가기','나중에',()=>{rkLeaveCheck.asked=0;$('rjGo').click();}),700);}
     return;}}
   if(L&&!fromGame&&ifr)return;   // 지금 경기 중 (돌아간 경우)
+  if(!L&&(fromGame||!ifr)){let D=null;try{D=JSON.parse(localStorage.getItem('vx_rk_dodge')||'null');localStorage.removeItem('vx_rk_dodge');}catch(e){}   // 닷지: 매칭 잡히고 경기 시작 전에 나감
+    if(D&&Date.now()-(+D.t||0)<10*60000){const r=VXE.rankDodge(/^(tp|fp)3?$/.test(D.v)?D.v:'tp');
+      setTimeout(()=>{vxAsk('<b style="color:#ff7a7a">경쟁전 닷지</b><br>'+(r.d?'점수 '+r.d+'점':'배치고사 중이라 점수는 그대로')+'<br><small style="font-size:13px;color:#9db3de">매칭이 잡힌 뒤 경기 시작 전에 나가서 2분 동안 경쟁전을 못 해요</small>','확인',null,()=>{});rkCardRender();},600);}}
   rkLeaveCheck.asked=0;try{localStorage.removeItem('vx_rk_live');localStorage.removeItem('vx_rk_quit');}catch(e){}
   if(!L)return;const pen=fromGame?!!Q:(Date.now()-(+L.t||0)<30*60*1000);if(!pen)return;
   const r=VXE.rankLeave(/^(tp|fp)3?$/.test(L.v)?L.v:'tp'),d=r.d;

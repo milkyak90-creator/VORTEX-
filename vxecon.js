@@ -260,6 +260,9 @@ function rankLeave(v){const R=rank(v);let d;
   const L=J('vx_rk_lv')||{c:0,ok:0};if((L.c|0)>=3&&(L.ok|0)>=LEAVE_FORGIVE)L.c=2;L.c=(L.c|0)+1;L.ok=0;S('vx_rk_lv',L);
   const ban=L.c<=2?0:L.c===3?3*60000:5*60000;if(ban)S('vx_rk_ban',{u:Date.now()+ban});
   histAdd({m:'rk',sz:0,v,s:[0,3],r:'l',g:0,a:0,rt:0,mvp:0,c:0,rd:d,rn:'탈주',lv:1});changed();return {d,c:L.c,ban};}
+/* 닷지: 경쟁전 매칭이 잡힌 뒤(포지션 고르기) 나가면 점수 -10 (배치고사 중엔 점수 대신 기록만) · 2분 동안 경쟁전 금지 */
+function rankDodge(v){const R=rank(v);let d=0;if(!placing(R)){d=-Math.min(10,R.pt|0);R.pt=Math.max(0,(R.pt|0)+d);delete R.tier;S(RK(v),R);}
+  const b=J('vx_rk_ban'),u=Math.max(b&&b.u||0,Date.now()+120000);S('vx_rk_ban',{u});changed();return {d,ban:u-Date.now()};}
 /* 티어 달성 보상: 처음 그 티어에 오르면 전용 아이템을 줘요 (상점에서 못 사요) */
 function rankUnlock(t){const out=[],o=ownList();for(const it of ITEMS)if(it.ex==='rank'&&(it.rt|0)<=t&&!o.includes(it.k)){o.push(it.k);out.push(it.k);}if(out.length){S('vx_own',o);changed();}return out;}
 function claimSeason(v){const R=rank(v),c=R.rwPend|0;if(!c)return 0;R.rwPend=0;delete R.tier;S(RK(v),R);add(c,0);return c;}
@@ -407,7 +410,7 @@ document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(
 // 첫 터치 때 소리 준비 (모바일은 사용자가 화면을 눌러야 소리가 남)
 addEventListener('pointerdown',function warm(){removeEventListener('pointerdown',warm,true);sctx();for(const n in SFXD)sload(n);},true);
 
-window.VXE={badWord,cleanWord,monthLeft,seasonName,placeAvg,placeScore,RKS:['tp','fp','tp3','fp3'],rkTier:v=>tierOf(rank(v).pt|0),rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
+window.VXE={rankDodge,badWord,cleanWord,monthLeft,seasonName,placeAvg,placeScore,RKS:['tp','fp','tp3','fp3'],rkTier:v=>tierOf(rank(v).pt|0),rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
   ATT,att,claimAtt,TIERS,DIV,tierOf,divOf,tierName,nextGoal,pointsFor,pointsVs,expectWin,emblem,daysLeft,claimSeason,rank,rankRecord,seasonTrophies,TITLES,TCOND,titlesEarned,titleBest,titleSel,honor,
   matchReward,badge,TBADGE,pass,passAdd,passClaim,passRw,passRwP,passClaimP,passPremium,PASS_PREM,BOX,BOXREF,boxOpen,deals,buyDeal,PACKS,buyPack,packBought,sets,buySet,FREE,itemOf,grant,priceTxt,DPRICE,EMOS,emoOwned,cos,accLevel,histAdd,hist,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title','vx_pass','vx_hist','vx_avatar','vx_club','vx_cos','vx_packs']};
 })();
