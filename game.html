@@ -2,7 +2,11 @@
 <html lang="ko">
 <head>
 <script>try{if(/(?:^|;)m=\w+/.test(window.name||'')||/[?&]m=/.test(location.search))document.documentElement.className+=' vxl';}catch(e){}</script>
-<style>html.vxl #menu,html.vxl #menu *{visibility:hidden!important}html.vxl body{background:#070d1c}</style>
+<style>html.vxl #menu,html.vxl #menu *{visibility:hidden!important}html.vxl body{background:#070d1c}#mmOv{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:60;display:none;flex-direction:column;align-items:center;gap:6px;padding:16px 28px 14px;border-radius:20px;background:rgba(8,14,32,.88);box-shadow:inset 0 0 0 2px #ffd23a,0 10px 40px rgba(0,0,0,.5);color:#fff;font-weight:800;text-align:center;min-width:300px}
+#mmOv b{font-size:20px;color:#ffd23a}#mmOv .t{font:900 40px Oswald,sans-serif;line-height:1}#mmOv .s{font-size:13px;color:#9db3de;max-width:420px}
+#mmOv .bt{display:flex;gap:8px;margin-top:6px}#mmOv button{height:38px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:900;color:#fff;background:#24345c;border:0}
+#mmOv .sp{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,210,58,.25);border-top-color:#ffd23a;animation:mmspin 1s linear infinite}@keyframes mmspin{to{transform:rotate(360deg)}}
+</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>스타 사커 3D</title>
@@ -4169,6 +4173,7 @@ function clientStep(dt){
     if(pr&&pr.st){if(pr.st!==net.rawSt||pr.sm!==net.rawSm){net.rawSt=pr.st;net.rawSm=pr.sm;net.merged=Object.assign({},pr.sm||{},pr.st);}applySnapshot(net.merged,dt);}}
 }
 function netTick(dt){
+  try{mmTick();}catch(e){}
   if(!net.nr)return;
   if(state==='lobby')net.sawLobby=true;
   if(net.ranked&&net.sawLobby&&state!=='lobby'&&!net.rkqOff){net.rkqOff=true;try{const P=parent!==window?parent:window;P.VXN&&P.VXN.rkClose&&P.VXN.rkClose();}catch(e){}}   // 경기가 시작되면 경쟁전 대기열에서 빠짐
@@ -4198,7 +4203,7 @@ function netTick(dt){
     if(!(host.pr&&host.pr.st))net.status='호스트 기다리는 중…';
   }
   updateNetPanel(list);
-  if(!net.pickShown&&(isHost||net.lastSnap)){net.pickShown=true;openPicker();}
+  if(!net.pickShown&&(isHost||net.lastSnap)){net.pickShown=true;autoPick();}   // 포지션 창 대신: 늘 하던 자리로 자동 · 매칭 화면 보여 줌
   return 'ok';
 }
 function updateNetPanel(list){
@@ -4263,6 +4268,31 @@ function pickSlot(i){
   else if(net.nr)net.nr.presence({want:i}).catch(()=>{});
   closePicker();
 }
+// 온라인: 들어오자마자 포지션 창을 띄우지 않고, 지난번 자리(없으면 공격수)로 자동 선택 · 파티원과 같은 팀 · 사람이 적은 팀으로
+function autoPick(){
+  if(myWant!==null&&myWant>=0)return;
+  const want=lsGet('vx_prole')||'FW',hum=[0,0];for(let j=0;j<NF;j++)if(slotPeer[j]&&j!==mySlot)hum[j<TS?0:1]++;
+  const pt=partyTeam(),t=pt>=0?pt:(hum[1]<hum[0]?1:0);
+  const free=i=>!slotPeer[i]||slotPeer[i]===myPeer;
+  const order=[];for(let k=0;k<TS;k++)order.push(t*TS+k);for(let k=0;k<TS;k++)order.push((1-t)*TS+k);
+  const rl=i=>(players[i]&&players[i].rl)||POSN[i%TS];
+  let pick=order.find(i=>free(i)&&rl(i)===want&&(pt<0||(i<TS?0:1)===pt));
+  if(pick==null)pick=order.find(i=>free(i)&&rl(i)!=='GK'&&(pt<0||(i<TS?0:1)===pt));
+  if(pick==null)pick=order.find(i=>free(i));
+  if(pick!=null)pickSlot(pick);else openPicker();}
+function mmTick(){   // 매칭 화면: 온라인 대기실에 있는 동안
+  let el=$('mmOv');const on=mode==='online'&&state==='lobby'&&!!net.nr&&$('picker').classList.contains('hidden')&&$('fmt').classList.contains('hidden');
+  if(!el){if(!on)return;el=document.createElement('div');el.id='mmOv';document.body.appendChild(el);
+    el.innerHTML='<div class="sp"></div><b id="mmT"></b><div class="t" id="mmC">0:00</div><div class="s" id="mmS"></div><div class="bt"><button id="mmPos">포지션 바꾸기</button><button id="mmOut">나가기</button></div>';
+    $('mmPos').onclick=()=>openPicker();$('mmOut').onclick=()=>{try{$('quitBtn').click();}catch(e){toMenu();}};}
+  if(!on){if(el.style.display!=='none'){el.style.display='none';net.mmT0=0;}return;}
+  if(!net.mmT0)net.mmT0=performance.now();el.style.display='flex';
+  const sec=Math.floor((performance.now()-net.mmT0)/1000),n=lobbyInfo[1]|0;
+  const ttl=net.ranked?'경쟁전 상대 찾는 중':net.code==='random'?'같이 할 사람 모으는 중':'친구 기다리는 중';
+  const sub=lobbyInfo[2]?lobbyInfo[2]+'초 뒤 빈 자리는 AI가 채워요':lobbyInfo[3]&&n<lobbyInfo[3]?n+' / '+lobbyInfo[3]+'명 · 꽉 차면 시작해요':n+'명 모였어요 · 곧 시작해요';
+  const me=mySlot>=0?((mySlot<TS?'RED ':'BLUE ')+(slotLab?slotLab(mySlot)[1]:'')):'자리 고르는 중';
+  if($('mmT').textContent!==ttl)$('mmT').textContent=ttl;$('mmC').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  const st=sub+' · 내 자리 '+me;if($('mmS').textContent!==st)$('mmS').textContent=st;}
 function openPicker(){
   renderPicker();$('pkSpec').classList.toggle('hidden',mode!=='online');
   $('picker').classList.remove('hidden');if(mode==='solo'&&state!=='lobby')paused=true;
@@ -6068,6 +6098,7 @@ $('hlClose').addEventListener('click',e=>{e.stopPropagation();hlClose();});
 $('onlineBtn').addEventListener('click',goOnline);
 $('picker').addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.ps');if(!el||el.classList.contains('taken'))return;
   const want=+el.dataset.slot,pt=partyTeam();if(pt>=0&&(want<TS?0:1)!==pt){toast('파티원과 같은 팀 자리만 고를 수 있어요',2200);return;}
+  try{lsSet('vx_prole',(players[want]&&players[want].rl)||POSN[want%TS]);}catch(e){}
   pickSlot(want);});
 // 파티: 파티원이 이미 고른 팀이 있으면 그 팀만 (로비에서 window.name 의 pt= 로 받음)
 function partyTeam(){if(!MY_PT||mode!=='online')return -1;
