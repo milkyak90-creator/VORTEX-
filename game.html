@@ -34,6 +34,7 @@
 #mmOv .mm-c .ps.tt{display:flex;align-items:center;justify-content:center;gap:3px;color:#1a0d00!important;background:linear-gradient(90deg,#b8862b,#ffe08a,#b8862b);clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}#mmOv .mm-c .ps.tt img{height:14px;width:auto}#mmOv .mm-c .ps.tt.g1{background:linear-gradient(90deg,#0d6b5a,#3fe0b8 50%,#0d6b5a)}#mmOv .mm-c .ps.tt.g1{color:#04201a!important}#mmOv .mm-c .ps.tt.g2{background:linear-gradient(90deg,#1a4fc0,#5fb4ff 50%,#1a4fc0);color:#fff!important}#mmOv .mm-c .ps.tt.g3{background:linear-gradient(90deg,#6a2bd0,#c78bff 50%,#6a2bd0);color:#fff!important}#mmOv .mm-c .ps.tt.g4{background:linear-gradient(90deg,#ff5f6d,#ffc371,#6dffb0,#5fb4ff,#c78bff,#ff5f6d);background-size:300% 100%;color:#1a1020!important;animation:luTT 2.4s linear infinite}#mmOv .gkTx{background:linear-gradient(90deg,#ff3b3b,#ffd23a,#fff6c8,#ffd23a,#ff3b3b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:900;animation:luTT 2s linear infinite}#mmOv .mm-c .nm .clt{display:block;font-size:9px;color:#7fd8ff;font-weight:800;line-height:1.1}#mmOv .mm-c .ps.tt.g5{background:linear-gradient(90deg,#b0360c,#ff9a3a 50%,#b0360c);color:#fff!important}#mmOv .mm-c .ps.tt.g7{background:linear-gradient(90deg,#2a0a7a,#6a2bff,#00b8d4,#c21fb8,#2a0a7a);background-size:400% 100%;color:#fff!important;text-shadow:0 0 4px #3a0ca3,0 1px 0 #10002a;animation:luTT 1.8s linear infinite;box-shadow:0 0 10px rgba(0,229,255,.6)}#mmOv .mm-c .ps.tt.g6{background:linear-gradient(90deg,#8a0f0f,#ff3b3b,#ffd23a,#ff3b3b,#8a0f0f);background-size:300% 100%;color:#fff!important;text-shadow:0 1px 0 #3a0000;animation:luTT 2s linear infinite}#mmOv .mm-c .ps.tt i{font-style:normal;font-size:9px;padding:0 3px;border-radius:3px;background:rgba(0,0,0,.25);color:#fff}#mmOv .mm-c .ps:not(.tt){background:transparent}
 #hint{display:none!important}   /* 화면 하단 흰 설명 글씨 숨김 */
 #zCam span,#zKick span{display:none!important}#zCam,#zKick{background:none!important}   /* 화면 위 흰 안내 글씨 (마르세유 턴 등) 숨김 */
+#pingTag{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:6;display:none;align-items:center;gap:5px;padding:3px 9px;border-radius:10px;background:rgba(6,12,24,.6);color:#fff;font:700 11px 'Noto Sans KR',sans-serif;pointer-events:none;letter-spacing:.02em}#pingTag.on{display:flex}#pingTag i{width:7px;height:7px;border-radius:50%;background:#3fd97a;box-shadow:0 0 6px currentColor}#pingTag.mid i{background:#ffd23a}#pingTag.bad i{background:#ff4d4d}   /* 온라인 핑 */
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1536,7 +1537,7 @@ async function join(roomName){
 <div class="btn act" id="bShoot"><i class="o">⚽</i><i class="x">🦵</i><span class="o">슛 (꾹)</span><span class="x">태클</span></div>
 <div class="btn act" id="bPass"><i class="o">🎯</i><i class="x">🙋</i><span class="o">패스</span><span class="x">패스요청</span></div>
 <div id="stam"><i id="stamI"></i></div><div id="stamL">스태미나</div>
-<div id="hint" class="hidden">이동 WASD · 화면 아래쪽을 마우스로 그어서 차기(빠를수록 세게) · 위쪽을 끌면 카메라 · 슛 Space · 땅슛은 아래쪽 화면을 위에서 아래로 긋기 · 패스 J · 질주 Shift(누르는 동안) · 점프 C · 마르세유 턴 F · 카메라 Q/E</div>
+<div id="pingTag"><i></i><span>-- ms</span></div><div id="hint" class="hidden">이동 WASD · 화면 아래쪽을 마우스로 그어서 차기(빠를수록 세게) · 위쪽을 끌면 카메라 · 슛 Space · 땅슛은 아래쪽 화면을 위에서 아래로 긋기 · 패스 J · 질주 Shift(누르는 동안) · 점프 C · 마르세유 턴 F · 카메라 Q/E</div>
 
 <div class="overlay" id="menu"><div class="panel mp"><div class="mp-left"><div class="mp-head"><h1>STAR<br><em>SOCCER</em> 3D</h1><p id="menuSub">5 대 5 온라인 매치 · GK·DF·MF·FW 포지션 선택<br>빈 자리는 AI가 채움</p></div><div class="envrow" id="sizeRow" role="radiogroup" aria-label="경기 인원"><button type="button" data-size="3">3 대 3</button><button type="button" data-size="5">5 대 5</button></div><details class="mpd" id="idCard" open><summary>⚙ 닉네임 · 방 코드</summary><div class="fields"><label>닉네임<input id="nick" maxlength="10" autocomplete="off" enterkeyhint="done"></label><label>방 코드<input id="roomCode" maxlength="16" value="random" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label></div></details><details class="mpd" id="keysCard"><summary>🎮 조작법</summary><div class="keys">
     <b>조이스틱 / WASD</b><span>이동 (카메라 방향 기준)</span>
@@ -5801,6 +5802,13 @@ const fmtEl=$('fmt'),pickerEl=$('picker');
 const AD={n:0,sum:0,warm:90,calm:0,calmAll:0,ceil:PR_MAX,lastUp:0,lastDown:0,rendered:false};
 function setPR(v){pr=v;renderer.setPixelRatio(pr);needRender=3;}
 // 해상도 자동 조절: 프레임이 계속 느리면 한 단계 낮추고, 한참 여유로우면 천천히 되올림
+function pingHud(now){   // 온라인 경기 중 오른쪽 위에 작게 핑 표시 (1초마다)
+  if(now-(pingHud.t||0)<1000)return;pingHud.t=now;const el=$('pingTag');if(!el)return;
+  const on=mode==='online'&&net&&net.nr&&state!=='lobby'&&state!=='end'&&!R.on;
+  if(!on){if(el.classList.contains('on'))el.classList.remove('on');return;}
+  let pg=null;try{if(isClient&&net.hostPeer&&net.nr.ping)pg=net.nr.ping(net.hostPeer);else if(isHost&&net.nr.ping){let sum=0,n=0;for(const k in slotPeer){const r=net.nr.ping(slotPeer[k]);if(typeof r==='number'&&isFinite(r)){sum+=r;n++;}}pg=n?Math.round(sum/n):null;}}catch(e){}
+  el.classList.add('on');el.classList.toggle('mid',pg!=null&&pg>=80&&pg<150);el.classList.toggle('bad',pg!=null&&pg>=150);
+  el.lastChild.textContent=pg==null?(isHost?'호스트':'-- ms'):Math.round(pg)+' ms';}
 function adaptRes(raw,now){
   if(!AD.rendered||raw>250){AD.n=0;AD.sum=0;return;}
   if(AD.warm>0){AD.warm--;return;}
@@ -5841,6 +5849,7 @@ function loop(now){
     if(needRender>0||fmtEl.classList.contains('hidden')){renderer.render(scene,camera);AD.rendered=true;if(needRender>0)needRender--;}   // 포메이션 화면이 화면을 가리는 동안엔 3D를 그리지 않음
   }catch(e){bad(e);}
   try{ballInd();}catch(e){}
+  try{pingHud(now);}catch(e){}
   try{if(EMB.length||mode==='online')emFrame();}catch(e){}
   adaptRes(raw,now);
 }
