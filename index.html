@@ -709,7 +709,7 @@ function kickoff(rc){
   launch(dest(cur),cur.n===3?3:5,rc);}
 $('go').onclick=()=>{if(cur.soon){toast('3 대 3은 준비 중이에요');return;}
   if(cur.rk){const G=VXE.rkGate();if(!G.ok){toast(G.why==='lv'?'경쟁전은 선수 레벨 '+G.need+'부터 할 수 있어요 (지금 '+G.lv+')':'경쟁전에서 나가서 '+Math.ceil(G.ms/60000)+'분 동안 경쟁전을 못 해요',2800);return;}}
-  if(dest(cur)==='online'){goFs();kickoff(cur.rk?(view==='fp'?'rkf-random':'rk-random'):'random');   // 경쟁전은 모든 티어가 한 대기열 (점수는 상대 평균 점수로 보정)return;}   // 경쟁전은 1인칭·3인칭끼리 따로 매칭   // 온라인: 바로 빠른 매칭 (친구와는 👥 버튼)
+  if(dest(cur)==='online'){goFs();kickoff(cur.rk?(view==='fp'?'rkf-random':'rk-random'):'random');return;}   // 경쟁전은 모든 티어가 한 대기열 (점수는 상대 평균 점수로 보정) · 1인칭·3인칭끼리 따로 매칭   // 온라인: 바로 빠른 매칭 (친구와는 👥 버튼)
   kickoff();};
 $('frBtn').onclick=openRoom;
 function updFr(){$('frBtn').style.display=dest(cur)==='online'&&!cur.rk?'flex':'none';$('go').querySelectorAll('span')[1].textContent=dest(cur)==='online'?(cur.rk?'경쟁전':'빠른 매칭'):'킥오프';}
