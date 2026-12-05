@@ -1583,7 +1583,7 @@ function adHouse(done){let o=document.getElementById('adOv');if(!o){o=document.c
     +(pick==='pass'?'<div class="adArt" style="color:#ffd23a">PREMIUM PASS</div><h3>프리미엄 시즌 패스</h3><p>💎 '+VXE.PASS_BONUS.d+' + 🪙 '+fmt(VXE.PASS_BONUS.c)+' 즉시 · 경험치 +25% · 전용 유니폼·공·이펙트</p><button class="adGo" data-ad="pass">패스 보기</button>'
       :'<div class="adArt" style="color:#7fd8ff">NO ADS</div><h3>광고 없이 플레이</h3><p>₩'+VXE.ADFREE_KRW+' 한 번 결제로 경기 후 광고 영구 제거</p><button class="adGo" data-ad="shop">상점에서 보기</button>')+'</div>';
   o.style.display='flex';let t=5;const x=document.getElementById('adX');const iv=setInterval(()=>{t--;if(t<=0){clearInterval(iv);x.disabled=false;x.textContent='✕';}else x.textContent=t;},1000);
-  o.onclick=e=>{if(e.target.closest('#adX')&&!x.disabled){o.style.display='none';done&&done();return;}const g=e.target.closest('[data-ad]');if(g&&!x.disabled){o.style.display='none';done&&done();if(g.dataset.ad==='pass')openPass();else if(window.openShop)openShop();}};}
+  o.onclick=e=>{if(e.target.closest('#adX')&&!x.disabled){o.style.display='none';done&&done();return;}const g=e.target.closest('[data-ad]');if(g&&!x.disabled){o.style.display='none';done&&done();if(g.dataset.ad==='pass')document.getElementById('passBtn').click();else if(window.openShop)openShop();else document.getElementById('shopBtn').click();}};}
 /* 설정 창: 소리 · 개인정보처리방침 · 계정 */
 function openSet(){let o=document.getElementById('setOv');if(!o){o=document.createElement('div');o.id='setOv';document.body.appendChild(o);
     o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-sx]'))o.style.display='none';});}
