@@ -249,7 +249,7 @@ function badWord(s){const t=bwNorm(s);return BADW.some(w=>t.includes(w));}
 function cleanWord(s){let o=String(s||'');for(const w of BADW){const re=new RegExp(w.split('').map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[\\s0-9_\\-\\.\\*~]*'),'gi');o=o.replace(re,m=>'*'.repeat(m.length));}return o;}
 /* 매칭: 모든 티어가 한 대기열 · 티어대(0 유스~프로 · 1 스타~월드클래스 · 2 레전드~)가 높을수록 사람을 더 오래 기다려요 */
 function rkBand(v){const t=tierOf(rank(v).pt|0);return t>=7?2:t>=4?1:0;}
-const rkWait=b=>[60,90,120][b|0]||60;
+const rkWait=b=>(b|0)===0?60:0;   // 하위 티어(유스~프로·배치고사)만 60초 뒤 빈 자리 AI · 스타 이상은 사람으로 꽉 찰 때까지 (0 = AI 없음)
 function rkBan(){const b=J('vx_rk_ban');return b&&b.u>Date.now()?b.u-Date.now():0;}
 function rkGate(){const b=rkBan();if(b)return {ok:false,why:'ban',ms:b};const lv=accLevel().lv;if(!FREE&&lv<RK_LV)return {ok:false,why:'lv',lv,need:RK_LV};return {ok:true};}
 function rankLeave(v){const R=rank(v);let d;
