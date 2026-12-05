@@ -1863,7 +1863,7 @@ function renderRank(){
   if(rkTab==='lb'){renderBoard(v,R);return;}
   if(rkTab==='tier'){let h=rkTabsHTML()+'<div class="tgl">';   // 티어 종류 · 몇 점부터 · 이기면/지면
     h+='<div class="tgr gk'+(VXE.gkOn(v)?' me':'')+'"><span class="te">'+VXE.gkEmblem(46)+'</span><span class="tn"><b class="gkTx">그라운드 킹</b>'+(VXE.gkOn(v)?'<i>지금 여기</i>':'')+'<small>순위로 정해지는 최고 티어</small></span><span class="tp" style="font-size:13px;white-space:normal;text-align:right">월드클래스 이상<br>+ 순위 500위 안</span><span class="tw"><em style="color:#9db3de">점수는</em><em style="color:#9db3de">원래 티어</em></span><span class="tr2">시즌 칭호<br>그라운드 킹</span></div>';
-    for(let i=VXE.TIERS.length-1;i>=0;i--){const T=VXE.TIERS[i],nx=VXE.TIERS[i+1],me=i===t,P=VXE.pointsFor(T.p);
+    for(let i=VXE.TIERS.length-1;i>=0;i--){const T=VXE.TIERS[i],nx=VXE.TIERS[i+1],me=i===t&&!VXE.gkOn(v)&&!VXE.placing(R),P=VXE.pointsFor(T.p);
       h+='<div class="tgr'+(me?' me':'')+'"><span class="te">'+VXE.emblem(i,i>=6?-1:4,46)+'</span><span class="tn"><b style="color:'+T.c+'">'+T.n+'</b>'+(me?'<i>지금 여기</i>':'')+'<small>'+(i>=6?'단계 없음 · 점수로 경쟁':'V → I · 100점마다 한 단계')+'</small></span>'
         +'<span class="tp">'+fmtN(T.p)+'점'+(nx?' ~ '+fmtN(nx.p-1)+'점':' 이상')+'</span><span class="tw"><em style="color:#3fd97a">승 +'+P.w+'</em><em style="color:#ff7a7a">패 −'+P.l+'</em></span><span class="tr2">시즌 보상<br>'+fmtN(T.rw)+' 코인</span></div>';}
     h+='</div><p class="lbmsg" style="margin-top:8px;font-size:12px">점수는 같은 점수 상대 기준 · 강한 상대를 이기면 더 많이 올라요 · 시즌 보상은 시즌 최고 티어 기준 (5경기 이상)</p>';
