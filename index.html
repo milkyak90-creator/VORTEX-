@@ -642,7 +642,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=57"></script>
-<script src="vxecon.js?v=79"></script>
+<script src="vxecon.js?v=80"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=65"></script>
 <script>
@@ -1529,7 +1529,7 @@ $('shBody').onclick=e=>{
     if(res&&res.err){VXE.sfx('error');toast(res.err==='poor'?'코인 부족':'다이아 부족');return;}boxShow(res.out);renderShop();renderWal();return;}
   {const cb=e.target.closest('[data-coin]');if(cb){const P=VXE.COIN_PACKS[+cb.dataset.coin];vxAsk('🪙 '+fmtN(P.c)+' 코인<br><span style="color:#7fd8ff">💎 '+fmtN(P.d)+'</span>','교환','취소',()=>{const r=VXE.buyCoins(+cb.dataset.coin);if(r==='poorD'){VXE.sfx('error');toast('다이아 부족');return;}VXE.sfx('coin',0.8);toast('🪙 '+fmtN(P.c)+' 코인 획득');renderShop();renderWal();});return;}}
   {const ab=e.target.closest('[data-adrw]');if(ab&&!ab.disabled){const k=ab.dataset.adrw;window.VXAD.reward(ok=>{if(!ok)return;const v=VXE.adRwGive(k);if(v){VXE.sfx('reward');toast((k==='c'?'🪙 ':'💎 ')+v+' 획득!');}renderShop();renderWal();});return;}}
-  if(e.target.closest('[data-ex]')){const w=VXE.wallet();if(w.d<10){VXE.sfx('error');toast('다이아 부족');return;}VXE.add(1000,-10);VXE.sfx('coin',0.8);toast('🪙 1,000 코인으로 교환 완료');renderShop();renderWal();return;}
+  
   {const py=e.target.closest('[data-pay]');if(py)toast(py.dataset.pay==='ad'?'광고 제거는 플레이스토어 앱 출시 후 결제 가능':py.dataset.pay==='pass'?'패스 현금 결제는 플레이스토어 앱 출시 후 오픈':'다이아 충전은 플레이스토어 앱에서 오픈');}};
 // 상자 여는 연출: 한 장씩 뒤집히며 등급 색으로 빛남
 function boxShow(out){let el=$('boxPop');if(!el){el=document.createElement('div');el.id='boxPop';document.body.appendChild(el);el.onclick=()=>{if(el.dataset.done)el.classList.remove('on');};}
