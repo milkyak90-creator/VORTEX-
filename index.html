@@ -1965,7 +1965,7 @@ function lobby41(){
   try{
     const v=typeof view!=='undefined'?view:'tp',R0=VXE.rank(v),hn=VXE.honor(v),A=VXE.accLevel(),PS=VXE.pass();
     const CO=VXE.cos();q('avSm').className='av fr-'+CO.fr;q('ncard').className='a nc-'+CO.nc;q('avSm').innerHTML=avHTML();q('lvHex').textContent=A.lv;q('pNm').textContent=myName();
-    q('pSub').innerHTML=VXE.emblem(R0.tier,VXE.divOf(R0.pt|0),30)+IC('trophy')+' '+fmt(hn.tr)+' <small>'+esc(VXE.tierName(R0.pt|0))+'</small>';
+    q('pSub').innerHTML=VXE.placing(R0)?'<small>배치고사 '+(R0.pl|0)+' / '+VXE.PLN+'</small>':(VXE.gkOn(v)?VXE.gkEmblem(30)+' <small class="gkTx">그라운드 킹</small>':VXE.emblem(R0.tier,VXE.divOf(R0.pt|0),30)+' <small>'+esc(VXE.tierName(R0.pt|0))+'</small>')+' <b style="font-size:13px;color:#fff">'+fmt(R0.pt|0)+'점</b>';   // 트로피 대신 경쟁전 점수
     q('psLv').textContent=PS.lv;q('psSe').textContent=PS.s.replace(/^(\d+)-0?(\d+)$/,'$2월')+' · '+VXE.monthLeft()+'일';
     let bar='';const seg=10,on=Math.round(PS.into/PS.need*seg);for(let i=0;i<seg;i++)bar+='<i class="'+(i<on?'on':'')+'"></i>';q('psBar').innerHTML=bar;
     q('psXp').textContent=PS.lv>=PS.max?'최고 레벨 달성!':fmt(PS.into)+' / '+fmt(PS.need)+' XP';
