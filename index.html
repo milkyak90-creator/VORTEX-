@@ -472,7 +472,8 @@ img.ttb{width:24px;height:24px;vertical-align:middle;margin:-4px 4px -2px 0}
 /* 상점 v42 */
 .shbn{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:10px;border-radius:16px;background:linear-gradient(90deg,#3a1d7a,#7a2b9a 60%,#c4570e);box-shadow:inset 0 0 0 2px #ffd23a}
 .shbn div{flex:1}.shbn b{display:block;font-size:20px;font-weight:900}.shbn small{font-size:13px;color:#ffe0b0;font-weight:700}
-.shbn button{height:44px;padding:0 18px;border-radius:12px;font-size:17px;font-weight:900;color:#1a0d00;background:linear-gradient(#ffe066,#ffb02e)}.shbn button.own{background:#2a3a5c;color:#9db3de}
+.shbn button{height:44px;padding:0 18px;border-radius:12px;font-size:17px;font-weight:900;color:#1a0d00;background:linear-gradient(#ffe066,#ffb02e)}.shbn button+button{margin-left:6px}
+.shbn button.own{background:#2a3a5c;color:#9db3de}
 .shsec{margin:8px 2px 8px;font-size:17px;font-weight:900}.shsec small{font-size:12px;color:#9db3de;font-weight:700;margin-left:6px}
 .pkart{display:grid!important;grid-template-columns:1fr 1fr;gap:2px;padding:4px}.pkart i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;overflow:hidden}.pkart i img,.pkart i svg{max-width:40px;max-height:40px}.pkart i .swa,.pkart i .avf,.pkart i .ncs{transform:scale(.45)}
 .sc .nm small{font-size:12px;color:#ffd23a}
@@ -1404,7 +1405,8 @@ function renderShop(){
   if(shCat==='rec'){
     const PS=VXE.pass();
     h+='<div class="shsec">기간 한정 세트 <small>매주 월요일 갱신 · 보유 아이템은 가격에서 차감</small></div><div class="sgrid sg2">'+VXE.sets().map(setCard).join('')+'</div>';
-    h+='<div class="shbn"><div><b>프리미엄 시즌 패스</b><small>레벨마다 보상 하나 더 · 은하수 유니폼 · 은하수 공 · 볼텍스 골 이펙트 · 볼텍스 테두리</small></div>'+(PS.pr?'<button class="own">✓ 구매함</button>':'<button data-prem="1">💎 '+VXE.PASS_PREM+'</button>')+'</div>';
+    h+='<div class="shbn"><div><b>프리미엄 시즌 패스</b><small>즉시 💎'+VXE.PASS_BONUS.d+' + 🪙'+fmtN(VXE.PASS_BONUS.c)+' · 경험치 +25% · 레벨마다 보상 하나 더 · 은하수 유니폼·공 · 볼텍스 이펙트·테두리</small></div>'+(PS.pr?'<button class="own">✓ 구매함</button>':'<button data-pay="pass">₩'+VXE.PASS_KRW+'</button><button data-prem="1">💎 '+VXE.PASS_PREM+'</button>')+'</div>';
+    h+='<div class="shbn" style="background:linear-gradient(90deg,#123a4a,#1d5a6e)"><div><b>광고 제거</b><small>한 번 결제로 경기 후 광고 영구 제거</small></div>'+(VXE.adFree()?'<button class="own">✓ 구매함</button>':'<button data-pay="ad">₩'+VXE.ADFREE_KRW+'</button>')+'</div>';
     h+='<div class="shsec">오늘의 특가 <small>40% 할인 · 자정에 갱신</small></div><div class="sgrid">';
     for(const x of VXE.deals()){const it=VXE.itemOf(x.k);h+=shCard(it,{c:x.c,d:x.d},'-40%');}
     h+='</div><div class="shsec">새로 나온 아이템</div><div class="sgrid">'+VXE.ITEMS.filter(i=>i.nw&&!i.ex&&!VXE.owns(i.k)).slice(0,8).map(it=>shCard(it)).join('')+'</div>';
@@ -1575,8 +1577,9 @@ document.addEventListener('click',e=>{if(e.target.closest('#psCash'))toast('현�
    (앱에서는 window.VXAD.show(done) 를 AdMob 전면 광고로 바꿔 끼우면 됨 · 지금은 자체 광고 화면) */
 window.VXAD=window.VXAD||{show(done){adHouse(done);}};
 function adAfterMatch(){try{if(VXE.adFree())return;const a=lsJ('vx_ad')||{};a.n=(a.n|0)+1;if(!a.k)a.k=1+Math.floor(Math.random()*2);
-  if(a.n>=a.k){a.n=0;a.k=1+Math.floor(Math.random()*2);localStorage.setItem('vx_ad',JSON.stringify(a));setTimeout(()=>window.VXAD.show(()=>{}),700);}
+  if(a.n>=a.k){a.n=0;a.k=1+Math.floor(Math.random()*2);localStorage.setItem('vx_ad',JSON.stringify(a));setTimeout(()=>window.VXAD.show(adUpsell),700);   // 광고가 끝나면 광고 제거 권유}
   else localStorage.setItem('vx_ad',JSON.stringify(a));}catch(e){}}
+function adUpsell(){if(VXE.adFree())return;setTimeout(()=>vxAsk('<b style="font-size:20px;color:#7fd8ff">광고 없이 플레이</b><br><span style="font-size:15px">경기 끝날 때마다 나오는 광고를 영구 제거</span><br><b style="font-size:24px;color:#ffd23a">₩'+VXE.ADFREE_KRW+'</b><br><small style="font-size:12px;color:#9db3de">한 번 결제 · 계정에 저장</small>','광고 제거하기','나중에',()=>{toast('광고 제거는 플레이스토어 앱 출시 후 결제 가능');}),250);}
 function adHouse(done){let o=document.getElementById('adOv');if(!o){o=document.createElement('div');o.id='adOv';document.body.appendChild(o);}
   const P=VXE.pass(),pick=!P.pr&&Math.random()<0.6?'pass':'ad';
   o.innerHTML='<div class="adBx"><span class="adTag">광고</span><button class="adX" id="adX" disabled>5</button>'
