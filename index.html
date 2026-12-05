@@ -990,8 +990,13 @@ window.PTV=(function(){
     if(/^player$/i.test(n)){say('obNickMsg','다른 이름을 골라 주세요');return;}
     if(VXE.badWord&&VXE.badWord(n)){say('obNickMsg','욕설·비속어가 들어간 닉네임은 사용 불가');return;}
     busy=true;$('obNickGo').disabled=true;say('obNickMsg','확인 중...');
-    try{if(sbc()){await VXN.ready();await VXN.nickClaim(toKey(n),n);}enter(n);show(2);}
-    catch(e){say('obNickMsg',errText(e));}
+    const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({message:'timeout'}),ms))]);
+    try{if(sbc()){await TO(VXN.ready(),8000);await TO(VXN.nickClaim(toKey(n),n),8000);}enter(n);show(2);}
+    catch(e){const m=String(e&&(e.msg||e.message||e.code)||'');let mine=null;
+      if(/nick-taken/.test(m)){try{mine=await TO(VXN.nickOf(),6000);}catch(_){}}
+      if(mine&&mine.toLowerCase()===n.toLowerCase()){enter(mine);show(2);}          // 이미 내가 가진 이름 → 그대로 진행
+      else if(/nick-taken/.test(m))say('obNickMsg',errText(e));
+      else{enter(n);show(2);toast('서버 연결 불안정 · 이 기기에 먼저 저장');}}   // 서버 문제면 막지 않고 진행
     busy=false;$('obNickGo').disabled=false;}
   $('obNickGo').onclick=nickGo;$('lgnick').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();nickGo();}};
   // ③ 프로필 사진
