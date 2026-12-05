@@ -13,7 +13,7 @@ const HAIRS=['short','buzz','bald'];
 const BOOTS=[0x15151a,0xf2f2f2,0xff7a1a,0x38d6ff,0xe0b51f,0xd23c57,0x7affc8,0x7b3fc4,0xd4a52a,0xc0c6d0,0xff4fd8,0x1b2a6b];
 const KITC=['2f56d6','a8283f','e0b51f','1f9e5a','16181f','f2f2f2','ff7a1a','7b3fc4','38bdf8','e25b9b'];
 const PATS=['plain','stripe','pin','half','hoop','sash','chevron','grad','camo','flame','bolt','check','dots','wave','argyle','galaxy','split','tiger'];
-const GFX=['none','fire','bolt','vortex','stars','rainbow','hearts'],TRL=['none','fire','ice','rainbow','bolt','galaxy','aurora','comet','neon','snow','spark','sakura','heart','star','smoke','rk3','rk7'];   // 골 이펙트 · 공 꼬리
+const GFX=['none','fire','bolt','vortex','stars','rainbow','hearts','gk','dim'],TRL=['none','fire','ice','rainbow','bolt','galaxy','aurora','comet','neon','snow','spark','sakura','heart','star','smoke','rk3','rk7','gk','dim'];   // 골 이펙트 · 공 꼬리
 const BEARDS=['none','stubble','full','must','goatee'],PAINTS=['none','stripe','freckle','half','flag','tiger'],BANDS=['none','w','b','k','r','y','p','c'];
 const hex=c=>'#'+(c>>>0).toString(16).padStart(6,'0');
 const lum=c=>(0.299*((c>>16)&255)+0.587*((c>>8)&255)+0.114*(c&255))/255;
