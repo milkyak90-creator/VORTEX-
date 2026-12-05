@@ -242,6 +242,11 @@ const placeAvg=R=>{const rs=(Array.isArray(R.plr)?R.plr:[]).slice(-PLN);return r
 const placing=R=>(R.pl|0)<PLN;
 /* 탈주: 경쟁전 중에 나가면 패배 처리 · 1·2번째는 경고, 3번째 3분, 4번째부터 5분 금지 (5판 끝까지 하면 다시 3분부터) · 경쟁전은 선수 레벨 5부터 */
 const RK_LV=5,LEAVE_FORGIVE=5;
+/* 욕설 거르기 (닉네임 · 채팅): 띄어쓰기·특수문자·숫자 섞어도 잡도록 글자만 남겨서 검사 */
+const BADW=['시발','씨발','씨빨','시빨','ㅅㅂ','ㅆㅂ','썅','병신','ㅂㅅ','븅신','빙신','좆','존나','졸라','ㅈㄴ','개새','새끼','섀끼','ㅅㄲ','지랄','ㅈㄹ','미친놈','미친년','ㅁㅊ','엠창','느금','니애미','니미','애미','애비','패륜','장애인','틀딱','한남','김치녀','보지','자지','섹스','야동','fuck','shit','bitch','asshole','dick','pussy','nigger','sex'];
+const bwNorm=s=>String(s||'').toLowerCase().replace(/[\s0-9_\-\.\*~!@#$%^&()+=|\\/?,'"`:;<>\[\]{}]/g,'');
+function badWord(s){const t=bwNorm(s);return BADW.some(w=>t.includes(w));}
+function cleanWord(s){let o=String(s||'');for(const w of BADW){const re=new RegExp(w.split('').map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[\\s0-9_\\-\\.\\*~]*'),'gi');o=o.replace(re,m=>'*'.repeat(m.length));}return o;}
 /* 매칭: 모든 티어가 한 대기열 · 티어대(0 유스~프로 · 1 스타~월드클래스 · 2 레전드~)가 높을수록 사람을 더 오래 기다려요 */
 function rkBand(v){const t=tierOf(rank(v).pt|0);return t>=7?2:t>=4?1:0;}
 const rkWait=b=>[60,90,120][b|0]||60;
@@ -402,7 +407,7 @@ document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(
 // 첫 터치 때 소리 준비 (모바일은 사용자가 화면을 눌러야 소리가 남)
 addEventListener('pointerdown',function warm(){removeEventListener('pointerdown',warm,true);sctx();for(const n in SFXD)sload(n);},true);
 
-window.VXE={monthLeft,seasonName,placeAvg,placeScore,RKS:['tp','fp','tp3','fp3'],rkTier:v=>tierOf(rank(v).pt|0),rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
+window.VXE={badWord,cleanWord,monthLeft,seasonName,placeAvg,placeScore,RKS:['tp','fp','tp3','fp3'],rkTier:v=>tierOf(rank(v).pt|0),rkBand,rkWait,rkGate,rkBan,rankLeave,rankUnlock,PLN,PLB,RK_LV,placing,wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
   ATT,att,claimAtt,TIERS,DIV,tierOf,divOf,tierName,nextGoal,pointsFor,pointsVs,expectWin,emblem,daysLeft,claimSeason,rank,rankRecord,seasonTrophies,TITLES,TCOND,titlesEarned,titleBest,titleSel,honor,
   matchReward,badge,TBADGE,pass,passAdd,passClaim,passRw,passRwP,passClaimP,passPremium,PASS_PREM,BOX,BOXREF,boxOpen,deals,buyDeal,PACKS,buyPack,packBought,sets,buySet,FREE,itemOf,grant,priceTxt,DPRICE,EMOS,emoOwned,cos,accLevel,histAdd,hist,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title','vx_pass','vx_hist','vx_avatar','vx_club','vx_cos','vx_packs']};
 })();

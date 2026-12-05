@@ -612,9 +612,9 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=56"></script>
-<script src="vxecon.js?v=63"></script>
+<script src="vxecon.js?v=64"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="vxnet.js?v=61"></script>
+<script src="vxnet.js?v=62"></script>
 <script>
 /* ★ 온라인 서버는 Supabase 예요. 주소와 키는 vxnet.js 맨 위(VX_SUPA)에 넣어요 */
 /* 로그인 화면: false면 숨기고 익명 계정으로 온라인을 해요. 출시 때 true로 바꾸세요 (Supabase에서 Email 로그인을 켜고 Confirm email은 꺼 두세요) */
@@ -691,14 +691,14 @@ $('cards').onclick=e=>{const b=e.target.closest('.cd');if(!b)return;const m=MODE
 (function(){try{const sn=localStorage.getItem('ss_nick');if(sn)$('nm').textContent=sn;}catch(e){}})();
 function dest(m){if(m.k==='shoot')return 'prac';if(m.k==='gk')return 'gk';if(m.k==='tut')return 'tut';return (m.tab===1||m.rk)?'online':'solo';}
 let ifr=null,kitHex='2f56d6';
-function closeGame(){if(ifr){try{window.VXN&&VXN.rkClose&&VXN.rkClose();}catch(e){}try{window.vxProfPush&&vxProfPush();}catch(e){}}   // 경기 화면이 있을 때만 (launch 때 부르는 건 무시)
+function closeGame(){if(ifr){try{window.VXN&&VXN.rkClose&&VXN.rkClose();}catch(e){}try{window.vxProfPush&&vxProfPush();}catch(e){}try{if(localStorage.getItem('vx_afk_kick')){localStorage.removeItem('vx_afk_kick');if(!localStorage.getItem('vx_rk_quit'))setTimeout(()=>vxAsk('<b style="color:#ff7a7a">잠수로 경기에서 나왔어요</b><br><small style="font-size:13px;color:#9db3de">경기 중 60초 동안 움직이지 않으면 자동으로 나가져요</small>','확인',null,()=>{}),500);}}catch(e){}}   // 경기 화면이 있을 때만 (launch 때 부르는 건 무시)
   try{window.vxFrState&&vxFrState('lobby');}catch(e){}if(ifr){try{rkLeaveCheck(true);}catch(e){}try{ifr.contentWindow.__vxLeave&&ifr.contentWindow.__vxLeave();}catch(e){}ifr.remove();ifr=null;try{localStorage.setItem('vx_last','null');}catch(e){}}window.__pause=false;wakeOff();renderCareer();setTimeout(lbgm,300);}
 function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
   closeGame();
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
-  ifr.src='game.html?v=72';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
+  ifr.src='game.html?v=73';document.body.appendChild(ifr);window.__pause=true;try{LBGM.pause();}catch(e){}
   wakeOn();
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||!ifr||e.source!==ifr.contentWindow)return;if(e.data&&e.data.starLobby)closeGame();});
@@ -746,7 +746,10 @@ $('go').onclick=()=>{if(cur.soon){toast('3 대 3은 준비 중이에요');return
   kickoff();};
 // 경쟁전 매칭: 내 티어 ±1 안에서 먼저 기다리는 사람의 방을 찾아 들어가요 (없으면 내가 방을 만들고 기다림)
 let rkBusy=false,rkParty=null;
-async function rkMatch(){if(rkBusy)return;rkBusy=true;toast('비슷한 티어의 상대를 찾는 중…',1800);
+async function rkMatch(){if(rkBusy)return;rkBusy=true;
+  try{if(window.VXN&&VXN.ok()&&VXN.manner){const m=await Promise.race([VXN.manner(VXN.uid()),new Promise(r=>setTimeout(()=>r(null),3000))]);
+    if(typeof m==='number'&&m<60){rkBusy=false;vxAsk('<b style="color:#ff7a7a">매너 점수가 낮아 경쟁전을 할 수 없어요</b><br><small style="font-size:13px;color:#9db3de">지금 '+m+'점 · 60점부터 가능해요<br>신고는 14일이 지나면 사라지고, 칭찬을 받으면 올라가요 · 일반전은 할 수 있어요</small>','확인',null,()=>{});return;}}}catch(e){}
+  toast('비슷한 티어의 상대를 찾는 중…',1800);
   let code=view==='fp'?'rkf-random':'rk-random';
   try{if(window.VXN&&VXN.ok()){const T=rkParty&&rkParty.tiers&&rkParty.tiers.length>1?rkParty.tiers:null;code=await VXN.rkFind({tier:T?Math.round(T.reduce((a,b)=>a+b,0)/T.length):VXE.rkTier(rkv()),tiers:T,v:view,sz:cur.n===3?3:5,range:1});}}catch(e){console.warn('경쟁전 매칭',e);}
   rkBusy=false;kickoff(code);}
@@ -882,6 +885,7 @@ window.PTV=(function(){
   async function nickGo(){if(busy)return;const n=$('lgnick').value.trim();
     if(!/^[0-9A-Za-z가-힣_]{2,10}$/.test(n)){say('obNickMsg','한글 · 영문 · 숫자 · _ 로 2~10자를 써 주세요');return;}
     if(/^player$/i.test(n)){say('obNickMsg','다른 이름을 골라 주세요');return;}
+    if(VXE.badWord&&VXE.badWord(n)){say('obNickMsg','욕설·나쁜 말이 들어간 닉네임은 쓸 수 없어요');return;}
     busy=true;$('obNickGo').disabled=true;say('obNickMsg','확인 중...');
     try{if(sbc()){await VXN.ready();await VXN.nickClaim(toKey(n),n);}enter(n);show(2);}
     catch(e){say('obNickMsg',errText(e));}
@@ -1664,7 +1668,7 @@ async function pfShow(uid,nick,pre){let el=$('pfPop');if(!el){el=document.create
   const st=uid===me?'<i class="fon"></i>나':o?(o.st==='game'?'<i class="fon g"></i>경기 중':'<i class="fon"></i>접속 중'):'<i class="foff"></i>오프라인'+(P&&P.at?' · 마지막 '+new Date(P.at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}):'');
   let h='<div class="pc"><button class="x" id="pfX">×</button><div class="hd"><div class="av">'+avh+'</div><div><div class="nm">'+E(nm)+'</div><div class="sub">'
     +(d.lv?'<span class="chip lv">Lv.'+(d.lv|0)+'</span>':'')+(d.tt&&VXE.TITLES[d.tt]?'<span class="chip">'+E(VXE.TITLES[d.tt])+'</span>':'')
-    +(d.club?'<span class="chip">클럽 · '+E(d.club.nm)+'</span>':'')+(d.tro?'<span class="chip">트로피 '+(d.tro|0)+'</span>':'')+'</div><div class="st">'+st+'</div></div></div>';
+    +(d.club?'<span class="chip">클럽 · '+E(d.club.nm)+'</span>':'')+(d.tro?'<span class="chip">트로피 '+(d.tro|0)+'</span>':'')+'<span class="chip" id="pfMn" style="display:none"></span></div><div class="st">'+st+'</div></div></div>';
   if(!P||!P.data){h+='<div class="note" style="margin-top:18px">'+(err?'상세 정보는 서버에 프로필 표(vx_prof)를 만들어야 보여요':'이 사람은 아직 정보를 올리지 않았어요 · 접속하면 자동으로 보여요')+'</div>';}
   else{h+='<div class="sec">경쟁전 티어</div><div class="tiers">';
     for(const k of ['tp','fp','tp3','fp3']){const x=d.rk&&d.rk[k];
@@ -1681,6 +1685,7 @@ async function pfShow(uid,nick,pre){let el=$('pfPop');if(!el){el=document.create
     else h+='<button data-pa="req">친구 요청 보내기</button>';}
   h+='<button class="g" data-pa="close">닫기</button></div></div>';
   el.innerHTML=h;if(window.VXI)VXI.fix(el);
+  if(VXN.manner)VXN.manner(uid).then(m=>{const c=$('pfMn');if(c&&typeof m==='number'){c.textContent='매너 '+m+'점';c.style.display='';c.style.background=m>=80?'#1f8a4f':m>=60?'#8a6a1f':'#8a2a3a';}}).catch(()=>{});
   el.querySelector('#pfX').onclick=()=>{el.style.display='none';};
   el.querySelectorAll('[data-pa]').forEach(b=>b.onclick=async()=>{const a=b.dataset.pa;
     if(a==='close'){el.style.display='none';return;}
@@ -1795,7 +1800,13 @@ $('rkStart').onclick=()=>{const G=VXE.rkGate();if(!G.ok){toast(G.why==='lv'?'경
   const n=cur&&cur.n===3?3:5;cur=MODES.find(m=>m.rk&&m.n===n)||MODES[4];upd();$('go').click();};
 setInterval(()=>{if(VXE.rkBan()||$('rkStart').classList.contains('lock'))rkCardRender();},1000);
 /* 탈주 처리: 경쟁전 경기 중에 나가기를 눌렀거나, 경기 중에 앱이 꺼졌다가 다시 열리면 */
-function rkLeaveCheck(fromGame){let L=null,Q=null;try{L=JSON.parse(localStorage.getItem('vx_rk_live')||'null');Q=localStorage.getItem('vx_rk_quit');localStorage.removeItem('vx_rk_live');localStorage.removeItem('vx_rk_quit');}catch(e){}
+function rkLeaveCheck(fromGame){let L=null,Q=null;try{L=JSON.parse(localStorage.getItem('vx_rk_live')||'null');Q=localStorage.getItem('vx_rk_quit');}catch(e){}
+  if(L&&!fromGame&&!ifr){const RJ=lsJ('vx_last');if(RJ&&RJ.c&&Date.now()-RJ.at<180000){   // 재접속: 3분 안에 돌아가면 탈주 아님
+    clearTimeout(rkLeaveCheck.t);rkLeaveCheck.t=setTimeout(()=>rkLeaveCheck(false),180000-(Date.now()-RJ.at)+800);
+    if(!rkLeaveCheck.asked){rkLeaveCheck.asked=1;setTimeout(()=>vxAsk('<b style="color:#ffd23a">경쟁전 경기가 아직 진행 중이에요</b><br><small style="font-size:13px;color:#9db3de">'+Math.max(1,Math.ceil((180000-(Date.now()-RJ.at))/60000))+'분 안에 돌아가면 탈주가 아니에요 · 원래 자리로 들어가요</small>','경기로 돌아가기','나중에',()=>{rkLeaveCheck.asked=0;$('rjGo').click();}),700);}
+    return;}}
+  if(L&&!fromGame&&ifr)return;   // 지금 경기 중 (돌아간 경우)
+  rkLeaveCheck.asked=0;try{localStorage.removeItem('vx_rk_live');localStorage.removeItem('vx_rk_quit');}catch(e){}
   if(!L)return;const pen=fromGame?!!Q:(Date.now()-(+L.t||0)<30*60*1000);if(!pen)return;
   const r=VXE.rankLeave(/^(tp|fp)3?$/.test(L.v)?L.v:'tp'),d=r.d;
   const why=r.ban?Math.round(r.ban/60000)+'분 동안 경쟁전을 할 수 없어요 · 끝까지 함께해 주세요':(r.c===1?'경고 1회 · 한 번 더 나가면 마지막 경고예요':'마지막 경고 · 다음에 또 나가면 3분 동안 경쟁전을 못 해요');

@@ -60,6 +60,9 @@ const VXN={
   profGet:async uid=>{await ready();const r=await sel(client().from('vx_prof').select('uid,data,at').eq('uid',uid).limit(1));return r.data&&r.data[0]||null;},
   profByNick:async n=>{await ready();const r=await sel(client().from('vx_nick').select('uid,nick').eq('key',VXN.keyOf(n)).limit(1));const x=r.data&&r.data[0];if(!x)return null;
     let p=null,err='';try{p=await VXN.profGet(x.uid);}catch(e){err=e.code||'prof';}return {uid:x.uid,nick:x.nick,data:p?p.data:null,at:p?p.at:null,err};},
+  // ---------- 매너: 칭찬·신고 (하루에 같은 사람 한 번) · 매너 점수 (100점 · 신고 1명당 -8 · 14일 지나면 사라짐)
+  rep:async(dst,kind)=>{await ready();const r=await to(client().from('vx_rep').insert({dst,kind}),12000);if(r.error){if(r.error.code==='23505')return 'dup';throw {code:r.error.code||'rep',msg:r.error.message};}return 'ok';},
+  manner:async uid=>{const m=await rpc('vx_manner',{p_uid:uid});return typeof m==='number'?m:null;},
   // ---------- 친구
   keyOf:n=>Array.from(new TextEncoder().encode(String(n).normalize('NFC').toLowerCase()),x=>x.toString(16).padStart(2,'0')).join(''),
   friendReq:n=>rpc('vx_friend_req',{p_key:VXN.keyOf(n)}),
