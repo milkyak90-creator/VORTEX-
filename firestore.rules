@@ -57,6 +57,54 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // 클럽: vxClub/{cid} (이름·엠블럼·클럽장·멤버 수·점수) + 멤버 vxClub/{cid}/m/{uid}
+    // 가입·탈퇴는 멤버 문서와 멤버 수를 같은 번에 바꿔야 함 · 점수는 멤버만, 한 번에 30점까지 · 20명까지
+    function clubPath(cid) { return /databases/$(database)/documents/vxClub/$(cid); }
+    function memPath(cid) { return /databases/$(database)/documents/vxClub/$(cid)/m/$(request.auth.uid); }
+    match /vxClub/{cid} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['nm','em','c','owner','n','pts','at','ds'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.nm is string && request.resource.data.nm.size() >= 2 && request.resource.data.nm.size() <= 12
+        && request.resource.data.ds is string && request.resource.data.ds.size() <= 40
+        && request.resource.data.em is int && request.resource.data.em >= 0 && request.resource.data.em < 8
+        && request.resource.data.c is int && request.resource.data.c >= 0 && request.resource.data.c < 8
+        && request.resource.data.n == 1 && request.resource.data.pts == 0 && request.resource.data.at == request.time
+        && existsAfter(memPath(cid));
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n','pts','at'])
+        && request.resource.data.at == request.time
+        && request.resource.data.n >= 0 && request.resource.data.n <= 20
+        && (
+          (request.resource.data.n == resource.data.n + 1 && request.resource.data.pts == resource.data.pts
+            && !exists(memPath(cid)) && existsAfter(memPath(cid)))
+          || (request.resource.data.n == resource.data.n - 1 && request.resource.data.pts == resource.data.pts
+            && exists(memPath(cid)) && !existsAfter(memPath(cid)) && resource.data.owner != request.auth.uid)
+          || (request.resource.data.n == resource.data.n && exists(memPath(cid))
+            && request.resource.data.pts >= resource.data.pts && request.resource.data.pts <= resource.data.pts + 30)
+        );
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid && resource.data.n <= 1
+        && !existsAfter(memPath(cid));
+      match /m/{uid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['nm','pts','at'])
+          && request.resource.data.nm is string && request.resource.data.nm.size() <= 10
+          && request.resource.data.pts == 0 && request.resource.data.at == request.time
+          && ((!exists(clubPath(cid)) && getAfter(clubPath(cid)).data.owner == request.auth.uid)
+            || (exists(clubPath(cid)) && getAfter(clubPath(cid)).data.n == get(clubPath(cid)).data.n + 1));
+        allow update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['nm','pts','at'])
+          && request.resource.data.nm is string && request.resource.data.nm.size() <= 10
+          && request.resource.data.pts >= resource.data.pts && request.resource.data.pts <= resource.data.pts + 30
+          && request.resource.data.at == request.time
+          && request.time > resource.data.at + duration.value(20, 's');
+        allow delete: if signedIn() && request.auth.uid == uid
+          && (!existsAfter(clubPath(cid)) || getAfter(clubPath(cid)).data.n == get(clubPath(cid)).data.n - 1);
+      }
+    }
+
     // 내 정보 · 클라우드 저장 (리그 · 기록) — 본인만
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;

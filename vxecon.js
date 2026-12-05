@@ -4,6 +4,8 @@
    ※ 지금은 기기 안에 저장 → 출시 전에 결제·랭킹 점수는 서버(Firebase Functions)에서 확인하도록 바꿔야 함 */
 (function(){
 'use strict';
+/* ★ 테스트용: true면 모든 꾸미기·세리머니·프리미엄 패스가 열리고 상자도 공짜. 출시 전에 false로 바꾸기 */
+const FREE=true;
 const J=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
 const S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -16,34 +18,135 @@ function wallet(){const w=J('vx_wallet');return {c:Math.max(0,(w&&w.c)|0),d:Math
 function add(c,d){const w=wallet();w.c=Math.max(0,w.c+(c|0));w.d=Math.max(0,w.d+(d|0));S('vx_wallet',w);changed();return w;}
 
 /* ---------- 상점 아이템 (key = 꾸미기 값 'k:v', 세리머니 'cel:n') ---------- */
-const ITEMS=[
-  {k:'p:chevron',n:'유니폼 무늬 · V자',g:'유니폼',c:300},
-  {k:'p:grad',n:'유니폼 무늬 · 그라데이션',g:'유니폼',c:300},
-  {k:'p:sash',n:'유니폼 무늬 · 대각 띠',g:'유니폼',c:250},
-  {k:'nf:2',n:'번호 글꼴 · 기울임',g:'유니폼',c:150},
-  {k:'gl:1',n:'검정 장갑',g:'소품',c:200},
-  {k:'cap:1',n:'주장 완장',g:'소품',c:400},
-  {k:'fp:stripe',n:'응원 페인팅',g:'소품',c:250},
-  {k:'S:ball:gold',n:'골드 공',g:'경기장',c:600},
-  {k:'S:ball:neon',n:'네온 공',g:'경기장',c:500},
-  {k:'S:seats:gold',n:'금색 관중석',g:'경기장',c:500},
-  {k:'S:pat:circle',n:'잔디 무늬 · 원형',g:'경기장',c:350},
-  {k:'S:pat:diag',n:'잔디 무늬 · 대각선',g:'경기장',c:350},
-  {k:'cel:3',n:'세리머니 · 비행기',g:'세리머니',c:800},
-  {k:'cel:4',n:'세리머니 · 댄스',g:'세리머니',c:1200}];
-const PRICE={};for(const it of ITEMS)PRICE[it.k]=it.c;
+const ITEMS=[   // r: 등급 0 일반 · 1 희귀 · 2 영웅 · 3 전설 / c: 코인 값 · d: 다이아 값 / ex: 'box' 상자 전용 · 'pass' 프리미엄 패스 전용
+  {k:'p:chevron',n:'유니폼 무늬 · V자',g:'유니폼',c:300,r:1},
+  {k:'p:grad',n:'유니폼 무늬 · 그라데이션',g:'유니폼',c:300,r:1},
+  {k:'p:sash',n:'유니폼 무늬 · 대각 띠',g:'유니폼',c:250,r:0},
+  {k:'p:check',n:'유니폼 무늬 · 체크',g:'유니폼',c:300,r:1},
+  {k:'p:dots',n:'유니폼 무늬 · 물방울',g:'유니폼',c:300,r:1},
+  {k:'p:wave',n:'유니폼 무늬 · 물결',g:'유니폼',c:350,r:1},
+  {k:'p:split',n:'유니폼 무늬 · 대각 반반',g:'유니폼',c:350,r:1},
+  {k:'p:argyle',n:'유니폼 무늬 · 다이아',g:'유니폼',c:450,r:2},
+  {k:'p:camo',n:'유니폼 무늬 · 위장',g:'유니폼',c:500,r:2},
+  {k:'p:tiger',n:'유니폼 무늬 · 호랑이',g:'유니폼',c:600,r:2},
+  {k:'p:bolt',n:'유니폼 무늬 · 번개',g:'유니폼',c:600,r:2},
+  {k:'p:flame',n:'유니폼 무늬 · 불꽃',g:'유니폼',d:120,r:3},
+  {k:'p:galaxy',n:'유니폼 무늬 · 은하수',g:'유니폼',r:3,ex:'pass'},
+  {k:'nf:2',n:'번호 글꼴 · 기울임',g:'유니폼',c:150,r:0},
+  {k:'boots:8',n:'축구화 · 골드',g:'축구화·헤어',c:400,r:2},
+  {k:'boots:9',n:'축구화 · 크롬',g:'축구화·헤어',c:400,r:2},
+  {k:'boots:10',n:'축구화 · 핑크',g:'축구화·헤어',c:300,r:1},
+  {k:'boots:11',n:'축구화 · 네이비',g:'축구화·헤어',c:200,r:0},
+  {k:'hairC:9',n:'머리 색 · 은발',g:'축구화·헤어',c:250,r:1},
+  {k:'hairC:10',n:'머리 색 · 불꽃 빨강',g:'축구화·헤어',c:300,r:1},
+  {k:'hairC:11',n:'머리 색 · 민트',g:'축구화·헤어',c:300,r:1},
+  {k:'hairC:12',n:'머리 색 · 보라',g:'축구화·헤어',c:300,r:1},
+  {k:'gl:1',n:'검정 장갑',g:'소품',c:200,r:0},
+  {k:'cap:1',n:'주장 완장',g:'소품',c:400,r:1},
+  {k:'fp:stripe',n:'응원 페인팅',g:'소품',c:250,r:0},
+  {k:'fp:half',n:'페인팅 · 반반',g:'소품',c:250,r:0},
+  {k:'fp:flag',n:'페인팅 · 깃발',g:'소품',c:300,r:1},
+  {k:'fp:tiger',n:'페인팅 · 호랑이',g:'소품',c:400,r:2},
+  {k:'hb:r',n:'밴드 · 빨강',g:'소품',c:150,r:0},{k:'hb:y',n:'밴드 · 노랑',g:'소품',c:150,r:0},
+  {k:'hb:p',n:'밴드 · 핑크',g:'소품',c:150,r:0},{k:'hb:c',n:'밴드 · 하늘',g:'소품',c:150,r:0},
+  {k:'S:ball:gold',n:'골드 공',g:'공·경기장',c:600,r:2},
+  {k:'S:ball:neon',n:'네온 공',g:'공·경기장',c:500,r:2},
+  {k:'S:ball:pixel',n:'픽셀 공',g:'공·경기장',c:400,r:1},
+  {k:'S:ball:ice',n:'얼음 공',g:'공·경기장',c:500,r:2},
+  {k:'S:ball:chrome',n:'크롬 공',g:'공·경기장',c:600,r:2},
+  {k:'S:ball:fire',n:'불꽃 공',g:'공·경기장',d:80,r:3},
+  {k:'S:ball:rainbow',n:'무지개 공',g:'공·경기장',r:3,ex:'box'},
+  {k:'S:ball:galaxy',n:'은하수 공',g:'공·경기장',r:3,ex:'pass'},
+  {k:'S:ball:stripe',n:'줄무늬 공',g:'공·경기장',c:400,r:1,nw:1},
+  {k:'S:ball:melon',n:'수박 공',g:'공·경기장',c:500,r:1,nw:1},
+  {k:'S:ball:candy',n:'사탕 공',g:'공·경기장',c:500,r:1,nw:1},
+  {k:'S:ball:eye',n:'눈알 공',g:'공·경기장',c:600,r:1,nw:1},
+  {k:'S:ball:leather',n:'옛날 가죽 공',g:'공·경기장',c:700,r:2,nw:1},
+  {k:'S:ball:snow',n:'눈뭉치 공',g:'공·경기장',c:700,r:2,nw:1},
+  {k:'S:ball:moon',n:'달 공',g:'공·경기장',c:800,r:2,nw:1},
+  {k:'S:ball:lava',n:'용암 공',g:'공·경기장',d:90,r:3,nw:1},
+  {k:'S:cs:confetti',n:'관중 응원 · 꽃가루',g:'관중석',c:1000,r:1,nw:1},
+  {k:'S:cs:flag',n:'관중 응원 · 대형 깃발',g:'관중석',c:1000,r:1,nw:1},
+  {k:'S:cs:tape',n:'관중 응원 · 종이 테이프',g:'관중석',c:1200,r:1,nw:1},
+  {k:'S:cs:balloon',n:'관중 응원 · 풍선 축제',g:'관중석',c:1200,r:1,nw:1},
+  {k:'S:cs:drum',n:'관중 응원 · 북 응원단',g:'관중석',c:1500,r:2,nw:1},
+  {k:'S:cs:flare',n:'관중 응원 · 홍염',g:'관중석',c:1800,r:2,nw:1},
+  {k:'S:cs:spot',n:'관중 응원 · 조명 쇼',g:'관중석',c:2000,r:2,nw:1},
+  {k:'S:cs:spark',n:'관중 응원 · 불꽃 분수',g:'관중석',c:2200,r:2,nw:1},
+  {k:'S:cs:card',n:'관중 응원 · 카드섹션',g:'관중석',d:120,r:3,nw:1},
+  {k:'S:cs:smoke',n:'관중 응원 · 컬러 연막',g:'관중석',r:3,ex:'box',nw:1},
+  {k:'S:seats:gold',n:'금색 관중석',g:'공·경기장',c:500,r:2},
+  {k:'S:seats:neon',n:'네온 관중석',g:'공·경기장',c:400,r:1},
+  {k:'S:seats:pink',n:'핑크 관중석',g:'공·경기장',c:400,r:1},
+  {k:'S:pat:circle',n:'잔디 무늬 · 원형',g:'공·경기장',c:350,r:1},
+  {k:'S:pat:diag',n:'잔디 무늬 · 대각선',g:'공·경기장',c:350,r:1},
+  {k:'S:net:p',n:'골대 그물 · 보라',g:'공·경기장',c:200,r:0},
+  {k:'S:net:g',n:'골대 그물 · 초록',g:'공·경기장',c:200,r:0},
+  {k:'gx:stars',n:'골 이펙트 · 별 폭죽',g:'이펙트',c:600,r:1},
+  {k:'gx:hearts',n:'골 이펙트 · 하트',g:'이펙트',c:600,r:1},
+  {k:'gx:fire',n:'골 이펙트 · 불꽃 폭발',g:'이펙트',c:900,r:2},
+  {k:'gx:bolt',n:'골 이펙트 · 번개',g:'이펙트',c:900,r:2},
+  {k:'gx:rainbow',n:'골 이펙트 · 무지개',g:'이펙트',d:100,r:3},
+  {k:'gx:vortex',n:'골 이펙트 · 볼텍스 소용돌이',g:'이펙트',r:3,ex:'pass'},
+  {k:'tr:fire',n:'공 꼬리 · 불꽃',g:'이펙트',c:700,r:2},
+  {k:'tr:ice',n:'공 꼬리 · 얼음',g:'이펙트',c:700,r:2},
+  {k:'tr:bolt',n:'공 꼬리 · 번개',g:'이펙트',c:900,r:2},
+  {k:'tr:galaxy',n:'공 꼬리 · 은하수',g:'이펙트',d:90,r:3},
+  {k:'tr:rainbow',n:'공 꼬리 · 무지개',g:'이펙트',r:3,ex:'box'},
+  {k:'tr:smoke',n:'공 꼬리 · 연기',g:'이펙트',c:500,r:0,nw:1},
+  {k:'tr:heart',n:'공 꼬리 · 하트',g:'이펙트',c:600,r:1,nw:1},
+  {k:'tr:snow',n:'공 꼬리 · 눈송이',g:'이펙트',c:700,r:1,nw:1},
+  {k:'tr:spark',n:'공 꼬리 · 불티',g:'이펙트',c:700,r:1,nw:1},
+  {k:'tr:sakura',n:'공 꼬리 · 벚꽃',g:'이펙트',c:800,r:1,nw:1},
+  {k:'tr:star',n:'공 꼬리 · 별가루',g:'이펙트',c:800,r:1,nw:1},
+  {k:'tr:neon',n:'공 꼬리 · 네온',g:'이펙트',c:900,r:2,nw:1},
+  {k:'tr:comet',n:'공 꼬리 · 혜성',g:'이펙트',c:1200,r:2,nw:1},
+  {k:'tr:aurora',n:'공 꼬리 · 오로라',g:'이펙트',d:100,r:3,nw:1},
+  {k:'fr:gold',n:'프로필 테두리 · 골드',g:'테두리',c:400,r:1},
+  {k:'fr:neon',n:'프로필 테두리 · 네온',g:'테두리',c:500,r:1},
+  {k:'fr:fire',n:'프로필 테두리 · 불꽃',g:'테두리',c:600,r:2},
+  {k:'fr:ice',n:'프로필 테두리 · 얼음',g:'테두리',c:600,r:2},
+  {k:'fr:rainbow',n:'프로필 테두리 · 무지개',g:'테두리',d:60,r:3},
+  {k:'fr:vortex',n:'프로필 테두리 · 볼텍스',g:'테두리',r:3,ex:'pass'},
+  {k:'nc:gold',n:'이름 카드 · 골드',g:'테두리',c:300,r:1},
+  {k:'nc:neon',n:'이름 카드 · 네온',g:'테두리',c:400,r:1},
+  {k:'nc:fire',n:'이름 카드 · 불꽃',g:'테두리',c:400,r:2},
+  {k:'nc:galaxy',n:'이름 카드 · 은하수',g:'테두리',c:500,r:2},
+  {k:'cel:3',n:'세리머니 · 비행기',g:'세리머니',c:800,r:2},
+  {k:'cel:4',n:'세리머니 · 댄스',g:'세리머니',c:1200,r:2},
+  {k:'cel:5',n:'세리머니 · 쉿!',g:'세리머니',c:600,r:1},
+  {k:'cel:6',n:'세리머니 · 하트',g:'세리머니',c:700,r:1},
+  {k:'cel:7',n:'세리머니 · 로봇 춤',g:'세리머니',c:1000,r:2},
+  {k:'cel:8',n:'세리머니 · 무릎 기도',g:'세리머니',c:600,r:1},
+  {k:'cel:9',n:'세리머니 · 활 쏘기',g:'세리머니',d:80,r:3},
+  {k:'cel:10',n:'세리머니 · 관중 박수 유도',g:'세리머니',r:3,ex:'box'},
+  {k:'em:4',n:'감정표현 · 번개',g:'감정표현',c:300,r:0},
+  {k:'em:5',n:'감정표현 · 같이 가자',g:'감정표현',c:300,r:0},
+  {k:'em:6',n:'감정표현 · 멋져',g:'감정표현',c:300,r:1},
+  {k:'em:7',n:'감정표현 · 우승',g:'감정표현',r:2,ex:'pass'}];
+const PRICE={},DPRICE={};for(const it of ITEMS){PRICE[it.k]=it.c||0;if(it.d)DPRICE[it.k]=it.d;}
+const ALIAS=k=>{const p=String(k).split(':');if(p[0]==='ba')return 'boots:'+p[1];if(p[0]==='wb')return 'hb:'+p[1];return k;};   // 같은 색을 다른 자리에 쓰면 한 번만 사면 됨
 function ownList(){const o=J('vx_own');return Array.isArray(o)?o.filter(x=>typeof x==='string'):[];}
-function owns(k){return !(k in PRICE)||ownList().includes(k);}
-function buy(k){if(owns(k))return 'own';const p=PRICE[k],w=wallet();if(w.c<p)return 'poor';
-  w.c-=p;S('vx_wallet',w);const o=ownList();o.push(k);S('vx_own',o);changed();return 'ok';}
+function owns(k){if(FREE)return true;k=ALIAS(k);return !(k in PRICE)||ownList().includes(k);}
+function itemOf(k){k=ALIAS(k);return ITEMS.find(x=>x.k===k)||null;}
+function grant(k){k=ALIAS(k);if(owns(k))return false;const o=ownList();o.push(k);S('vx_own',o);changed();return true;}
+function buy(k,price){k=ALIAS(k);if(owns(k))return 'own';const it=itemOf(k);if(!it)return 'own';if(it.ex&&!price)return 'ex';
+  const w=wallet(),pc=price?price.c|0:(it.d?0:it.c|0),pd=price?price.d|0:(it.d|0);if(w.c<pc||w.d<pd)return pd?'poorD':'poor';
+  w.c-=pc;w.d-=pd;S('vx_wallet',w);grant(k);return 'ok';}
+function priceTxt(k){const it=itemOf(k);if(!it)return '';if(it.ex)return it.ex==='box'?'상자 전용':'프리미엄 패스 전용';return it.d?'💎 '+it.d:'🪙 '+it.c;}
 // 예전엔 무료였던 아이템을 이미 쓰고 있었으면 그냥 가진 걸로 (처음 한 번)
 (function migrate(){if(J('vx_own'))return;const o=[];const L=J('vx_look')||{},St=J('vx_stadium')||{};
   for(const it of ITEMS){const p=it.k.split(':');
     if(p[0]==='S'){if(String(St[p[1]])===p[2])o.push(it.k);}else if(p[0]!=='cel'&&String(L[p[0]])===p[1])o.push(it.k);}
   S('vx_own',o);})();
 
+/* ---------- 감정표현 · 테두리 · 이름 카드 ---------- */
+const EMOS=[['thumb','최고!'],['fire','불타오른다'],['party','축하해'],['pray','미안해'],['bolt','번개처럼!'],['crowd','같이 가자'],['star','멋져!'],['trophy','우승이다']];
+function emoOwned(){return EMOS.map((_,i)=>owns('em:'+i));}
+function cos(v){let C=J('vx_cos');if(!C||typeof C!=='object')C={fr:'none',nc:'basic'};if(v){C=Object.assign(C,v);if(C.fr!=='none'&&!owns('fr:'+C.fr))C.fr='none';if(C.nc!=='basic'&&!owns('nc:'+C.nc))C.nc='basic';S('vx_cos',C);changed();}return C;}
+
 /* ---------- 세리머니 ---------- */
-const CELEBS=['슬라이딩','시우','백플립','비행기','댄스'];
+const CELEBS=['슬라이딩','시우','백플립','비행기','댄스','쉿!','하트','로봇 춤','무릎 기도','활 쏘기','박수 유도'];
 function celebOwned(){return CELEBS.map((_,i)=>owns('cel:'+i));}
 function celebSel(v){if(v!==undefined){v=v|0;if(v>=0&&v<CELEBS.length&&owns('cel:'+v)){S('vx_celeb',{sel:v});changed();}}
   const c=J('vx_celeb');const s=c&&typeof c.sel==='number'?c.sel:0;return owns('cel:'+s)?s:0;}
@@ -70,7 +173,7 @@ function missionProgress(st){   // st: {play,win,goal,assist,online,mvp,rank} �
 function bonusBox(){const m=daily(),D=J('vx_daily')||{};return {ready:m.length>0&&m.every(x=>x.cl)&&!D.bx,done:!!D.bx,got:m.filter(x=>x.cl).length,all:m.length};}
 function claimBonus(){const b=bonusBox();if(!b.ready)return null;const D=J('vx_daily');D.bx=1;S('vx_daily',D);
   const c=150+Math.floor(Math.random()*26)*10,d=Math.random()<0.3?3+Math.floor(Math.random()*6):0;add(c,d);return {c,d};}
-function claimMission(i){const m=daily()[i];if(!m||m.cl||m.p<m.g)return 0;const D=J('vx_daily');D.m[i].cl=1;S('vx_daily',D);add(m.r,0);return m.r;}
+function claimMission(i){const m=daily()[i];if(!m||m.cl||m.p<m.g)return 0;const D=J('vx_daily');D.m[i].cl=1;S('vx_daily',D);add(m.r,0);passAdd(50);return m.r;}
 
 /* ---------- 출석 (7일 주기) ---------- */
 const ATT=[{c:50},{c:70},{c:90},{c:120},{c:150},{c:200},{c:300,d:5}];
@@ -155,8 +258,73 @@ function matchReward(st){   // st {res, g, a, mvp, online, ranked}
   let c=st.res==='w'?50:st.res==='d'?25:15;c+=Math.min(5,st.g|0)*5+Math.min(5,st.a|0)*3+(st.mvp?20:0);
   if(st.online)c=Math.round(c*1.2);if(st.ranked)c=Math.round(c*1.5);
   add(c,0);
+  passAdd((st.res==='w'?120:st.res==='d'?80:60)+Math.min(3,st.g|0)*20+(st.mvp?40:0)+(st.ranked?30:0));
   missionProgress({play:1,win:st.res==='w'?1:0,goal:st.g|0,assist:st.a|0,online:st.online?1:0,mvp:st.mvp?1:0,rank:st.ranked?1:0});
   return c;}
+/* ---------- 시즌 패스: 경기·미션으로 경험치 → 레벨마다 보상 (시즌 = 경쟁전과 같은 달) ---------- */
+const PASS_XP=300,PASS_MAX=30,PASS_ITEM={10:'gl:1',20:'S:ball:neon',30:'cel:3'};
+function passRw(l){if(PASS_ITEM[l])return {it:PASS_ITEM[l],n:(ITEMS.find(x=>x.k===PASS_ITEM[l])||{}).n||'아이템'};
+  if(l%5===0)return {d:l>=25?30:l>=15?20:10};return {c:80+l*10};}
+function pass(){const s=season();let P=J('vx_pass');
+  if(!P||typeof P!=='object'){P={s,xp:0,cl:[],tx:0};S('vx_pass',P);}
+  if(P.s!==s){P={s,xp:0,cl:[],clp:[],tx:P.tx|0};S('vx_pass',P);}
+  if(!Array.isArray(P.cl))P.cl=[];
+  const lv=Math.min(PASS_MAX,Math.floor((P.xp|0)/PASS_XP)),into=lv>=PASS_MAX?PASS_XP:(P.xp|0)-lv*PASS_XP;
+  const clp=Array.isArray(P.clp)?P.clp:[];
+  return {s,xp:P.xp|0,lv,into,need:PASS_XP,max:PASS_MAX,cl:P.cl,clp,pr:FREE||!!P.pr,tx:P.tx|0,ready:Array.from({length:lv},(_,i)=>i+1).filter(l=>!P.cl.includes(l)||(P.pr&&!clp.includes(l))).length};}
+// 프리미엄 패스 (다이아 600): 레벨마다 보상 하나 더 · 10·20·30레벨 전용 아이템
+const PASS_PREM=600,PASS_PITEM={5:'em:7',10:'p:galaxy',15:'fr:vortex',20:'S:ball:galaxy',30:'gx:vortex'};
+function passRwP(l){if(PASS_PITEM[l])return {it:PASS_PITEM[l],n:(ITEMS.find(x=>x.k===PASS_PITEM[l])||{}).n||'아이템'};
+  if(l%3===0)return {d:l>=24?25:15};return {c:150+l*15};}
+function passPremium(buy){const st=pass();if(st.pr)return 'own';if(!buy)return false;const w=wallet();if(w.d<PASS_PREM)return 'poorD';
+  w.d-=PASS_PREM;S('vx_wallet',w);const P=J('vx_pass');P.pr=1;S('vx_pass',P);changed();return 'ok';}
+function passClaimP(l){const st=pass();if(FREE&&!J('vx_pass').pr){const Q=J('vx_pass');Q.pr=1;S('vx_pass',Q);}if(!st.pr||l<1||l>st.lv||st.clp.includes(l))return null;const P=J('vx_pass');P.clp=P.clp||[];P.clp.push(l);S('vx_pass',P);
+  const r=passRwP(l);if(r.it){if(!grant(r.it)){add(800,0);r.c=800;r.dup=1;}}else add(r.c|0,r.d|0);changed();return r;}
+function passAdd(x){x=Math.max(0,x|0);if(!x)return;pass();const P=J('vx_pass');P.xp=(P.xp|0)+x;P.tx=(P.tx|0)+x;S('vx_pass',P);changed();}
+function passClaim(l){const st=pass();if(l<1||l>st.lv||st.cl.includes(l))return null;const P=J('vx_pass');P.cl.push(l);S('vx_pass',P);
+  const r=passRw(l);if(r.it){if(!grant(r.it)){add(500,0);r.c=500;r.dup=1;}}else add(r.c|0,r.d|0);changed();return r;}
+function accLevel(){const tx=pass().tx;let lv=1,need=400,x=tx;while(x>=need&&lv<99){x-=need;lv++;need=Math.round(need*1.08);}return {lv,into:x,need};}   // 선수 레벨 (시즌이 바뀌어도 계속)
+/* ---------- 볼텍스 상자 (뽑기) · 확률은 화면에 그대로 공개 ---------- */
+const BOX={dia:{n:'볼텍스 상자',d:100,p:[50,32,14,4]},coin:{n:'코인 상자',c:2500,p:[65,28,6.5,0.5]}},BOXREF=[100,300,800,2000];
+function boxPool(r){return ITEMS.filter(x=>(x.r|0)===r&&x.ex!=='pass');}
+function boxOpen(kind,n){const B=BOX[kind];if(!B)return null;n=n===10?10:1;const w=wallet(),cost=FREE?{c:0,d:0}:{c:(B.c|0)*n,d:(B.d|0)*(n===10?9:1)};
+  if(w.c<cost.c||w.d<cost.d)return {err:cost.d?'poorD':'poor'};w.c-=cost.c;w.d-=cost.d;S('vx_wallet',w);
+  const out=[];let best=0;
+  for(let i=0;i<n;i++){let x=Math.random()*100,r=0;for(let j=0;j<4;j++){if(x<B.p[j]){r=j;break;}x-=B.p[j];r=j;}
+    if(n===10&&i===9&&best<2&&kind==='dia')r=2;   // 10개 열기: 영웅 이상 1개 보장
+    best=Math.max(best,r);const pool=boxPool(r),fresh=pool.filter(q=>!owns(q.k)),it=(fresh.length?fresh:pool)[Math.floor(Math.random()*(fresh.length?fresh:pool).length)];
+    if(it&&!owns(it.k)){grant(it.k);out.push({k:it.k,n:it.n,r});}else{add(BOXREF[r],0);out.push({k:it?it.k:'',n:it?it.n:'',r,dup:BOXREF[r]});}}
+  changed();return {out};}
+/* 오늘의 특가: 날마다 바뀌는 3개, 40% 할인 */
+function deals(){const d=today();let seed=dayNum(d)*7919+17;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+  const pool=ITEMS.filter(x=>!x.ex),out=[];let guard=0;
+  while(out.length<3&&guard++<200){const it=pool[Math.floor(rnd()*pool.length)];if(!out.includes(it))out.push(it);}
+  return out.map(it=>({k:it.k,n:it.n,r:it.r|0,c:it.d?0:Math.round((it.c|0)*0.6/10)*10,d:it.d?Math.round(it.d*0.6):0,oc:it.c|0,od:it.d|0,own:owns(it.k)}));}
+function buyDeal(k){const x=deals().find(q=>q.k===k);if(!x)return 'none';return buy(k,{c:x.c,d:x.d});}
+/* 묶음 상품 (한 번만) */
+const PACKS=[{id:'starter',n:'스타터 팩',d:300,c:3000,its:['p:camo','boots:8','gx:stars','fr:gold']},
+  {id:'vortex',n:'볼텍스 팩',d:980,c:5000,its:['p:flame','S:ball:fire','tr:galaxy','fr:rainbow','cel:9']},
+  {id:'coin',n:'코인 주머니',d:100,c:12000,its:[],rep:true}];
+/* 기간 한정 세트 (매주 월요일에 2개씩 바뀜 · 이미 가진 건 빼고 값 계산) */
+const SETS=[{id:'ultra',n:'응원석 세트',its:['S:cs:flare','S:cs:card','S:cs:spot']},{id:'winter',n:'겨울 세트',its:['S:ball:snow','tr:snow','S:cs:confetti']},
+  {id:'party',n:'파티 세트',its:['S:cs:balloon','tr:heart','S:ball:candy']},{id:'night',n:'밤하늘 세트',its:['S:ball:moon','tr:comet','tr:star']},
+  {id:'fire',n:'불꽃 세트',its:['S:ball:lava','tr:spark','S:cs:spark']},{id:'retro',n:'레트로 세트',its:['S:ball:leather','S:cs:flag','S:cs:drum']},
+  {id:'aurora',n:'오로라 세트',its:['tr:aurora','tr:neon','S:cs:tape']}];
+const dval=k=>{const it=itemOf(k);return it?(it.d||Math.round((it.c|0)/100)):0;};
+function weekKey(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;}
+function sets(){const m=weekKey(),wn=Math.round(m.getTime()/604800000),end=new Date(m.getTime()+6*864e5);
+  const a=SETS[wn%SETS.length],b=SETS[(wn+3)%SETS.length];
+  return [a,b].map((X,i)=>{const full=X.its.reduce((t,k)=>t+dval(k),0),need=X.its.filter(k=>!owns(k)),off=[50,55][i];
+    const d=Math.max(1,Math.round(need.reduce((t,k)=>t+dval(k),0)*(100-off)/100));return {id:X.id,n:X.n,its:X.its,full,off,d:need.length?d:0,own:!need.length,end:(end.getMonth()+1)+'월 '+end.getDate()+'일'};});}
+function buySet(id){const X=sets().find(x=>x.id===id);if(!X)return 'none';if(X.own)return 'own';const w=wallet();if(w.d<X.d)return 'poorD';
+  w.d-=X.d;S('vx_wallet',w);for(const k of X.its)grant(k);changed();return 'ok';}
+function packBought(id){const B=J('vx_packs')||[];return Array.isArray(B)&&B.includes(id);}
+function buyPack(id){const P=PACKS.find(x=>x.id===id);if(!P)return 'none';if(!P.rep&&packBought(id))return 'own';const w=wallet();if(w.d<P.d)return 'poorD';
+  w.d-=P.d;S('vx_wallet',w);add(P.c,0);for(const k of P.its)if(!grant(k))add(300,0);
+  if(!P.rep){const B=J('vx_packs')||[];B.push(id);S('vx_packs',B);}changed();return 'ok';}
+/* 최근 경기 기록 (게임이 경기 끝에 추가 · 최근 30개) */
+function histAdd(e){let H=J('vx_hist');if(!Array.isArray(H))H=[];H.unshift(Object.assign({t:Date.now(),id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)},e));S('vx_hist',H.slice(0,30));changed();}
+function hist(){const H=J('vx_hist');return Array.isArray(H)?H:[];}
 function badge(){   // 로비 빨간 점: 받을 보상이 있는지
   const a=att().can,m=daily().some(x=>!x.cl&&x.p>=x.g);return a||m||bonusBox().ready;}
 
@@ -186,5 +354,5 @@ addEventListener('pointerdown',function warm(){removeEventListener('pointerdown'
 
 window.VXE={wallet,add,ITEMS,PRICE,owns,buy,CELEBS,celebOwned,celebSel,daily,missionProgress,claimMission,bonusBox,claimBonus,promo,
   ATT,att,claimAtt,TIERS,DIV,tierOf,divOf,tierName,nextGoal,pointsFor,pointsVs,expectWin,emblem,daysLeft,claimSeason,rank,rankRecord,seasonTrophies,TITLES,TCOND,titlesEarned,titleBest,titleSel,honor,
-  matchReward,badge,TBADGE,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title']};
+  matchReward,badge,TBADGE,pass,passAdd,passClaim,passRw,passRwP,passClaimP,passPremium,PASS_PREM,BOX,BOXREF,boxOpen,deals,buyDeal,PACKS,buyPack,packBought,sets,buySet,FREE,itemOf,grant,priceTxt,DPRICE,EMOS,emoOwned,cos,accLevel,histAdd,hist,sfx,sfxOn,music,musicStop,musicNow,onChange:f=>listeners.push(f),KEYS:['vx_wallet','vx_own','vx_daily','vx_att','vx_rank','vx_rank_fp','vx_celeb','vx_title','vx_pass','vx_hist','vx_avatar','vx_club','vx_cos','vx_packs']};
 })();
