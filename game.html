@@ -6451,7 +6451,8 @@ document.addEventListener('click',e=>{
   document.head.appendChild(st);
   var cv=document.createElement('div');cv.id='lobbyCover';cv.textContent='경기장 불러오는 중…';document.body.appendChild(cv);
   var menu=$('menu'),fmt=$('fmt'),seen=false,started=false,backT=0;
-  function lgOpen(){var e=$('lgOv');return !!(e&&e.style.display==='block');}
+  function lgOpen(){var e=$('lgOv');if(e&&e.style.display==='block')return true;var ob=$('onlineBtn'),stx=$('status');   /* 온라인 연결 중 · 실패 후 AI 전환 대기 중에도 로비로 돌아가지 않음 */
+    return !!((ob&&ob.disabled)||(stx&&/연결 중|AI 연습으로 시작/.test(stx.textContent||'')));}
   function back(){if(window.parent!==window)parent.postMessage({starLobby:1},location.origin);else location.replace('index.html');}
   function check(){
     if(!started)return;
