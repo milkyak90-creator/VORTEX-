@@ -3091,7 +3091,13 @@ function gkRelease(p,s){
 function hd2(ax,az,bx,bz){return H2(ax-bx,az-bz);}
 function passAction(p){
   if(ball.owner!==p)return;
-  if(p.role==='GK'&&p.handBall&&!p.throwIn){gkRelease(p,sOf(p.team));return;}
+  if(p.role==='GK'&&p.handBall&&!p.throwIn){
+    if(p.ctrl==='ai'){gkRelease(p,sOf(p.team));return;}
+    // 사람 키퍼: 패스 버튼 누르면 바로 던져 줌 (보는 쪽 동료 → 없으면 가장 좋은 동료 → 그래도 없으면 가장 가까운 동료)
+    const pf={x:Math.sin(p.ang),z:Math.cos(p.ang)};let t=findPassTarget(p,pf)||findPassTarget(p,null);
+    if(!t){let nd=1e9;for(const q of players){if(q.team!==p.team||q===p)continue;const d=hd(q.pos,p.pos);if(d<nd){nd=d;t=q;}}}
+    if(t){p.gkWait=0;doPass(p,t);}else kick(p,pf.x,pf.z,15,0.4);
+    return;}
   const pref={x:Math.sin(p.ang),z:Math.cos(p.ang)},t=findPassTarget(p,pref)||(p.ctrl!=='ai'?findPassTarget(p,null):null);   // 패스 보정: 보는 쪽에 없으면 가장 좋은 동료
   if(t)doPass(p,t);else kick(p,pref.x,pref.z,15,0.4);
 }
