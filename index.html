@@ -846,6 +846,8 @@ fit();requestAnimationFrame(loop);
   const need=(()=>{try{return !localStorage.getItem('vx_onb');}catch(e){return false;}})();
   try{if(localStorage.getItem('vx_nick_ok'))$('nm').contentEditable='false';}catch(e){}
   if(need&&LOGIN_ON)show(0);
+  try{const q=new URLSearchParams((location.hash||'').replace(/^#/,'')+'&'+(location.search||'').replace(/^\?/,''));const ed=q.get('error_description')||q.get('error');
+    if(ed&&LOGIN_ON){show(0);say('lgmsg','구글 로그인 오류: '+decodeURIComponent(ed.replace(/\+/g,' ')));history.replaceState(null,'',location.pathname);}}catch(e){}
   window.vortexAuthReady=sbc()?VXN.ready().catch(e=>{console.warn('Supabase 로그인',e);return null;}):Promise.resolve(null);
   window.vortexAuthReady.then(async u=>{
     if(!u)return;let nk=null;try{nk=await VXN.nickOf();}catch(e){}
