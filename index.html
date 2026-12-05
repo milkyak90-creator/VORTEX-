@@ -197,6 +197,12 @@ img.ttb{width:24px;height:24px;vertical-align:middle;margin:-4px 4px -2px 0}
 .tgr .tp{font:700 16px 'Oswald','Noto Sans KR',sans-serif;color:#fff;white-space:nowrap}.tgr .tw{display:flex;flex-direction:column;font-size:12px;font-weight:800;text-align:right}.tgr .tw em{font-style:normal}.tgr .tr2{font-size:12px;color:#ffd23a;font-weight:800;white-space:nowrap}
 .gkTx{background:linear-gradient(90deg,#ff3b3b,#ffd23a,#fff6c8,#ffd23a,#ff3b3b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:ttgR 1.8s linear infinite;font-weight:900}
 .tgr.gk{background:linear-gradient(90deg,rgba(255,59,59,.18),rgba(255,210,58,.12));box-shadow:inset 0 0 0 1.5px rgba(255,210,58,.55)}
+ #adOv{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.85)}
+.adBx{position:relative;width:min(460px,88vw);padding:26px 22px 20px;border-radius:18px;text-align:center;background:radial-gradient(circle at 50% 0,#2b3f78,#0c1430 70%);box-shadow:0 0 0 2px rgba(255,210,58,.35) inset;color:#fff}
+.adTag{position:absolute;left:12px;top:10px;font-size:11px;font-weight:900;color:#1a0d00;background:#ffd23a;border-radius:4px;padding:1px 6px}
+.adX{position:absolute;right:10px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font:900 15px sans-serif}
+.adArt{font:900 34px Oswald,sans-serif;letter-spacing:2px;margin:6px 0 4px;text-shadow:0 0 18px currentColor}.adBx h3{margin:4px 0 6px;font-size:22px}.adBx p{margin:0 0 14px;color:#b7c6e8;font-size:14px}
+.adGo{padding:10px 26px;border:0;border-radius:12px;background:linear-gradient(#ffb03a,#ff7a1a);color:#1a0d00;font:900 16px 'Noto Sans KR',sans-serif}
 #setOv{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(2,6,16,.72)}
 .setBx{width:min(420px,86vw);padding:18px 18px 14px;border-radius:18px;background:linear-gradient(#17315a,#0f1d3a);box-shadow:0 0 0 2px rgba(120,160,255,.25) inset,0 10px 40px rgba(0,0,0,.6)}
 .setBx h3{margin:0 0 12px;font-size:22px;color:#fff;text-align:center}
@@ -635,7 +641,7 @@ body.obLk #cv{left:110px!important;top:70px!important;z-index:9!important;visibi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="player.js?v=57"></script>
-<script src="vxecon.js?v=77"></script>
+<script src="vxecon.js?v=78"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="vxnet.js?v=65"></script>
 <script>
@@ -714,10 +720,11 @@ $('cards').onclick=e=>{const b=e.target.closest('.cd');if(!b)return;const m=MODE
 (function(){try{const sn=localStorage.getItem('ss_nick');if(sn)$('nm').textContent=sn;}catch(e){}})();
 function dest(m){if(m.k==='shoot')return 'prac';if(m.k==='gk')return 'gk';if(m.k==='tut')return 'tut';return (m.tab===1||m.rk)?'online':'solo';}
 let ifr=null,kitHex='2f56d6';
-function closeGame(){if(ifr){try{if(window.__rkKeep)window.__rkKeep=false;else window.VXN&&VXN.rkClose&&VXN.rkClose();}catch(e){}try{window.vxProfPush&&vxProfPush();}catch(e){}try{if(localStorage.getItem('vx_afk_kick')){localStorage.removeItem('vx_afk_kick');if(!localStorage.getItem('vx_rk_quit'))setTimeout(()=>vxAsk('<b style="color:#ff7a7a">잠수로 경기에서 퇴장</b><br><small style="font-size:13px;color:#9db3de">경기 중 60초 동안 움직이지 않으면 자동 퇴장</small>','확인',null,()=>{}),500);}}catch(e){}}   // 경기 화면이 있을 때만 (launch 때 부르는 건 무시)
+function closeGame(){if(ifr&&window.__cN!=null&&((lsJ('vx_career')||{}).n|0)>window.__cN){window.__cN=null;adAfterMatch();}
+  if(ifr){try{if(window.__rkKeep)window.__rkKeep=false;else window.VXN&&VXN.rkClose&&VXN.rkClose();}catch(e){}try{window.vxProfPush&&vxProfPush();}catch(e){}try{if(localStorage.getItem('vx_afk_kick')){localStorage.removeItem('vx_afk_kick');if(!localStorage.getItem('vx_rk_quit'))setTimeout(()=>vxAsk('<b style="color:#ff7a7a">잠수로 경기에서 퇴장</b><br><small style="font-size:13px;color:#9db3de">경기 중 60초 동안 움직이지 않으면 자동 퇴장</small>','확인',null,()=>{}),500);}}catch(e){}}   // 경기 화면이 있을 때만 (launch 때 부르는 건 무시)
   try{window.vxFrState&&vxFrState('lobby');}catch(e){}if(ifr){try{rkLeaveCheck(true);}catch(e){}try{ifr.contentWindow.__vxLeave&&ifr.contentWindow.__vxLeave();}catch(e){}ifr.remove();ifr=null;try{localStorage.setItem('vx_last','null');}catch(e){}}window.__pause=false;wakeOff();renderCareer();setTimeout(lbgm,300);}
 function launch(m,size,rc){try{window.vxFrState&&vxFrState('game');}catch(e){}
-  closeGame();
+  closeGame();window.__cN=((lsJ('vx_career')||{}).n|0);   // 경기 끝났는지 (광고용)
   ifr=document.createElement('iframe');ifr.name='ss_size='+size+';m='+m+';v='+view+';kit='+kitHex+(rc?';rc='+rc:'')+(m==='online'&&window.vxParty&&vxParty.id()?';pt='+vxParty.id():'');
   ifr.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:99999;background:#070d1c';
   ifr.setAttribute('allow','fullscreen; autoplay');
@@ -1426,6 +1433,8 @@ function renderShop(){
   }else if(shCat==='dia'){
     h+='<div class="sgrid">';
     h+='<div class="sc" style="--rc:#38d6ff"><span class="rr">교환</span><div class="art" style="font-size:40px;gap:6px;color:#7fd8ff">💎<span style="color:#fff">→</span><span style="color:#ffd23a">🪙</span></div><div class="nm">💎 10 → 🪙 1,000</div><button data-ex="1">💎 10 바꾸기</button></div>';
+    h+='<div class="sc" style="--rc:#3fe0b8"><span class="rr">'+(VXE.adFree()?'보유':'한 번만')+'</span><div class="art"><svg width="64" height="64" viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="34" rx="6" fill="#1b2a4a" stroke="#7fd8ff" stroke-width="3"/><text x="32" y="37" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="15" fill="#7fd8ff">AD</text><path d="M12 54L52 10" stroke="#ff5a5a" stroke-width="6" stroke-linecap="round"/></svg></div><div class="nm">광고 제거<br><small>₩'+VXE.ADFREE_KRW+' · 경기 후 광고 영구 제거</small></div>'+(VXE.adFree()?'<button class="own">보유 중</button>':'<button class="own" data-pay="ad">앱 출시 후 오픈</button>')+'</div>';
+    h+='<div class="sc" style="--rc:#ffd23a"><span class="rr">이번 달</span><div class="art" style="font:900 30px Oswald,sans-serif;color:#ffd23a">PASS</div><div class="nm">프리미엄 시즌 패스<br><small>₩'+VXE.PASS_KRW+' · 💎'+VXE.PASS_BONUS.d+' 즉시 + 경험치 +25%</small></div>'+(VXE.pass().pr?'<button class="own">보유 중</button>':'<button class="own" data-pay="pass">앱 출시 후 오픈</button>')+'</div>';
     for(const [d,w] of [[60,'1,200'],[330,'5,900'],[700,'11,000'],[1500,'23,000'],[4000,'59,000']])
       h+='<div class="sc" style="--rc:#ffae4a"><span class="rr">충전</span><div class="art" style="font-size:'+(36+Math.min(30,d/150))+'px;color:#7fd8ff">💎</div><div class="nm">다이아 '+fmtN(d)+'개<br><small>₩'+w+'</small></div><button class="own" data-pay="1">앱 출시 후 오픈</button></div>';
     h+='</div>';
@@ -1510,7 +1519,7 @@ $('shBody').onclick=e=>{
   const bx=e.target.closest('[data-box]');if(bx){const kd=bx.dataset.box,n=+bx.dataset.bn,res=VXE.boxOpen(kd,n);
     if(res&&res.err){VXE.sfx('error');toast(res.err==='poor'?'코인 부족':'다이아 부족');return;}boxShow(res.out);renderShop();renderWal();return;}
   if(e.target.closest('[data-ex]')){const w=VXE.wallet();if(w.d<10){VXE.sfx('error');toast('다이아 부족');return;}VXE.add(1000,-10);VXE.sfx('coin',0.8);toast('🪙 1,000 코인으로 교환 완료');renderShop();renderWal();return;}
-  if(e.target.closest('[data-pay]'))toast('다이아 충전은 플레이스토어 앱에서 오픈');};
+  {const py=e.target.closest('[data-pay]');if(py)toast(py.dataset.pay==='ad'?'광고 제거는 플레이스토어 앱 출시 후 결제 가능':py.dataset.pay==='pass'?'패스 현금 결제는 플레이스토어 앱 출시 후 오픈':'다이아 충전은 플레이스토어 앱에서 오픈');}};
 // 상자 여는 연출: 한 장씩 뒤집히며 등급 색으로 빛남
 function boxShow(out){let el=$('boxPop');if(!el){el=document.createElement('div');el.id='boxPop';document.body.appendChild(el);el.onclick=()=>{if(el.dataset.done)el.classList.remove('on');};}
   el.dataset.done='';el.innerHTML='<div class="bpg">'+out.map((x,i)=>'<div class="bpc" style="--rc:'+RAR[x.r][1]+';animation-delay:'+(0.25+i*0.22)+'s"><div class="art">'+itemArt(x.k)+'</div><b>'+x.n+'</b><span>'+(x.dup?'중복 → 🪙 '+fmtN(x.dup):RAR[x.r][0])+'</span></div>').join('')+'</div><p>화면을 누르면 닫힘</p>';
@@ -1561,6 +1570,20 @@ const LBGM=new Audio('bgm2.mp3?v=1');LBGM.loop=true;LBGM.preload='none';LBGM.vol
 function lbgm(){if(!ifr&&VXE.sfxOn()&&!document.hidden)LBGM.play().catch(()=>{});else LBGM.pause();}
 addEventListener('pointerdown',lbgm,true);document.addEventListener('visibilitychange',lbgm);
 $('gear').onclick=()=>openSet();
+document.addEventListener('click',e=>{if(e.target.closest('#psCash'))toast('현금 결제는 플레이스토어 앱 출시 후 오픈');});
+/* 경기 후 광고: 경기를 끝내고 홈에 오면 1~2판마다 랜덤으로 한 번 · 광고 제거 사면 안 나옴
+   (앱에서는 window.VXAD.show(done) 를 AdMob 전면 광고로 바꿔 끼우면 됨 · 지금은 자체 광고 화면) */
+window.VXAD=window.VXAD||{show(done){adHouse(done);}};
+function adAfterMatch(){try{if(VXE.adFree())return;const a=lsJ('vx_ad')||{};a.n=(a.n|0)+1;if(!a.k)a.k=1+Math.floor(Math.random()*2);
+  if(a.n>=a.k){a.n=0;a.k=1+Math.floor(Math.random()*2);localStorage.setItem('vx_ad',JSON.stringify(a));setTimeout(()=>window.VXAD.show(()=>{}),700);}
+  else localStorage.setItem('vx_ad',JSON.stringify(a));}catch(e){}}
+function adHouse(done){let o=document.getElementById('adOv');if(!o){o=document.createElement('div');o.id='adOv';document.body.appendChild(o);}
+  const P=VXE.pass(),pick=!P.pr&&Math.random()<0.6?'pass':'ad';
+  o.innerHTML='<div class="adBx"><span class="adTag">광고</span><button class="adX" id="adX" disabled>5</button>'
+    +(pick==='pass'?'<div class="adArt" style="color:#ffd23a">PREMIUM PASS</div><h3>프리미엄 시즌 패스</h3><p>💎 '+VXE.PASS_BONUS.d+' + 🪙 '+fmt(VXE.PASS_BONUS.c)+' 즉시 · 경험치 +25% · 전용 유니폼·공·이펙트</p><button class="adGo" data-ad="pass">패스 보기</button>'
+      :'<div class="adArt" style="color:#7fd8ff">NO ADS</div><h3>광고 없이 플레이</h3><p>₩'+VXE.ADFREE_KRW+' 한 번 결제로 경기 후 광고 영구 제거</p><button class="adGo" data-ad="shop">상점에서 보기</button>')+'</div>';
+  o.style.display='flex';let t=5;const x=document.getElementById('adX');const iv=setInterval(()=>{t--;if(t<=0){clearInterval(iv);x.disabled=false;x.textContent='✕';}else x.textContent=t;},1000);
+  o.onclick=e=>{if(e.target.closest('#adX')&&!x.disabled){o.style.display='none';done&&done();return;}const g=e.target.closest('[data-ad]');if(g&&!x.disabled){o.style.display='none';done&&done();if(g.dataset.ad==='pass')openPass();else if(window.openShop)openShop();}};}
 /* 설정 창: 소리 · 개인정보처리방침 · 계정 */
 function openSet(){let o=document.getElementById('setOv');if(!o){o=document.createElement('div');o.id='setOv';document.body.appendChild(o);
     o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-sx]'))o.style.display='none';});}
@@ -2056,14 +2079,17 @@ function renderPass(){
     +'<div class="lvbar" style="height:16px"><u style="width:'+Math.round(PS.into/PS.need*100)+'%;background:linear-gradient(90deg,#ffd23a,#ff8a2e)"></u></div><div style="font:700 16px Oswald,Noto Sans KR">'+(PS.lv>=PS.max?'최고 레벨!':fmt(PS.into)+' / '+fmt(PS.need)+' XP')+'</div>'
     +'<div class="kv2" style="margin-top:14px"><span>경기 승리</span><span>+120 XP</span></div><div class="kv2"><span>무승부 · 패배</span><span>+80 · +60 XP</span></div><div class="kv2"><span>골 (3골까지) · MVP</span><span>+20 · +40 XP</span></div><div class="kv2"><span>미션 보상 받기 · 경쟁전</span><span>+50 · +30 XP</span></div>'
     +'<button class="cbtn" id="psAll"'+(PS.ready?'':' disabled style="opacity:.5"')+'>'+(PS.ready?'받을 보상 '+PS.ready+'개 모두 받기':'레벨을 올리면 보상 지급')+'</button>';
-  let h='<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><b style="font-size:16px">무료 · 프리미엄 보상</b>'+(PS.pr?'<span class="prm on">프리미엄 열림</span>':'<button class="prm" id="psPrem">💎 '+VXE.PASS_PREM+' 프리미엄 열기</button>')+'</div><div class="pslist" id="psList">';
+  let h='<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><b style="font-size:16px">무료 · 프리미엄 보상</b>'+(PS.pr?'<span class="prm on">프리미엄 열림 · 경험치 +25%</span>':'<button class="prm" id="psPrem">프리미엄 열기 · ₩'+VXE.PASS_KRW+'</button>')+'</div><div class="pslist" id="psList">';
   for(let l=1;l<=PS.max;l++){const r=VXE.passRw(l),got=PS.cl.includes(l),rdy=!got&&l<=PS.lv,rp=VXE.passRwP(l),gp=PS.clp.includes(l),rdp=PS.pr&&!gp&&l<=PS.lv;
     h+='<div class="pscol"><div class="psc '+(got?'got':rdy?'rdy':l>PS.lv?'lock':'')+'"><span class="lv">Lv '+l+'</span><span class="rw">'+rwHTML(r)+'</span><button data-pl="'+l+'"'+(rdy?'':' disabled')+'>'+(got?'받음':rdy?'받기':'잠김')+'</button></div>'
       +'<div class="psc pp '+(gp?'got':rdp?'rdy':!PS.pr||l>PS.lv?'lock':'')+'"><span class="rw">'+rwHTML(rp)+'</span><button data-pp="'+l+'"'+(rdp?'':' disabled')+'>'+(gp?'받음':rdp?'받기':PS.pr?'잠김':'프리미엄')+'</button></div></div>';}
   q('psR').innerHTML=h+'</div><p style="color:#9db3de;font-size:13px">시즌(한 달)이 바뀌면 패스 레벨 초기화 · 선수 레벨은 유지</p>';
   const claim=l=>{const r=VXE.passClaim(l);if(!r)return null;return r;};
   q('psR').querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const r=VXE.passClaimP(+b.dataset.pp);if(!r)return;VXE.sfx('reward');toast('프리미엄 '+b.dataset.pp+'레벨: '+(r.it&&!r.dup?r.n:r.d&&!r.c?'💎 '+r.d:'🪙 '+fmt(r.c)));renderPass();renderWal();});
-  if(q('psPrem'))q('psPrem').onclick=()=>vxAsk('<b>프리미엄 시즌 패스</b><br>레벨마다 보상 하나 더 · 은하수 유니폼·공 · 볼텍스 이펙트·테두리<br><span style="color:#ffd23a">💎 '+VXE.PASS_PREM+'</span>','열기','취소',()=>{const r=VXE.passPremium(true);if(r==='poorD'){VXE.sfx('error');toast('다이아 부족 · 상점 → 다이아');return;}VXE.sfx('reward');toast('프리미엄 패스 해제!');renderPass();renderWal();});
+  if(q('psPrem'))q('psPrem').onclick=()=>vxAsk('<b style="color:#ffd23a;font-size:20px">프리미엄 시즌 패스</b><div style="text-align:left;font-size:14px;line-height:1.75;margin:8px auto 4px;max-width:330px;color:#dbe6ff">'
+      +'· 즉시 지급: 💎 '+VXE.PASS_BONUS.d+' + 🪙 '+fmt(VXE.PASS_BONUS.c)+'<br>· 패스 경험치 +25% (레벨업 빠름)<br>· 레벨마다 보상 하나 더 (30개)<br>· 전용: 은하수 유니폼·공 · 볼텍스 골 이펙트·테두리 · 우승 감정표현<br>· 상자 전용: 무지개 공 꼬리 · 컬러 연막 응원<br>· 다이아 보상 합계 💎 '+(()=>{let d=0;for(let l=1;l<=30;l++){const r=VXE.passRwP(l);d+=r.d|0;}return d+VXE.PASS_BONUS.d;})()+'</div>'
+      +'<button class="prm" id="psCash" style="width:100%;margin-top:6px;padding:10px;font-size:16px">₩'+VXE.PASS_KRW+' 결제 · 앱 출시 후 오픈</button>'
+      +'<small style="font-size:12px;color:#9db3de">또는 다이아로 열기</small>','💎 '+VXE.PASS_PREM+'로 열기','취소',()=>{const r=VXE.passPremium(true);if(r==='poorD'){VXE.sfx('error');toast('다이아 부족 · 상점 → 다이아');return;}VXE.sfx('reward');toast('프리미엄 패스 해제! 💎 '+VXE.PASS_BONUS.d+' + 🪙 '+fmt(VXE.PASS_BONUS.c)+' 지급');renderPass();renderWal();});
   q('psR').querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const r=claim(+b.dataset.pl);if(!r)return;VXE.sfx('reward');setTimeout(()=>VXE.sfx('coin',0.7),250);
     toast('레벨 '+b.dataset.pl+' 보상: '+(r.it&&!r.dup?r.n+'을(를) 획득':r.d&&!r.c?'💎 '+r.d:'🪙 '+fmt(r.c)));renderPass();renderWal();});
   const all=q('psAll');if(all&&PS.ready)all.onclick=()=>{let c=0,d=0,its=[];for(let l=1;l<=PS.lv;l++){for(const r of [claim(l),PS.pr?VXE.passClaimP(l):null])if(r){c+=r.c|0;d+=r.d|0;if(r.it&&!r.dup)its.push(r.n);}}
