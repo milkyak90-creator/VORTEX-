@@ -1034,7 +1034,7 @@ window.PTV=(function(){
     if(nk){enter(nk);show(2);}else show(1);}
   // ① 시작하기: 구글 / 게스트
   $('lggoogle').onclick=async()=>{if(busy)return;if(!sbc()){say('lgmsg',errText({code:'cfg'}));return;}busy=true;say('lgmsg','구글 화면으로 이동 중...');
-    try{localStorage.setItem('vx_onb_g','1');const r=await sbc().auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(r.error)throw r.error;}
+    try{localStorage.setItem('vx_onb_g','1');const r=await sbc().auth.signInWithOAuth({provider:'google',options:{redirectTo:(/VortexApp/.test(navigator.userAgent)?'vortex://auth':location.origin+location.pathname)}});if(r.error)throw r.error;}
     catch(e){say('lgmsg',errText(e));try{localStorage.removeItem('vx_onb_g');}catch(_){}}busy=false;};
   $('obGuest').onclick=async()=>{if(busy)return;busy=true;$('obGuest').disabled=true;await afterAuth();busy=false;$('obGuest').disabled=false;};
   // ② 닉네임
@@ -1093,7 +1093,7 @@ window.PTV=(function(){
     else if(!u.is_anonymous&&!nk)show(1);});
   // 프로필: 게스트면 구글 계정 연결 (같은 계정 그대로 · 기록 유지)
   window.vxLinkGoogle=async()=>{if(!sbc())return toast('온라인 서버 미설정');
-    try{const r=await sbc().auth.linkIdentity({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(r.error)throw r.error;}catch(e){toast(errText(e),3000);}};
+    try{const r=await sbc().auth.linkIdentity({provider:'google',options:{redirectTo:(/VortexApp/.test(navigator.userAgent)?'vortex://auth':location.origin+location.pathname)}});if(r.error)throw r.error;}catch(e){toast(errText(e),3000);}};
   $('gear').onclick=()=>{if(!(window.VXN&&VXN.user()&&!VXN.isAnon())){toast('설정');return;}
     if(confirm('로그아웃하시겠습니까?')){(async()=>{try{await sbc().auth.signOut();await VXN.refresh();}catch(e){}try{localStorage.removeItem('vx_onb');}catch(e){}if(LOGIN_ON)show(0);})();}};
 })();

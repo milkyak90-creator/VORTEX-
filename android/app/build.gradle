@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+
+android {
+    namespace 'io.github.vortexsoccer'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.vortexsoccer'
+        minSdk 24
+        targetSdk 34
+        versionCode runNo
+        versionName "1.0." + runNo
+    }
+
+    signingConfigs {
+        release {
+            /* 테스트 배포용 키. 플레이스토어 출시 때는 별도 비공개 업로드 키 사용 */
+            storeFile rootProject.file('vortex-test.keystore')
+            storePassword 'vortextest'
+            keyAlias 'vortex'
+            keyPassword 'vortextest'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
