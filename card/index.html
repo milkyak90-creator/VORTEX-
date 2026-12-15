@@ -495,17 +495,18 @@ function aiField(p,dt){const t=p.team,s=t===0?1:-1,b=mainBall(),gz=goalZ(t);cons
   const og=-s*HL;let tx=p.home.x*0.8+b.pos.x*0.25,tz=lerp(og,b.pos.z,0.55)+p.home.z*0.15;if(rank===1){tx=lerp(b.pos.x,0,0.35);tz=lerp(b.pos.z,og,0.3);}
   moveP(p,tx,tz,dt,rank===1);}
 const lerp=(a,b,t)=>a+(b-a)*t;
+const GKD={sp:9.5,t:0.55,win:0.35,ang:0.7,reach:1.6};   // 키퍼 다이빙: 속도·시간·반응 여유·각도 좁히기·손 닿는 거리
 function aiGK(p,dt){const t=p.team,s=t===0?1:-1,gz=-s*HL,b=mainBall(),w=goalW(1-t),sc=gkSc(t);p.sc=sc;
   const mb=ownBall(p);if(mb){p.hold+=dt;moveP(p,0,gz+s*2,dt,false);if(p.hold>0.9){p.hold=0;pass(p,mb);}return;}
-  p.hold=0;if(p.gkDive>0){p.gkDive-=dt;p.vel.x=p.gkDir*7*Math.max(0,p.gkDive/0.5);p.vel.z*=0.9;return;}
-  let tx=clamp(b.pos.x*0.55,-w/2+0.4,w/2-0.4),tz=gz+s*(0.9+clamp(Math.abs(b.pos.z-gz)*0.04,0,1.6));
+  p.hold=0;if(p.gkDive>0){p.gkDive-=dt;p.vel.x=p.gkDir*GKD.sp*Math.max(0,p.gkDive/GKD.t);p.vel.z*=0.9;return;}
+  let tx=clamp(b.pos.x*GKD.ang,-w/2+0.4,w/2-0.4),tz=gz+s*(0.9+clamp(Math.abs(b.pos.z-gz)*0.04,0,1.6));
   // 슛 대응
   const sleepy=fxl(1-t,'sleep'),react=(t===1?[0,0.5,0.42,0.36,0.3][lv]:0.38)+0.18*sleepy;
   for(const bb of balls){if(!bb.act||bb.owner||bb.shot<=0||bb.shotTeam===t)continue;const vz=bb.vel.z;if(vz*-s<=2)continue;const tt=(gz-bb.pos.z)/vz;if(tt<0||tt>1.6)continue;
-    const px=bb.pos.x+bb.vel.x*tt;if(Math.abs(px)<w/2+0.6&&tt<react+0.25&&p.gkDive<=0&&Math.abs(px-p.pos.x)>0.7){p.gkDive=0.5;p.gkDir=Math.sign(px-p.pos.x);}tx=clamp(px,-w/2,w/2);}
+    const px=bb.pos.x+bb.vel.x*tt;if(Math.abs(px)<w/2+0.6&&tt<react+GKD.win&&p.gkDive<=0&&Math.abs(px-p.pos.x)>0.6){p.gkDive=GKD.t;p.gkDir=Math.sign(px-p.pos.x);}tx=clamp(px,-w/2,w/2);}
   moveP(p,tx,tz,dt,true);}
 function gkSave(p,b,dt){// 키퍼가 공을 막는지
-  if(b.owner||b.cool>0)return;const t=p.team;if(b.lastTeam===t&&b.shot<=0)return;const sc=p.sc,reach=(p.gkDive>0?1.45:0.95)*sc,hm=(2.1+(p.gkDive>0?0.5:0))*sc;
+  if(b.owner||b.cool>0)return;const t=p.team;if(b.lastTeam===t&&b.shot<=0)return;const sc=p.sc,reach=(p.gkDive>0?GKD.reach:0.95)*sc,hm=(2.1+(p.gkDive>0?0.5:0))*sc;
   const dx=b.pos.x-p.pos.x,dz=b.pos.z-p.pos.z;if(H2(dx,dz)<reach&&b.pos.y<hm){const sp=H2(b.vel.x,b.vel.z),sleepy=fxl(1-t,'sleep');
     const saveP=(t===1?[0,0.55,0.65,0.72,0.8][lv]:0.7)-0.12*sleepy-0.1*fxl(1-t,'fire');if(Math.random()<saveP||sp<10){if(sp<17&&Math.random()<0.6){take(p,b);sfx('catch');}else{b.vel.z*=-0.45;b.vel.x=rand(-6,6);b.vel.y=rand(2,5);b.shot=0;b.lastTeam=t;sfx('kick',10);}tipShow(t===0?'선방!':'막혔다!',600);}
     else b.cool=0.15;}}
@@ -721,6 +722,6 @@ $('pzQ').onclick=()=>{paused=false;$('pzp').style.display='none';toTitle();};
 $('nm').value=LS.g('ck_nick','');cupDraw();dexS();
 // 타이틀 배경용 선수
 buildTeams();for(const p of P){p.pos.set(p.home.x,0,p.home.z);p.g.position.copy(p.pos);p.g.rotation.y=p.face;}balls[0].pos.set(0,BR,0);balls[0].m.position.copy(balls[0].pos);
-window.__CK={snd:()=>({SB,LP,swell}),setT:v=>{T=v;},cam,R,scene,applyCard,openPick,SH,BAN,goalW,st:()=>state,P:()=>P,balls,score:()=>score,FX,start:startMatch,act:{actS,actP,actD},pickClose:()=>{$('pick').style.display='none';pickOpen=false;},T:()=>T};
+window.__CK={shoot,snd:()=>({SB,LP,swell}),setT:v=>{T=v;},cam,R,scene,applyCard,openPick,SH,BAN,goalW,st:()=>state,P:()=>P,balls,score:()=>score,FX,start:startMatch,act:{actS,actP,actD},pickClose:()=>{$('pick').style.display='none';pickOpen=false;},T:()=>T};
 }
 </script></body></html>
