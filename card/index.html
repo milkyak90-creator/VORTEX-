@@ -20,7 +20,9 @@ canvas{display:block}
 #nmrow{display:flex;gap:8px;align-items:center;width:min(86vw,360px)}
 #nmrow label{font-weight:800;font-size:14px;color:#c9d6f5;flex:0 0 auto}
 #nm{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid #2c4a9a;background:#0e1838;color:#fff;font:800 16px inherit;user-select:text;-webkit-user-select:text}
-#title>*{flex-shrink:0}
+#title>*{flex-shrink:0}.tc{display:flex;flex-direction:column;align-items:center;gap:12px}
+@media (orientation:landscape) and (max-height:560px){#title{flex-direction:row;justify-content:center;gap:5vw;padding:12px 20px}
+ #title .tR{gap:9px}#title .big{width:min(46vw,380px);padding:10px 16px}#title #logo{font-size:clamp(40px,17vh,84px)}#tsub{max-width:36vw;text-align:center}}
 .big{width:min(86vw,360px);padding:14px 18px;border:0;border-radius:18px;color:#fff;font:900 21px inherit;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.35);display:flex;align-items:center;gap:12px;text-align:left}
 .big small{display:block;font-size:12px;font-weight:700;opacity:.9}
 .big:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
@@ -91,12 +93,12 @@ canvas{display:block}
 </style></head><body>
 
 <div id="title" class="scr on">
-  <div id="logo">CHAOS<br>KICK<small>카오스 킥</small></div>
-  <div id="tsub">규칙이 무너지는 5대5 축구 · 변칙 카드로 세계 제일</div>
-  <div id="nmrow"><label for="nm">닉네임</label><input id="nm" maxlength="10" placeholder="닉네임"></div>
+  <div class="tc tL"><div id="logo">CHAOS<br>KICK<small>카오스 킥</small></div>
+  <div id="tsub">규칙이 무너지는 5대5 축구 · 변칙 카드로 세계 제일</div></div>
+  <div class="tc tR"><div id="nmrow"><label for="nm">닉네임</label><input id="nm" maxlength="10" placeholder="닉네임"></div>
   <button class="big" id="bCup"><span><b id="cupT">대회</b><small id="cupS">4개 대회 우승하고 세계 제일</small></span></button>
   <button class="big" id="bFr"><span><b>친선 경기</b><small>AI 팀과 한 판 · 1분 30초</small></span></button>
-  <button class="big" id="bDex"><span><b>변칙 카드 도감</b><small id="dexS"></small></span></button>
+  <button class="big" id="bDex"><span><b>변칙 카드 도감</b><small id="dexS"></small></span></button></div>
 </div>
 
 <div id="hud"><div id="sb"><div class="tn" id="tnA">우리 팀</div><div id="sc">0 - 0</div><div class="tn" id="tnB">상대</div></div><div id="tm">1:30</div></div>
