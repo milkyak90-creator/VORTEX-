@@ -293,6 +293,10 @@ const CROWD=(function(){const dec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.len
   const SHIRT=new Set([0,8,11]);const AL=VXC.J.armL.p,AR=VXC.J.armR.p;
   function mk(up,part){// part 0: 셔츠(팀색), 1: 나머지(피부·바지·신발)
     const P=new Float32Array(pos),N=new Float32Array(nrm);
+    // 앉은 자세: 허벅지는 앞으로 눕히고, 정강이·발은 무릎 아래로 내림
+    for(let v=0;v<n;v++){const b=dom[v];if(b<2||b>7)continue;const J=b<5?VXC.J.legL:VXC.J.legR,hy=J.p[1],hz=J.p[2],l1=J.l1;
+      if(b===2||b===5){const y=P[v*3+1]-hy,z=P[v*3+2]-hz;P[v*3+1]=hy+z;P[v*3+2]=hz-y;const ny=N[v*3+1],nz=N[v*3+2];N[v*3+1]=nz;N[v*3+2]=-ny;}
+      else{P[v*3+1]+=l1;P[v*3+2]+=l1;}}
     if(up)for(let v=0;v<n;v++){const b=dom[v];if(b<8)continue;const L=b<11,piv=L?AL:AR,a=(L?1:-1)*up;const c=Math.cos(a),s2=Math.sin(a);
       const x=P[v*3]-piv[0],y=P[v*3+1]-piv[1];P[v*3]=piv[0]+x*c-y*s2;P[v*3+1]=piv[1]+x*s2+y*c;const nx=N[v*3],ny=N[v*3+1];N[v*3]=nx*c-ny*s2;N[v*3+1]=nx*s2+ny*c;}
     const col=new Float32Array(n*3);for(let v=0;v<n;v++){const b=dom[v],y=pos[v*3+1];let c=[1,1,1];
@@ -300,17 +304,19 @@ const CROWD=(function(){const dec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.len
       else if(b===2||b===5)c=[0.12,0.13,0.2];else if(b===3||b===6)c=[0.95,0.95,0.95];else if(b===4||b===7)c=[0.1,0.1,0.12];col.set(c,v*3);}
     const ti=[];for(let i=0;i<idx.length;i+=3){const sh=SHIRT.has(dom[idx[i]]);if((part===0)===sh)ti.push(idx[i],idx[i+1],idx[i+2]);}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(ti);if(nrm0.length!==n*3)g.computeVertexNormals();return g;}
-  const seats=[],G0=STAD.G0;for(const side of [-1,1])for(let r=0;r<3;r++)for(let k=0;k<46;k++){const z=-HL-3+k*((L+6)/45)+(r%2)*0.45;seats.push([side*(HW+G0+r+0.5),0,z,side>0?-Math.PI/2:Math.PI/2]);}
-  for(const side of [-1,1])for(let r=0;r<3;r++)for(let k=0;k<30;k++){const x=-HW-3+k*((W+6)/29)+(r%2)*0.45;seats.push([x,0,side*(HL+G0+r+0.5),side>0?Math.PI:0]);}
-  {const rc=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0);scene.updateMatrixWorld(true);for(const s of seats){rc.set(new THREE.Vector3(s[0],30,s[2]),dn);const h=rc.intersectObjects(window.__stands||[]);s[1]=h.length?h[0].point.y:0;}}
+  const seats=[],G0=STAD.G0;for(const side of [-1,1])for(let r=0;r<3;r++)for(let k=0;k<46;k++){const z=-HL-3+k*((L+6)/45)+(r%2)*0.45;seats.push([side*(HW+G0+r+0.72),0,z,side>0?-Math.PI/2:Math.PI/2]);}
+  for(const side of [-1,1])for(let r=0;r<3;r++)for(let k=0;k<30;k++){const x=-HW-3+k*((W+6)/29)+(r%2)*0.45;seats.push([x,0,side*(HL+G0+r+0.72),side>0?Math.PI:0]);}
+  const SC0=0.78;{const rc=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0);scene.updateMatrixWorld(true);for(const s of seats){rc.set(new THREE.Vector3(s[0],30,s[2]),dn);const h=rc.intersectObjects(window.__stands||[]);s[1]=(h.length?h[0].point.y:0)+0.42-0.665*SC0;}}
+  {const bg=new THREE.BoxGeometry(0.5,0.42,0.45),bm=new THREE.MeshLambertMaterial({color:0xffffff}),bi=new THREE.InstancedMesh(bg,bm,seats.length),m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),c=new THREE.Color();
+   seats.forEach((s,i)=>{const y=s[1]-0.42+0.665*SC0;q.setFromEuler(e.set(0,s[3],0));m.compose(new THREE.Vector3(s[0],y+0.21,s[2]),q,new THREE.Vector3(1,1,1));bi.setMatrixAt(i,m);bi.setColorAt(i,c.setHex(i%7===0?0xd23c3c:0x2a5bd6));});scene.add(bi);}
   const N2=seats.length,half=[[],[]];seats.forEach((s,i)=>half[i%3===0?1:0].push(s));
-  const SC=0.78,mats=[new THREE.MeshLambertMaterial({color:0xffffff,vertexColors:true}),new THREE.MeshLambertMaterial({color:0xffffff,vertexColors:true})];
+  const SC=SC0,mats=[new THREE.MeshLambertMaterial({color:0xffffff,vertexColors:true}),new THREE.MeshLambertMaterial({color:0xffffff,vertexColors:true})];
   const KIT=[0x2f6bff,0xff3b4e,0xffd23a,0x1fb3c9,0xff8a00,0x7b5cff,0x2fbf71,0xf2f2f2,0xe25b9b,0x16181f];const SKIN=[0xffffff,0xf0d8c4,0xd9b394,0xb98a66,0x8a6448];
   const groups=[];for(const [h,arr] of [[0,half[0]],[1,half[1]]]){const ms=[mk(h?2.6:0,0),mk(h?2.6:0,1)].map((g,j)=>{const im=new THREE.InstancedMesh(g,mats[j],arr.length);scene.add(im);return im;});
     const c=new THREE.Color();arr.forEach((s,i)=>{ms[0].setColorAt(i,c.setHex(KIT[(Math.random()*KIT.length)|0]));ms[1].setColorAt(i,c.setHex(SKIN[(Math.random()*SKIN.length)|0]));s.ph=Math.random()*6.28;s.sp=4+Math.random()*3;});
     groups.push({ms,arr});}
   const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sv=new THREE.Vector3(SC,SC,SC);let hype=0;
-  function upd(t,dt){hype=Math.max(0,hype-dt*0.5);for(const G of groups){G.arr.forEach((s,i)=>{const j=Math.max(0,Math.sin(t*s.sp+s.ph))*(0.08+0.45*hype);v.set(s[0],s[1]+j,s[2]);e.set(0,s[3]+Math.sin(t*1.3+s.ph)*0.15,0);q.setFromEuler(e);m4.compose(v,q,sv);for(const im of G.ms)im.setMatrixAt(i,m4);});for(const im of G.ms)im.instanceMatrix.needsUpdate=true;}}
+  function upd(t,dt){hype=Math.max(0,hype-dt*0.5);for(const G of groups){G.arr.forEach((s,i)=>{const j=Math.max(0,Math.sin(t*s.sp+s.ph))*(0.03+0.35*hype);v.set(s[0],s[1]+j,s[2]);e.set(0,s[3]+Math.sin(t*1.3+s.ph)*0.15,0);q.setFromEuler(e);m4.compose(v,q,sv);for(const im of G.ms)im.setMatrixAt(i,m4);});for(const im of G.ms)im.instanceMatrix.needsUpdate=true;}}
   upd(0,0);return {upd,cheer(){hype=1;},n:N2};})();
 
 /* 골대 */
