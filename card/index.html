@@ -325,11 +325,11 @@ function shoot(p,b,pw){const t=p.team,gz=goalZ(t),mv=t===0?readMove():{wx:0,wz:0
   const d=H2(gx,gzz);
   if(Math.abs(wrapA(a-ga))<1.0&&d<30){const gk=P.find(q=>q.team!==t&&q.role==='GK');const w=goalW(t);let side=Math.sign(wrapA(a-ga))*(t===0?-1:1)||(Math.random()<.5?-1:1);
     if(gk&&Math.abs(gk.pos.x-side*w/3)<w*0.22)side=-side;const tx=side*(w/2-0.6)+rand(-0.4,0.4)*(1-pw*0.4);
-    const cv=fxl(t,'curve');spin=(Math.random()<0.35+0.3*cv)?-side*(5+4*cv)*(t===0?1:-1):0;const ax=tx+(spin?side*1.6*(1+cv*.4):0)*1;
+    const cv=fxl(t,'curve');spin=(cv>0&&Math.random()<0.45+0.2*cv)?-side*(5+4*cv)*(t===0?1:-1):0;const ax=tx+(spin?side*1.6*(1+cv*.4):0)*1;
     const dx=ax-b.pos.x,dz=gz-b.pos.z,TT=H2(dx,dz)/sp;vy=clamp((rand(0.5,1.7)-BR+0.5*G*TT*TT)/TT,0.5,9);
     kickBall(p,b,dx,dz,sp,vy,spin);kind=d>18?'중거리 골!':spin?'커브 골!':pw>0.85?'캐논 골!':'';}
   else kickBall(p,b,Math.sin(a),Math.cos(a),sp,vy,0);
-  b.shot=1.6;b.shotTeam=t;b.kind=kind;if(spin)tipShow('커브!',700);}
+  b.shot=1.6;b.shotTeam=t;b.kind=kind;if(spin)tipShow(t===0?'커브!':'상대 커브!',700);}
 function pass(p,b){const t=p.team,mv=t===0&&p===mine()?readMove():{m:0};const a=mv.m>0.25?Math.atan2(mv.wx,mv.wz):p.face;
   let best=null,bs=-1e9;for(const q of P){if(q.team!==t||q===p||q.role==='GK'&&t===0&&P.filter(z=>z.team===t).length>2&&H2(q.pos.x-p.pos.x,q.pos.z-p.pos.z)>30)continue;const dx=q.pos.x-p.pos.x,dz=q.pos.z-p.pos.z,d=H2(dx,dz);if(d<2||d>28)continue;
     const ang=Math.abs(wrapA(Math.atan2(dx,dz)-a));let sc=-ang*9-d*0.15+(t===0?dz:-dz)*0.08;for(const o of P)if(o.team!==t){const od=distSeg(o.pos,p.pos,q.pos);if(od<1.2)sc-=6/(1+fxl(t,'lzr'));}if(q.role==='GK')sc-=8;if(sc>bs){bs=sc;best=q;}}
