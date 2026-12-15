@@ -646,8 +646,9 @@ function openPick(t,title){if(t===1){const a=draw3(1);let k=a[0].k;const pr=['pl
   pickOpen=true;const a=draw3(0);$('pickT').textContent=title;$('pickX').style.display=title==='경기 전 변칙'&&score[0]+score[1]===0&&T<1?'block':'none';$('pickS').textContent='하나 골라서 이 경기 내내 효과 · 같은 카드는 레벨업';
   $('pickr').innerHTML=a.map(c=>cardHTML(c,FX[0][c.k]||0,(META.cards[c.k]||{}).lv,baseLv(0,c.k)+(FX[0][c.k]||0))).join('');$('pick').style.display='flex';}
 $('pickr').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;applyCard(0,c.dataset.k);$('pick').style.display='none';pickOpen=false;toast(CK[c.dataset.k].n+'!',1000);sfx('card');});
-function showOpp(k){const w=document.createElement('div');w.className='opw';w.innerHTML='<u>상대 변칙</u>'+cardHTML(CK[k],(FX[1][k]||1)-1,undefined,effL(1,k));$('opc').appendChild(w);sfx('card');freeze=Math.max(freeze,1.4);setTimeout(()=>w.classList.add('out'),2300);setTimeout(()=>w.remove(),2650);}
-function upFx(){for(const t of [0,1]){const ks=Object.keys(FX[t]);$(t?'fxbarR':'fxbar').innerHTML=ks.length?'<i>'+(t?'상대 변칙':'내 변칙')+'</i>'+ks.map(k=>'<span style="background:'+CK[k].c+'">'+CK[k].n+(FX[t][k]>1?' Lv'+FX[t][k]:'')+'</span>').join(''):'';}}
+function showOpp(k){const w=document.createElement('div');w.className='opw';w.innerHTML='<u>상대 변칙</u>'+cardHTML(CK[k],(FX[1][k]||1)-1,effL(1,k),effL(1,k));$('opc').appendChild(w);sfx('card');oppHold++;setTimeout(()=>w.classList.add('out'),2300);setTimeout(()=>{w.remove();oppHold=Math.max(0,oppHold-1);if(!oppHold)freeze=Math.max(freeze,0.3);},2650);}
+let oppHold=0;
+function upFx(){for(const t of [0,1]){const ks=Object.keys(FX[t]);$(t?'fxbarR':'fxbar').innerHTML=ks.length?'<i>'+(t?'상대 변칙':'내 변칙')+'</i>'+ks.map(k=>'<span style="background:'+CK[k].c+'">'+CK[k].n+' <b style="opacity:.85">Lv.'+effL(t,k)+'</b></span>').join(''):'';}}
 
 /* ===== HUD ===== */
 function upHud(){$('sc').textContent=score[0]+' - '+score[1];const r=Math.max(0,Math.ceil(MATCH-T));$('tm').textContent=gold?'골든골':(Math.floor(r/60)+':'+String(r%60).padStart(2,'0'));$('tm').classList.toggle('red',!gold&&r<=10&&state!=='title');}
@@ -725,7 +726,7 @@ function startCup(){const c=LS.g('ck_cup2',{c:0,r:0});if(c.c>=CUPS.length){toast
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);let dt=Math.min(0.033,(now-last)/1000);last=now;lpTick(dt);musMatch((state==='play'||state==='goal')&&!paused);
   if(state==='title'){cam.position.set(Math.sin(now/4000)*18,14,Math.cos(now/4000)*18-4);cam.lookAt(0,0,0);for(const p of P)stepAnimIdle(p,dt);R.render(scene,cam);return;}
-  if(paused||pickOpen){R.render(scene,cam);return;}
+  if(paused||pickOpen||oppHold){R.render(scene,cam);return;}
   if(state==='play'&&pickQ.length&&!pickOpen){const [t,ttl]=pickQ.shift();openPick(t,ttl||'경기 전 변칙');R.render(scene,cam);return;}
   if(state==='goal'){goalT-=dt;stepParts(dt);for(const p of P){p.vel.multiplyScalar(0.9);stepPlayer(p,dt*0.5);}for(const b of balls)stepBall(b,dt*0.3);updCam(dt);R.render(scene,cam);
     if(goalT<=0){$('goal').style.display='none';const conceded=lastScorer&&score?(window.__lastGoalTeam===0?1:0):0;
