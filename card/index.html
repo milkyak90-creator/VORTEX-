@@ -33,6 +33,7 @@ i.ci{display:inline-block;width:20px;height:20px;border-radius:50%;background:ra
 #colg{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
 .cit{display:flex;flex-direction:column;gap:5px}.cit.lock .card{filter:grayscale(1) brightness(.45)}.cit.lock .card::after{content:'?';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 54px sans-serif;color:rgba(255,255,255,.6)}
 .cbar{position:relative;height:16px;border-radius:8px;background:#0b1430;overflow:hidden;box-shadow:inset 0 0 0 1.5px #2c3f73}.cbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2fbf71,#8ef0a8)}.cbar.full i{background:linear-gradient(90deg,#ffb020,#ffe066)}.cbar b{position:relative;display:block;text-align:center;font:900 11px/16px inherit;font-family:inherit}
+.card .lvt{display:grid;gap:2px;margin-top:6px}.card .lvt i{font:900 9.5px/1.1 inherit;font-family:inherit;font-style:normal;padding:2px 0;border-radius:5px;background:rgba(0,0,0,.28);color:rgba(255,255,255,.75)}.card .lvt i u{display:block;text-decoration:none;font-size:7.5px;opacity:.8}.card .lvt i.pa{color:#fff}.card .lvt i.on{background:#ffe066;color:#2a1d00;box-shadow:0 0 6px #ffe066}.card .lvu{font:700 8.5px inherit;font-family:inherit;opacity:.7;margin-top:2px}
 .nxt{font:800 11px inherit;font-family:inherit;color:#8ef0a8;text-align:center;margin-top:-2px}
 .cup2{padding:7px;border:0;border-radius:10px;font:900 13px inherit;font-family:inherit;color:#fff;background:#3a4668}.cup2.ok{background:linear-gradient(135deg,#2fbf71,#1a8f50);box-shadow:0 3px 0 #0e5c33}.cup2:disabled{opacity:.6}
 .card .plv{position:absolute;top:6px;left:6px;padding:1px 6px;border-radius:7px;background:rgba(0,0,0,.45);color:#ffe066;font:900 11px inherit;font-family:inherit}
@@ -238,7 +239,7 @@ const CARDS=[
  {k:'giant',n:'거인 에이스',d:'에이스가 커지고 슛이 세짐',c:'#9b2c2c',r:3}
 ];
 const CK=Object.fromEntries(CARDS.map(c=>[c.k,c]));
-const cardHTML=(c,lv,plv,E)=>'<div class="card" data-k="'+c.k+'" style="background:linear-gradient(160deg,'+c.c+','+shade(c.c)+')">'+(plv?'<span class="plv">Lv.'+plv+'</span>':'')+(lv===undefined?'':'<span class="lv'+(lv?' up':'')+'">'+(lv?'레벨업':'NEW')+'</span>')+'<div class="ic"><svg viewBox="0 0 56 56">'+IC[c.k]+'</svg></div><b>'+c.n+'</b>'+(lv===undefined?'':'<div class="rd">'+[1,2,3].map(i=>'<i class="'+(i<=lv?'on':i===lv+1?'nx':'')+'"></i>').join('')+'</div>')+'<small>'+(E?cardDesc(c.k,E):c.d)+'</small></div>';
+const cardHTML=(c,lv,plv,E)=>'<div class="card" data-k="'+c.k+'" style="background:linear-gradient(160deg,'+c.c+','+shade(c.c)+')">'+(plv?'<span class="plv">Lv.'+plv+'</span>':'')+(lv===undefined?'':'<span class="lv'+(lv?' up':'')+'">'+(lv?'레벨업':'NEW')+'</span>')+'<div class="ic"><svg viewBox="0 0 56 56">'+IC[c.k]+'</svg></div><b>'+c.n+'</b>'+(lv===undefined?'':'<div class="rd">'+[1,2,3].map(i=>'<i class="'+(i<=lv?'on':i===lv+1?'nx':'')+'"></i>').join('')+'</div>')+'<small>'+(E?cardDesc(c.k,E):c.d)+'</small>'+(E?lvTable(c.k,E):'')+'</div>';
 function shade(h){const n=parseInt(h.slice(1),16),r=(n>>16)*.45|0,g=((n>>8)&255)*.45|0,b=(n&255)*.45|0;return 'rgb('+r+','+g+','+b+')';}
 
 /* ===== 대회 ===== */
@@ -437,6 +438,9 @@ const effL=(t,k)=>FX[t][k]?baseLv(t,k)+FX[t][k]-1:0;
 const cvAt=(k,E)=>CV[k].b+CV[k].s*(E-1);
 const val=(t,k)=>{const E=effL(t,k);return E?cvAt(k,E):0;};
 const fxl=(t,k)=>{const v=val(t,k);return v&&CV[k].c?v/CV[k].c:v;};
+const shortV=(k,v)=>{const f=String(CV[k].f(v));return f.replace(/km\/h|cm|%|m$/,'');};
+const unitOf=k=>{const f=String(CV[k].f(cvAt(k,1)));return f.indexOf('km/h')>=0?'km/h':f.indexOf('cm')>=0?'cm':f.slice(-1)==='%'?'%':f.slice(-1)==='m'?'m':'';};
+function lvTable(k,E){const n=Math.max(5,E);let h='<div class="lvt" style="grid-template-columns:repeat('+n+',1fr)">';for(let L=1;L<=n;L++)h+='<i class="'+(L===E?'on':L<E?'pa':'')+'"><u>'+(L>5?'+'+(L-5):'Lv'+L)+'</u>'+shortV(k,cvAt(k,L))+'</i>';return h+'</div><div class="lvu">단위: '+(unitOf(k)||'개·세기')+(E>5?' · +는 경기 중 겹침':'')+'</div>';}
 const cardDesc=(k,E)=>CV[k].d.replace('{v}',CV[k].f(cvAt(k,E)));
 /* ===== 카드 성장(상자 · 코인 · 승급) ===== */
 const META=(()=>{const d={coin:150,cards:{},box:{n:1,g:0}};for(const k of ['can','spd','mag','dash','wall','lzr'])d.cards[k]={lv:1,n:0};const m=LS.g('ck_meta',null);return m&&m.cards?m:d;})();
