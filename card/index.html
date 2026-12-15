@@ -389,7 +389,7 @@ function refreshTags(){const p=P.find(p=>p.team===0&&p.idx===3);if(!p)return;p.t
 function nick(){let n=($('nm').value||'').trim().slice(0,8);if(!n){n=LS.g('ck_nick','');if(!n)n='선수'+(100+((Math.random()*900)|0));}$('nm').value=n;LS.s('ck_nick',n);return n;}
 
 function resetPositions(kt){kickTeam=kt;for(const p of P){const s=p.team===0?1:-1;p.pos.set(p.home.x,0,p.home.z);if(p.role!=='GK'&&p.team===kt&&p.idx>=3)p.pos.z=s*(p.idx===3?-0.8:-4);p.vel.set(0,0,0);p.face=p.team===0?0:Math.PI;p.stun=p.slide=p.dash=0;p.gkDive=0;}
-  for(const b of balls){b.owner=null;b.vel.set(0,0,0);b.spin=0;b.cool=0;b.shot=0;}
+  for(const b of balls){b.owner=null;b.vel.set(0,0,0);b.spin=0;b.cool=0;b.shot=0;b.inNet=-1;}
   const k=P.find(p=>p.team===kt&&p.idx===3);balls[0].pos.set(0,BR,0);if(k){k.pos.set(0,0,(kt===0?-0.7:0.7));balls[0].owner=k;}
   if(balls[1].act){balls[1].pos.set(kt===0?4:-4,BR,kt===0?4:-4);}
   freeze=0.6;}
@@ -421,8 +421,8 @@ function actP(){const p=mine();if(state!=='play'||!p||freeze>0)return;const b=ow
 function actD(){const p=mine();if(state!=='play'||!p||dashCh<1||freeze>0)return;dashCh--;p.dash=0.5*(1+0.4*fxl(0,'stam'));sfx('dash');}
 
 /* ===== 공 다루기 ===== */
-function take(p,b){if(!b)return;for(const q of P)if(ownBall(q)===b){}b.owner=p;b.vel.set(0,0,0);b.spin=0;b.shot=0;b.last=p;b.lastTeam=p.team;}
-function kickBall(p,b,dx,dz,sp,vy,spin){b.owner=null;const l=H2(dx,dz)||1;b.vel.set(dx/l*sp,vy,dz/l*sp);b.spin=spin||0;b.cool=0.45;b.passTo=null;b.last=p;b.lastTeam=p.team;p.kick=0.3;p.face=Math.atan2(dx,dz);sfx('kick',sp);}
+function take(p,b){if(!b)return;b.inNet=-1;for(const q of P)if(ownBall(q)===b){}b.owner=p;b.vel.set(0,0,0);b.spin=0;b.shot=0;b.last=p;b.lastTeam=p.team;}
+function kickBall(p,b,dx,dz,sp,vy,spin){b.owner=null;const l=H2(dx,dz)||1;b.vel.set(dx/l*sp,vy,dz/l*sp);b.spin=spin||0;b.cool=0.45;b.passTo=null;b.inNet=-1;b.last=p;b.lastTeam=p.team;p.kick=0.3;p.face=Math.atan2(dx,dz);sfx('kick',sp);}
 function goalZ(t){return t===0?HL:-HL;}
 function goalW(t){return GW0*(1+0.4*fxl(t,'wide'))*(1-0.15*fxl(1-t,'narrow'));}
 function refreshGoals(){setGoalW(1,goalW(0));setGoalW(0,goalW(1));}   // t팀이 노리는 골대 폭
@@ -503,15 +503,23 @@ function stepBall(b,dt){if(!b.act)return;b.cool=Math.max(0,b.cool-dt);b.shot=Mat
   if(b.shot>0&&fxl(b.shotTeam,'home')){const gz=goalZ(b.shotTeam),w=goalW(b.shotTeam);if(b.vel.z*Math.sign(gz)>4&&Math.abs(gz-b.pos.z)<20){const tx=clamp(b.pos.x,-w/2+0.7,w/2-0.7);b.vel.x+=(tx-b.pos.x)*(3+2*fxl(b.shotTeam,'home'))*dt*3;if(b.pos.y>GH-0.4&&b.vel.y>-2)b.vel.y-=6*dt*fxl(b.shotTeam,'home');}}
   if(!b.owner&&b.pos.y<1){const wd=fxl(0,'wind')-fxl(1,'wind');if(wd)b.vel.z+=wd*1.6*dt;}
   if(b.shot>0&&fxl(b.shotTeam,'fire')&&Math.random()<dt*30)puff(b.pos.x,b.pos.y,b.pos.z,[0xff5a1f,0xffd23a],1);
-  b.pos.addScaledVector(b.vel,dt);
+  const pz=b.pos.z;b.pos.addScaledVector(b.vel,dt);
   if(b.pos.y<br){b.pos.y=br;if(b.vel.y<-2){b.vel.y*=-0.45;}else b.vel.y=0;const fr=fxl(0,'ice')||fxl(1,'ice')?0.25:(b.passTo?0.45:0.9);b.vel.x*=Math.exp(-fr*dt);b.vel.z*=Math.exp(-fr*dt);}
   else{b.vel.x*=Math.exp(-0.15*dt);b.vel.z*=Math.exp(-0.15*dt);}
   // 옆 광고판
   if(Math.abs(b.pos.x)>HW-br){b.pos.x=Math.sign(b.pos.x)*(HW-br);b.vel.x*=-0.7;b.spin=0;sfx('wall');}
   // 골라인
   for(const t of [0,1]){const gz=goalZ(t),s=Math.sign(gz),w=goalW(t);
-    if(b.pos.z*s>HL-br){if(Math.abs(b.pos.x)<w/2-br*0.5&&b.pos.y<GH){if(b.pos.z*s>HL+0.35&&state==='play'){if(SH[1-t]>0){SH[1-t]--;upShield();b.pos.z=s*(HL-br-0.2);b.vel.set(rand(-4,4),3,-s*Math.max(8,Math.abs(b.vel.z)*0.6));b.shot=0;b.spin=0;b.lastTeam=1-t;puff(b.pos.x,1.2,b.pos.z,[0x5ad1ff,0xffffff],24);sfx('post');tipShow('보호막!',800);}else scoreGoal(t,b);}if(b.pos.z*s>HL+1.2){b.pos.z=s*(HL+1.2);b.vel.multiplyScalar(0.2);}}
-      else if(b.pos.z*s<HL+0.4){if(Math.abs(b.pos.x)<w/2+0.15&&Math.abs(b.pos.x)>w/2-0.35&&b.pos.y<GH+0.1){b.vel.x*=-0.6;b.vel.z*=-0.5;sfx('post');}else if(b.pos.y<GH+0.1&&Math.abs(b.pos.x-0)<w/2+0.1&&b.pos.y>GH-0.15){b.vel.y*=-0.6;b.vel.z*=-0.4;sfx('post');}else{b.pos.z=s*(HL-br);b.vel.z*=-0.7;b.spin=0;sfx('wall');}}}}
+    if(b.pos.z*s>HL-br){
+      // 골: 골라인을 넘는 그 순간에 골대 안(기둥 사이 · 크로스바 아래)이어야 함. 위로 넘어간 공이 뒤에서 떨어져도 골 아님
+      if(b.inNet!==t&&Math.abs(b.pos.x)<w/2-br*0.5&&b.pos.y<GH-br*0.5&&pz*s<=HL+0.05)b.inNet=t;
+      if(b.inNet===t){if(b.pos.y>GH-br){b.pos.y=GH-br;b.vel.y=-Math.abs(b.vel.y)*0.3;}if(Math.abs(b.pos.x)>w/2-br){b.pos.x=Math.sign(b.pos.x)*(w/2-br);b.vel.x*=-0.3;}
+        if(b.pos.z*s>HL+0.35&&state==='play'){if(SH[1-t]>0){SH[1-t]--;upShield();b.inNet=-1;b.pos.z=s*(HL-br-0.2);b.vel.set(rand(-4,4),3,-s*Math.max(8,Math.abs(b.vel.z)*0.6));b.shot=0;b.spin=0;b.lastTeam=1-t;puff(b.pos.x,1.2,b.pos.z,[0x5ad1ff,0xffffff],24);sfx('post');tipShow('보호막!',800);}else scoreGoal(t,b);}
+        if(b.pos.z*s>HL+1.2){b.pos.z=s*(HL+1.2);b.vel.multiplyScalar(0.2);}}
+      else{const ax=Math.abs(b.pos.x),back=()=>{b.pos.z=s*(HL-br);};
+        if(b.pos.z*s<HL+0.4&&ax<w/2+0.15&&ax>w/2-0.35&&b.pos.y<GH+0.1){back();b.vel.x*=-0.6;b.vel.z=-s*Math.abs(b.vel.z)*0.5;b.shot=0;sfx('post',H2(b.vel.x,b.vel.z)*2);}
+        else if(b.pos.z*s<HL+0.4&&ax<w/2+0.1&&b.pos.y<GH+0.15&&b.pos.y>GH-0.2){back();b.vel.y=Math.abs(b.vel.y)*0.6+1;b.vel.z=-s*Math.abs(b.vel.z)*0.4;b.shot=0;sfx('post',14);}
+        else{back();b.vel.z=-s*Math.abs(b.vel.z)*0.7;b.spin=0;b.shot=0;sfx('wall');}}}}
   const sp=H2(b.vel.x,b.vel.z);b.m.rotation.x+=sp*dt*2.4;b.m.position.copy(b.pos);b.sh.position.set(b.pos.x,0.01,b.pos.z);b.sh.scale.setScalar(b.scale);
   if(b.vel.length()<0.05)b.vel.set(0,0,0);if(sp<6)b.passTo=null;}
 function stepPlayer(p,dt){p.stun=Math.max(0,p.stun-dt);p.tackCd=Math.max(0,p.tackCd-dt);p.kick=Math.max(0,p.kick-dt);p.dash=Math.max(0,p.dash-dt);
