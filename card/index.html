@@ -135,7 +135,7 @@ i.ci{display:inline-block;width:20px;height:20px;border-radius:50%;background:ra
 <div id="title" class="scr on">
   <div class="tc tL"><div id="logo">CHAOS<br>KICK<small>카오스 킥</small></div>
   <div id="tsub">규칙이 무너지는 5대5 축구 · 변칙 카드로 세계 제일</div></div>
-  <div class="tc tR"><div id="nmrow"><label for="nm">닉네임</label><input id="nm" maxlength="10" placeholder="닉네임"></div>
+  <div class="tc tR"><div id="nmrow"><label for="nm">닉네임</label><input id="nm" maxlength="10" placeholder="닉네임 (팀 이름이 돼)"></div>
   <button class="big" id="bCup"><span><b id="cupT">대회</b><small id="cupS">4개 대회 우승하고 세계 제일</small></span></button>
   <button class="big" id="bFr"><span><b>친선 경기</b><small>AI 팀과 한 판 · 1분 30초</small></span></button>
   <div class="brow"><button class="big" id="bDex"><span><b>내 카드</b><small id="dexS"></small></span></button><button class="big" id="bBox"><span><b>상자</b><small id="boxS"></small></span></button></div></div>
@@ -451,7 +451,8 @@ function buildTeams(){for(const p of P)scene.remove(p.g);P=[];
   for(const t of [0,1]){const n=5+(FX[t].plus||0);for(let i=0;i<n;i++){const f=FORM[i]||[rand(-8,8),-7],role=f[2]||'F',p=mkPlayer(t,i,role);const s=t===0?1:-1;p.home={x:f[0]*s,z:f[1]*s};P.push(p);}}
   P.find(p=>p.team===0&&p.role!=='GK'&&p.idx===3).nm=nick();refreshTags();}
 function refreshTags(){const p=P.find(p=>p.team===0&&p.idx===3);if(!p)return;p.tag.material.map=ctex(256,64,(x,w,h)=>{x.fillStyle='rgba(255,210,58,.95)';const tw=40+p.nm.length*30;x.fillRect((w-Math.min(250,tw))/2,8,Math.min(250,tw),48);x.fillStyle='#1a1400';x.font='900 30px sans-serif';x.textAlign='center';x.fillText(p.nm,w/2,43);});}
-function nick(){let n=($('nm').value||'').trim().slice(0,8);if(!n){n=LS.g('ck_nick','');if(!n)n='선수'+(100+((Math.random()*900)|0));}$('nm').value=n;LS.s('ck_nick',n);return n;}
+function nick(){let n=($('nm').value||'').trim().slice(0,8);if(/^선수\d+$/.test(n))n='';$('nm').value=n;LS.s('ck_nick',n);return n||'나';}
+function teamName(){const n=nick();return n==='나'?'카오스 FC':n+' FC';}
 
 function resetPositions(kt){kickTeam=kt;for(const p of P){const s=p.team===0?1:-1;p.pos.set(p.home.x,0,p.home.z);if(p.role!=='GK'&&p.team===kt&&p.idx>=3)p.pos.z=s*(p.idx===3?-0.8:-4);p.vel.set(0,0,0);p.face=p.team===0?0:Math.PI;p.stun=p.slide=p.dash=0;p.gkDive=0;}
   for(const b of balls){b.owner=null;b.vel.set(0,0,0);b.spin=0;b.cool=0;b.shot=0;b.inNet=-1;}
@@ -701,7 +702,7 @@ function updCam(dt,snap){if(window.__stopcam)return;const b=mainBall(),p=mine();
 /* ===== 경기 흐름 ===== */
 function startMatch(level,ctx){lv=level||1;cupCtx=ctx||null;FX[0]={};FX[1]={};score=[0,0];streak=[0,0];T=0;gold=false;setGoalW(0,GW0);setGoalW(1,GW0);SH[0]=SH[1]=0;upShield();for(const bn of BAN)scene.remove(bn.m);BAN.length=0;
   const b1=balls[1];b1.act=false;b1.m.visible=b1.sh.visible=false;
-  buildTeams();$('tnA').textContent=nick()+' FC';$('tnB').textContent=ctx?ctx.op:'AI 팀';
+  buildTeams();$('tnA').textContent=teamName();$('tnB').textContent=ctx?ctx.op:'AI 팀';
   for(const id of ['title'])$(id).classList.remove('on');for(const id of ['hud','fxbar','fxbarR','ctl'])$(id).style.display=id==='ctl'?'block':'flex';$('pz').style.display='flex';
   resetPositions(Math.random()<.5?0:1);setCtl(P.find(p=>p.team===0&&p.idx===3));updCam(0,true);upHud();upFx();state='play';
   pickQ=[[0,'경기 전 변칙'],[1,'경기 전 변칙']];if(lv>=3)pickQ.push([1,'']);bgmPick='';sfx('whistle',1);}
@@ -797,7 +798,7 @@ document.querySelectorAll('.xb').forEach(b=>b.onclick=()=>{$(b.dataset.x).style.
 $('pz').onclick=()=>{if(state!=='play'&&state!=='goal')return;paused=true;$('pzp').style.display='flex';};
 $('pzR').onclick=()=>{paused=false;$('pzp').style.display='none';last=performance.now();};
 $('pzQ').onclick=()=>{paused=false;$('pzp').style.display='none';toTitle();};
-$('nm').value=LS.g('ck_nick','');cupDraw();dexS();
+$('nm').value=String(LS.g('ck_nick','')).replace(/^선수\d+$/,'');cupDraw();dexS();
 // 타이틀 배경용 선수
 buildTeams();for(const p of P){p.pos.set(p.home.x,0,p.home.z);p.g.position.copy(p.pos);p.g.rotation.y=p.face;}balls[0].pos.set(0,BR,0);balls[0].m.position.copy(balls[0].pos);
 window.__CK={shoot,snd:()=>({SB,LP,swell}),setT:v=>{T=v;},cam,R,scene,applyCard,openPick,SH,BAN,goalW,st:()=>state,P:()=>P,balls,score:()=>score,FX,start:startMatch,act:{actS,actP,actD},pickClose:()=>{$('pick').style.display='none';pickOpen=false;},T:()=>T};
