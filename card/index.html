@@ -431,7 +431,7 @@ const CV={can:{b:.08,s:.04,c:.25,f:P_,d:'슛 속도 +{v}'},spd:{b:.04,s:.02,c:.1
  thief:{b:.04,s:.02,c:.1,f:P_,d:'뺏기·태클 성공률 +{v}'},glue:{b:.04,s:.02,c:.1,f:P_,d:'상대 이동 속도 -{v}'},tgk:{b:.06,s:.03,c:.13,f:P_,d:'상대 키퍼 크기 -{v}'},
  fire:{b:.04,s:.02,c:.1,f:P_,d:'상대 키퍼 선방률 -{v}'},frz:{b:.25,s:.12,c:.8,f:P_,d:'뺏긴 상대 멈춤 시간 +{v}'},home:{b:.5,s:.3,c:1,f:P_,d:'빗나가는 슛을 골대 쪽으로 당기는 힘 {v}'},
  narrow:{b:.05,s:.025,c:.15,f:P_,d:'우리 골대 넓이 -{v}'},wind:{b:.6,s:.3,c:1.6,f:v=>Math.round(v*10),d:'굴러가는 공이 상대 골대 쪽으로 밀림 · 세기 {v}'},stam:{b:.15,s:.07,c:.4,f:P_,d:'대시 지속 시간 +{v}'},
- shield:{b:1,s:.34,f:N_,d:'우리 골대 보호막이 실점 {v}번 막음'},banana:{b:2,s:.5,f:N_,d:'상대 진영에 바나나 {v}개 · 밟으면 넘어짐'},giant:{b:.06,s:.03,c:.15,f:P_,d:'에이스 크기·슛 세기 +{v}'}};
+ shield:{b:18,s:1.5,f:v=>Math.round(v*3.6)+'km/h',d:'골대 보호막 1개 · 시속 {v} 이하 공만 1번 막음 · 센 슛엔 깨짐'},banana:{b:2,s:.5,f:N_,d:'상대 진영에 바나나 {v}개 · 밟으면 넘어짐'},giant:{b:.06,s:.03,c:.15,f:P_,d:'에이스 크기·슛 세기 +{v}'}};
 const baseLv=(t,k)=>t===0?((META.cards[k]||{}).lv||1):Math.max(1,lv-1);
 const effL=(t,k)=>FX[t][k]?baseLv(t,k)+FX[t][k]-1:0;
 const cvAt=(k,E)=>CV[k].b+CV[k].s*(E-1);
@@ -580,7 +580,7 @@ function stepBall(b,dt){if(!b.act)return;b.cool=Math.max(0,b.cool-dt);b.shot=Mat
       // 골: 골라인을 넘는 그 순간에 골대 안(기둥 사이 · 크로스바 아래)이어야 함. 위로 넘어간 공이 뒤에서 떨어져도 골 아님
       if(b.inNet!==t&&Math.abs(b.pos.x)<w/2-br*0.5&&b.pos.y<GH-br*0.5&&pz*s<=HL+0.05)b.inNet=t;
       if(b.inNet===t){if(b.pos.y>GH-br){b.pos.y=GH-br;b.vel.y=-Math.abs(b.vel.y)*0.3;}if(Math.abs(b.pos.x)>w/2-br){b.pos.x=Math.sign(b.pos.x)*(w/2-br);b.vel.x*=-0.3;}
-        if(b.pos.z*s>HL+0.35&&state==='play'){if(SH[1-t]>0){SH[1-t]--;upShield();b.inNet=-1;b.pos.z=s*(HL-br-0.2);b.vel.set(rand(-4,4),3,-s*Math.max(8,Math.abs(b.vel.z)*0.6));b.shot=0;b.spin=0;b.lastTeam=1-t;puff(b.pos.x,1.2,b.pos.z,[0x5ad1ff,0xffffff],24);sfx('post');tipShow('보호막!',800);}else scoreGoal(t,b);}
+        if(b.pos.z*s>HL+0.35&&state==='play'){if(SH[1-t]>0&&b.vel.length()>val(1-t,'shield')){SH[1-t]--;upShield();puff(b.pos.x,1.2,b.pos.z,[0x5ad1ff,0xffffff],14);tipShow('보호막 깨짐!',800);scoreGoal(t,b);}else if(SH[1-t]>0){SH[1-t]--;upShield();b.inNet=-1;b.pos.z=s*(HL-br-0.2);b.vel.set(rand(-4,4),3,-s*Math.max(8,Math.abs(b.vel.z)*0.6));b.shot=0;b.spin=0;b.lastTeam=1-t;puff(b.pos.x,1.2,b.pos.z,[0x5ad1ff,0xffffff],24);sfx('post');tipShow('보호막!',800);}else scoreGoal(t,b);}
         if(b.pos.z*s>HL+1.2){b.pos.z=s*(HL+1.2);b.vel.multiplyScalar(0.2);}}
       else{const ax=Math.abs(b.pos.x),back=()=>{b.pos.z=s*(HL-br);};
         if(b.pos.z*s<HL+0.4&&ax<w/2+0.15&&ax>w/2-0.35&&b.pos.y<GH+0.1){back();b.vel.x*=-0.6;b.vel.z=-s*Math.abs(b.vel.z)*0.5;b.shot=0;sfx('post',H2(b.vel.x,b.vel.z)*2);}
@@ -638,7 +638,7 @@ function draw3(t){const pool=CARDS.filter(c=>(t===1||own(c.k))&&(FX[t][c.k]||0)<
 function applyCard(t,k){FX[t][k]=Math.min(3,(FX[t][k]||0)+1);
   if(k==='plus'){const want=Math.min(2,Math.floor(val(t,'plus')));while(P.filter(q=>q.team===t).length-5<want){const s=t===0?1:-1,p=mkPlayer(t,P.filter(q=>q.team===t).length,'F');p.home={x:rand(-7,7),z:-7*s};p.pos.set(p.home.x,0,p.home.z);P.push(p);puff(p.pos.x,1,p.pos.z,[0xff8a00,0xffffff],16);}}
   if(k==='wide'||k==='narrow')refreshGoals();
-  if(k==='shield'){SH[t]+=FX[t].shield===1?Math.floor(val(t,'shield')):1;upShield();}
+  if(k==='shield'){SH[t]=Math.min(2,SH[t]+1);upShield();}
   if(k==='banana'){const want=Math.floor(val(t,'banana'));while(BAN.filter(b=>b.t===t).length<want+(FX[t].banana-1)*2)addBanana(t);}
   if(k==='twin'&&!balls[1].act){const b=balls[1];b.act=true;b.m.visible=b.sh.visible=true;b.owner=null;b.pos.set(rand(-5,5),3,(t===0?1:-1)*val(t,'twin'));b.vel.set(0,2,0);}
   upFx();}
