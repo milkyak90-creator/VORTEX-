@@ -7,25 +7,27 @@
 <style>
 :root{--y:#ffd23a;--b:#2f6bff;--r:#ff3b4e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1230;color:#fff;font-family:"Noto Sans KR",system-ui,sans-serif;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1230;color:#fff;font-family:"Noto Sans KR",system-ui,sans-serif;touch-action:manipulation;overscroll-behavior:none}
+canvas,#ctl,#hud,#pz,#goal{touch-action:none}
 canvas{display:block}
 .scr{position:fixed;inset:0;display:none;z-index:20}
 .on{display:flex!important}
 /* 타이틀 */
-#title{flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at 50% 30%,rgba(47,107,255,.55),transparent 60%),linear-gradient(#0b1230,#06091a);padding:20px}
+#title{flex-direction:column;align-items:center;justify-content:safe center;gap:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;box-sizing:border-box;background:radial-gradient(ellipse at 50% 30%,rgba(47,107,255,.55),transparent 60%),linear-gradient(#0b1230,#06091a);padding:20px}
 #logo{font-size:clamp(46px,13vmin,92px);font-weight:900;line-height:.9;text-align:center;letter-spacing:-2px;color:var(--y);text-shadow:0 6px 0 #c8361d,0 12px 0 #5a1208,0 0 40px rgba(255,180,40,.5);transform:rotate(-4deg)}
 #logo small{display:block;font-size:.34em;letter-spacing:4px;color:#fff;text-shadow:0 3px 0 #1b2b6b}
 #tsub{color:#aab8de;font-weight:800;font-size:14px;margin:6px 0 8px;text-align:center}
 #nmrow{display:flex;gap:8px;align-items:center;width:min(86vw,360px)}
 #nmrow label{font-weight:800;font-size:14px;color:#c9d6f5;flex:0 0 auto}
 #nm{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid #2c4a9a;background:#0e1838;color:#fff;font:800 16px inherit;user-select:text;-webkit-user-select:text}
+#title>*{flex-shrink:0}
 .big{width:min(86vw,360px);padding:14px 18px;border:0;border-radius:18px;color:#fff;font:900 21px inherit;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.35);display:flex;align-items:center;gap:12px;text-align:left}
 .big small{display:block;font-size:12px;font-weight:700;opacity:.9}
 .big:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 #bCup{background:linear-gradient(135deg,#ffb020,#e0661a)}#bFr{background:linear-gradient(135deg,#3b6cff,#2340b8)}#bDex{background:linear-gradient(135deg,#7b5cff,#4b2fc9)}
 /* 패널 공통 */
 .pan{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(3,6,16,.82)}
-.pin{width:min(92vw,560px);max-height:92vh;overflow-y:auto;padding:18px;border-radius:20px;background:linear-gradient(#1a2d5e,#0d1838);border:2px solid #3b6bc4}
+.pin{width:min(92vw,560px);max-height:92vh;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:18px;border-radius:20px;background:linear-gradient(#1a2d5e,#0d1838);border:2px solid #3b6bc4}
 .pin h3{margin:0 0 12px;font-size:22px;font-weight:900}
 .xb{display:block;width:100%;padding:11px;border:0;border-radius:12px;background:#3b6cff;color:#fff;font:900 16px inherit;margin-top:8px}
 .cu{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:10px;border-radius:14px;background:#0e1838;border:2px solid #2c4a9a}
@@ -43,6 +45,7 @@ canvas{display:block}
 .card .lv{position:absolute;top:6px;right:6px;padding:1px 6px;border-radius:7px;background:#fff;color:#111;font:900 11px inherit}
 #pick{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(3,6,16,.74)}
 #pick h2{margin:0;padding:8px 22px;border-radius:12px;background:#ff7a2a;font-size:clamp(18px,4.6vmin,26px);font-weight:900;box-shadow:0 4px 0 #8a3208}
+#pickX{margin-top:4px;padding:8px 22px;border:2px solid rgba(255,255,255,.5);border-radius:12px;background:rgba(0,0,0,.35);color:#fff;font:900 14px inherit;font-family:inherit}
 #pick p{margin:0;color:#c9d6f5;font-weight:800;font-size:13px}
 #pickr{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 10px}
 #pickr .card{width:min(29vw,150px);cursor:pointer;animation:cin .35s ease-out both}
@@ -105,7 +108,7 @@ canvas{display:block}
   <div class="btn" id="bP"></div>
   <div class="btn" id="bS"><div id="gauge"></div></div>
 </div>
-<div id="pick"><h2 id="pickT">경기 전 변칙</h2><p id="pickS">하나 골라서 이 경기 내내 효과</p><div id="pickr"></div></div>
+<div id="pick"><h2 id="pickT">경기 전 변칙</h2><p id="pickS">하나 골라서 이 경기 내내 효과</p><div id="pickr"></div><button id="pickX">취소하고 홈으로</button></div>
 <div id="goal"><u id="gU"></u><b>GOAL!</b><i id="gI"></i></div>
 <div id="toast"></div><div id="tip"></div>
 <div id="cupv" class="pan"><div class="pin"><h3>대회 · 세계 제일 도전</h3><div id="cups"></div><button class="xb" data-x="cupv">닫기</button></div></div>
@@ -462,7 +465,7 @@ function applyCard(t,k){FX[t][k]=Math.min(3,(FX[t][k]||0)+1);
   if(k==='twin'&&!balls[1].act){const b=balls[1];b.act=true;b.m.visible=b.sh.visible=true;b.owner=null;b.pos.set(rand(-5,5),3,rand(-3,3));b.vel.set(0,2,0);}
   upFx();}
 function openPick(t,title){if(t===1){const a=draw3(1);let k=a[0].k;const pr=['plus','boom','shield','gk','can','fire','home','twin','mini','wide','giant','banana'];for(const c of a)if(pr.indexOf(c.k)>=0&&pr.indexOf(c.k)<pr.indexOf(k))k=c.k;applyCard(1,k);toast('상대 변칙: '+CK[k].n,1600);return;}
-  pickOpen=true;const a=draw3(0);$('pickT').textContent=title;$('pickS').textContent='하나 골라서 이 경기 내내 효과 · 같은 카드는 레벨업';
+  pickOpen=true;const a=draw3(0);$('pickT').textContent=title;$('pickX').style.display=title==='경기 전 변칙'&&score[0]+score[1]===0&&T<1?'block':'none';$('pickS').textContent='하나 골라서 이 경기 내내 효과 · 같은 카드는 레벨업';
   $('pickr').innerHTML=a.map(c=>cardHTML(c,fxl(0,c.k))).join('');$('pick').style.display='flex';}
 $('pickr').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;applyCard(0,c.dataset.k);$('pick').style.display='none';pickOpen=false;toast(CK[c.dataset.k].n+'!',1000);sfx('card');});
 function upFx(){const h=[];for(const t of [0,1])for(const k in FX[t])h.push('<span style="background:'+CK[k].c+'">'+(t?'상대 ':'')+CK[k].n+(FX[t][k]>1?' Lv'+FX[t][k]:'')+'</span>');$('fxbar').innerHTML=h.join('');}
@@ -555,6 +558,7 @@ function cupDraw(){const c=LS.g('ck_cup2',{c:0,r:0});
   $('cupS').textContent=c.c>=CUPS.length?'세계 제일 달성!':CUPS[c.c].n+' · '+RN[c.r]+' 도전';}
 function dexS(){$('dexS').textContent='변칙 카드 '+CARDS.length+'장';}
 $('cups').onclick=e=>{if(e.target.closest('button')){$('cupv').style.display='none';startCup();}};
+$('pickX').onclick=()=>{pickQ=[];toTitle();};
 $('bCup').onclick=()=>{initAudio();cupDraw();$('cupv').style.display='flex';};
 $('bFr').onclick=()=>{initAudio();startMatch(2,null);};
 $('bDex').onclick=()=>{$('dexg').innerHTML=CARDS.map(c=>cardHTML(c)).join('');$('dex').style.display='flex';};
