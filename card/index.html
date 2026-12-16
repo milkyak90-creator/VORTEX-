@@ -425,33 +425,34 @@ let P=[],state='title',T=0,score=[0,0],kickTeam=0,freeze=0,lv=1,cupCtx=null,paus
 const FX=[{},{}];   // 팀별 변칙 카드 레벨
 /* 카드 세기: 실제 레벨 E = 카드 레벨(상대는 대회 단계) + 이 경기에서 겹친 수 - 1, 값 = b + s*(E-1) */
 const P_=v=>Math.round(v*1000)/10+'%',M_=v=>Math.round(v*10)/10+'m',N_=v=>String(Math.floor(v));
-const CV={can:{b:.08,s:.04,c:.25,f:P_,d:'슛 속도 +{v}'},spd:{b:.04,s:.02,c:.12,f:P_,d:'우리 팀 이동 속도 +{v}'},gk:{b:.15,s:.07,f:P_,d:'우리 키퍼 크기 +{v}'},
- boom:{b:2.4,s:.4,f:M_,d:'우리 슛이 상대에 맞으면 펑! 범위 {v}'},mag:{b:.12,s:.06,c:.35,f:v=>Math.round(v*100)+'cm',d:'공 받는 범위 +{v} · 뺏기 업'},dash:{b:.2,s:.1,c:1,f:P_,d:'대시 충전 속도 +{v}'},
- curve:{b:.4,s:.08,f:P_,d:'슛이 {v} 확률로 휘어 키퍼를 피함'},bigb:{b:.3,s:.12,f:P_,d:'공 크기 +{v} · 모두에게 적용'},mini:{b:.05,s:.025,c:.15,f:P_,d:'상대 필드 선수 작아지고 느려짐 -{v}'},
- wall:{b:.06,s:.03,c:.18,f:P_,d:'상대 슛 속도 -{v}'},moon:{b:.25,s:.06,f:P_,d:'중력 -{v} · 모두에게 적용'},plus:{b:1,s:.25,f:N_,d:'우리 팀 필드 선수 +{v}명'},
- wide:{b:.12,s:.05,c:.4,f:P_,d:'상대 골대 넓이 +{v}'},sleep:{b:.04,s:.02,c:.12,f:P_,d:'상대 키퍼 선방률 -{v} · 반응 느려짐'},ice:{b:.4,s:.1,f:P_,d:'모두 미끄러짐 {v} · 공이 멀리 굴러감'},
- twin:{b:2,s:1.5,f:M_,d:'공 2개 · 두 번째 공이 상대 쪽 {v} 앞에서 시작'},lzr:{b:.06,s:.03,c:.15,f:P_,d:'패스 속도 +{v} · 덜 끊김'},tank:{b:.1,s:.05,c:.25,f:P_,d:'상대 뺏기 성공률 -{v}'},
- thief:{b:.04,s:.02,c:.1,f:P_,d:'뺏기·태클 성공률 +{v}'},glue:{b:.04,s:.02,c:.1,f:P_,d:'상대 이동 속도 -{v}'},tgk:{b:.06,s:.03,c:.13,f:P_,d:'상대 키퍼 크기 -{v}'},
- fire:{b:.04,s:.02,c:.1,f:P_,d:'상대 키퍼 선방률 -{v}'},frz:{b:.25,s:.12,c:.8,f:P_,d:'뺏긴 상대 멈춤 시간 +{v}'},home:{b:.5,s:.3,c:1,f:P_,d:'빗나가는 슛을 골대 쪽으로 당기는 힘 {v}'},
- narrow:{b:.05,s:.025,c:.15,f:P_,d:'우리 골대 넓이 -{v}'},wind:{b:.6,s:.3,c:1.6,f:v=>Math.round(v*10),d:'굴러가는 공이 상대 골대 쪽으로 밀림 · 세기 {v}'},stam:{b:.15,s:.07,c:.4,f:P_,d:'대시 지속 시간 +{v}'},
- shield:{b:18,s:1.5,f:v=>Math.round(v*3.6)+'km/h',d:'골대 보호막 1개 · 시속 {v} 이하 공만 1번 막음 · 센 슛엔 깨짐'},banana:{b:2,s:.5,f:N_,d:'상대 진영에 바나나 {v}개 · 밟으면 넘어짐'},giant:{b:.06,s:.03,c:.15,f:P_,d:'에이스 크기·슛 세기 +{v}'}};
-const baseLv=(t,k)=>t===0?((META.cards[k]||{}).lv||1):Math.max(1,lv-1);
-const effL=(t,k)=>FX[t][k]?baseLv(t,k)+FX[t][k]-1:0;
-const cvAt=(k,E)=>CV[k].b+CV[k].s*(E-1);
-const val=(t,k)=>{const E=effL(t,k);return E?cvAt(k,E):0;};
+const CV={can:{b:.08,m:0.32,c:.25,f:P_,d:'슛 속도 +{v}'},spd:{b:.04,m:0.16,c:.12,f:P_,d:'우리 팀 이동 속도 +{v}'},gk:{b:.15,m:0.57,f:P_,d:'우리 키퍼 크기 +{v}'},
+ boom:{b:2.4,m:4.8,f:M_,d:'우리 슛이 상대에 맞으면 펑! 범위 {v}'},mag:{b:.12,m:0.48,c:.35,f:v=>Math.round(v*100)+'cm',d:'공 받는 범위 +{v} · 뺏기 업'},dash:{b:.2,m:0.8,c:1,f:P_,d:'대시 충전 속도 +{v}'},
+ curve:{b:.4,m:0.88,f:P_,d:'슛이 {v} 확률로 휘어 키퍼를 피함'},bigb:{b:.3,m:0.9,f:P_,d:'공 크기 +{v} · 모두에게 적용'},mini:{b:.05,m:0.2,c:.15,f:P_,d:'상대 필드 선수 작아지고 느려짐 -{v}'},
+ wall:{b:.06,m:0.24,c:.18,f:P_,d:'상대 슛 속도 -{v}'},moon:{b:.25,m:0.61,f:P_,d:'중력 -{v} · 모두에게 적용'},plus:{b:1,m:2.3,f:N_,d:'우리 팀 필드 선수 +{v}명'},
+ wide:{b:.12,m:0.42,c:.4,f:P_,d:'상대 골대 넓이 +{v}'},sleep:{b:.04,m:0.16,c:.12,f:P_,d:'상대 키퍼 선방률 -{v} · 반응 느려짐'},ice:{b:.4,m:1.0,f:P_,d:'모두 미끄러짐 {v} · 공이 멀리 굴러감'},
+ twin:{b:2,m:11,f:M_,d:'공 2개 · 두 번째 공이 상대 쪽 {v} 앞에서 시작'},lzr:{b:.06,m:0.24,c:.15,f:P_,d:'패스 속도 +{v} · 덜 끊김'},tank:{b:.1,m:0.4,c:.25,f:P_,d:'상대 뺏기 성공률 -{v}'},
+ thief:{b:.04,m:0.16,c:.1,f:P_,d:'뺏기·태클 성공률 +{v}'},glue:{b:.04,m:0.16,c:.1,f:P_,d:'상대 이동 속도 -{v}'},tgk:{b:.06,m:0.24,c:.13,f:P_,d:'상대 키퍼 크기 -{v}'},
+ fire:{b:.04,m:0.16,c:.1,f:P_,d:'상대 키퍼 선방률 -{v}'},frz:{b:.25,m:0.97,c:.8,f:P_,d:'뺏긴 상대 멈춤 시간 +{v}'},home:{b:.5,m:2.3,c:1,f:P_,d:'빗나가는 슛을 골대 쪽으로 당기는 힘 {v}'},
+ narrow:{b:.05,m:0.2,c:.15,f:P_,d:'우리 골대 넓이 -{v}'},wind:{b:.6,m:2.4,c:1.6,f:v=>Math.round(v*10),d:'굴러가는 공이 상대 골대 쪽으로 밀림 · 세기 {v}'},stam:{b:.15,m:0.57,c:.4,f:P_,d:'대시 지속 시간 +{v}'},
+ shield:{b:18,m:27,f:v=>Math.round(v*3.6)+'km/h',d:'골대 보호막 1개 · 시속 {v} 이하 공만 1번 막음 · 센 슛엔 깨짐'},banana:{b:2,m:5.5,f:N_,d:'상대 진영에 바나나 {v}개 · 밟으면 넘어짐'},giant:{b:.06,m:0.24,c:.15,f:P_,d:'에이스 크기·슛 세기 +{v}'}};
+const avgLv=()=>{const v=Object.values(META.cards);return v.length?v.reduce((a,c)=>a+c.lv,0)/v.length:1;};
+const baseLv=(t,k)=>t===0?((META.cards[k]||{}).lv||1):Math.max(1,Math.round(avgLv()*(0.7+0.15*(lv-1))));
+const effL=(t,k)=>FX[t][k]?baseLv(t,k):0;   // 표시용 카드 레벨(경기 중 겹침은 따로 +N)
+const CNT={plus:1,banana:1,shield:1};const cvAt=(k,L)=>CV[k].b+(CV[k].m-CV[k].b)*(Math.min(MAXLV,L)-1)/(MAXLV-1);
+const val=(t,k)=>{const n=FX[t][k];if(!n)return 0;const v=cvAt(k,baseLv(t,k));return CNT[k]?v:v*(1+0.2*(n-1));};   // 경기 중 같은 카드 겹치면 +20%씩
 const fxl=(t,k)=>{const v=val(t,k);return v&&CV[k].c?v/CV[k].c:v;};
-const shortV=(k,v)=>{const f=String(CV[k].f(v));return f.replace(/km\/h|cm|%|m$/,'');};
+const shortV=(k,v)=>{let f=String(CV[k].f(v)).replace(/(\.\d)\d+/,'$1');const nm=parseFloat(f);if(nm>=10&&/%$/.test(f))f=Math.round(nm)+'%';return f.replace(/km\/h|cm|%|m$/,'');};
 const unitOf=k=>{const f=String(CV[k].f(cvAt(k,1)));return f.indexOf('km/h')>=0?'km/h':f.indexOf('cm')>=0?'cm':f.slice(-1)==='%'?'%':f.slice(-1)==='m'?'m':'';};
-function lvTable(k,E){const n=Math.max(5,E);let h='<div class="lvt" style="grid-template-columns:repeat('+n+',1fr)">';for(let L=1;L<=n;L++)h+='<i class="'+(L===E?'on':L<E?'pa':'')+'"><u>'+(L>5?'+'+(L-5):'Lv'+L)+'</u>'+shortV(k,cvAt(k,L))+'</i>';return h+'</div><div class="lvu">단위: '+(unitOf(k)||'개·세기')+(E>5?' · +는 경기 중 겹침':'')+'</div>';}
+function lvTable(k,E){const L=Math.min(MAXLV,E);const ls=[...new Set([1,L,Math.min(MAXLV,L+1),MAXLV])].sort((a,b)=>a-b);let h='<div class="lvt" style="grid-template-columns:repeat('+ls.length+',1fr)">';for(const x of ls)h+='<i class="'+(x===L?'on':x<L?'pa':'')+'"><u>Lv'+x+'</u>'+shortV(k,cvAt(k,x))+'</i>';return h+'</div><div class="lvu">단위: '+(unitOf(k)||'개·세기')+' · 최대 Lv'+MAXLV+'</div>';}
 const cardDesc=(k,E)=>CV[k].d.replace('{v}',CV[k].f(cvAt(k,E)));
 /* ===== 카드 성장(상자 · 코인 · 승급) ===== */
 const META=(()=>{const d={coin:150,cards:{},box:{n:1,g:0}};for(const k of ['can','spd','mag','dash','wall','lzr'])d.cards[k]={lv:1,n:0};const m=LS.g('ck_meta',null);return m&&m.cards?m:d;})();
-const saveMeta=()=>LS.s('ck_meta',META);const MAXLV=5;
-const NEED={1:[2,4,8,16],2:[1,2,4,8],3:[1,1,2,4]},COINC=[60,150,350,800],RMUL={1:1,2:1.5,3:2};
+const saveMeta=()=>LS.s('ck_meta',META);const MAXLV=50;
+const RMUL={1:1,2:1.5,3:2},NDIV={1:4,2:6,3:10};
 function cardPw(k){const c=META.cards[k];return 1+0.15*((c?c.lv:1)-1);}
 function own(k){return !!META.cards[k];}
-function needOf(k){const c=META.cards[k];return c&&c.lv<MAXLV?NEED[CK[k].r][c.lv-1]:0;}
-function costOf(k){const c=META.cards[k];return c&&c.lv<MAXLV?Math.round(COINC[c.lv-1]*RMUL[CK[k].r]/10)*10:0;}
+function needOf(k){const c=META.cards[k];return c&&c.lv<MAXLV?1+Math.floor(c.lv/NDIV[CK[k].r]):0;}
+function costOf(k){const c=META.cards[k];return c&&c.lv<MAXLV?Math.round((20+c.lv*15)*RMUL[CK[k].r]/10)*10:0;}
 const FORM=[[0,-HL+1.3,'GK'],[-6,-11],[6,-11],[-5,-3.5],[5,-3.5]];
 function buildTeams(){for(const p of P)scene.remove(p.g);P=[];
   for(const t of [0,1]){const n=5+(FX[t].plus||0);for(let i=0;i<n;i++){const f=FORM[i]||[rand(-8,8),-7],role=f[2]||'F',p=mkPlayer(t,i,role);const s=t===0?1:-1;p.home={x:f[0]*s,z:f[1]*s};P.push(p);}}
@@ -643,7 +644,7 @@ function afterGoal(){$('goal').style.display='none';const conceded=score[0]>scor
 /* ===== 카드 고르기 ===== */
 function draw3(t){const pool=CARDS.filter(c=>(t===1||own(c.k))&&(FX[t][c.k]||0)<3&&!(c.k==='plus'&&P.filter(q=>q.team===t).length-5>=2)&&!(c.k==='twin'&&(FX[0].twin||FX[1].twin)));const a=pool.slice().sort(()=>Math.random()-0.5).slice(0,3);return a;}
 function applyCard(t,k){FX[t][k]=Math.min(3,(FX[t][k]||0)+1);
-  if(k==='plus'){const want=Math.min(2,Math.floor(val(t,'plus')));while(P.filter(q=>q.team===t).length-5<want){const s=t===0?1:-1,p=mkPlayer(t,P.filter(q=>q.team===t).length,'F');p.home={x:rand(-7,7),z:-7*s};p.pos.set(p.home.x,0,p.home.z);P.push(p);puff(p.pos.x,1,p.pos.z,[0xff8a00,0xffffff],16);}}
+  if(k==='plus'){const want=Math.min(2,Math.floor(val(t,'plus'))+FX[t].plus-1);while(P.filter(q=>q.team===t).length-5<want){const s=t===0?1:-1,p=mkPlayer(t,P.filter(q=>q.team===t).length,'F');p.home={x:rand(-7,7),z:-7*s};p.pos.set(p.home.x,0,p.home.z);P.push(p);puff(p.pos.x,1,p.pos.z,[0xff8a00,0xffffff],16);}}
   if(k==='wide'||k==='narrow')refreshGoals();
   if(k==='shield'){SH[t]=Math.min(2,SH[t]+1);upShield();}
   if(k==='banana'){const want=Math.floor(val(t,'banana'));while(BAN.filter(b=>b.t===t).length<want+(FX[t].banana-1)*2)addBanana(t);}
@@ -651,11 +652,11 @@ function applyCard(t,k){FX[t][k]=Math.min(3,(FX[t][k]||0)+1);
   upFx();}
 function openPick(t,title){if(t===1){const a=draw3(1);let k=a[0].k;const pr=['plus','boom','shield','gk','can','fire','home','twin','mini','wide','giant','banana'];for(const c of a)if(pr.indexOf(c.k)>=0&&pr.indexOf(c.k)<pr.indexOf(k))k=c.k;applyCard(1,k);showOpp(k);return;}
   pickOpen=true;const a=draw3(0);$('pickT').textContent=title;$('pickX').style.display=title==='경기 전 변칙'&&score[0]+score[1]===0&&T<1?'block':'none';$('pickS').textContent='하나 골라서 이 경기 내내 효과 · 같은 카드는 레벨업';
-  $('pickr').innerHTML=a.map(c=>cardHTML(c,FX[0][c.k]||0,(META.cards[c.k]||{}).lv,baseLv(0,c.k)+(FX[0][c.k]||0))).join('');$('pick').style.display='flex';}
+  $('pickr').innerHTML=a.map(c=>cardHTML(c,FX[0][c.k]||0,(META.cards[c.k]||{}).lv,baseLv(0,c.k))).join('');$('pick').style.display='flex';}
 $('pickr').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;applyCard(0,c.dataset.k);$('pick').style.display='none';pickOpen=false;toast(CK[c.dataset.k].n+'!',1000);sfx('card');});
 function showOpp(k){const w=document.createElement('div');w.className='opw';w.innerHTML='<u>상대 변칙</u>'+cardHTML(CK[k],(FX[1][k]||1)-1,effL(1,k),effL(1,k));$('opc').appendChild(w);sfx('card');oppHold++;setTimeout(()=>w.classList.add('out'),2300);setTimeout(()=>{w.remove();oppHold=Math.max(0,oppHold-1);if(!oppHold)freeze=Math.max(freeze,0.3);},2650);}
 let oppHold=0;
-function upFx(){for(const t of [0,1]){const ks=Object.keys(FX[t]);$(t?'fxbarR':'fxbar').innerHTML=ks.length?'<i>'+(t?'상대 변칙':'내 변칙')+'</i>'+ks.map(k=>'<span style="background:'+CK[k].c+'">'+CK[k].n+' <b style="opacity:.85">Lv.'+effL(t,k)+'</b></span>').join(''):'';}}
+function upFx(){for(const t of [0,1]){const ks=Object.keys(FX[t]);$(t?'fxbarR':'fxbar').innerHTML=ks.length?'<i>'+(t?'상대 변칙':'내 변칙')+'</i>'+ks.map(k=>'<span style="background:'+CK[k].c+'">'+CK[k].n+' <b style="opacity:.85">Lv.'+baseLv(t,k)+(FX[t][k]>1?' +'+(FX[t][k]-1):'')+'</b></span>').join(''):'';}}
 
 /* ===== HUD ===== */
 function upHud(){$('sc').textContent=score[0]+' - '+score[1];const r=Math.max(0,Math.ceil(MATCH-T));$('tm').textContent=gold?'골든골':(Math.floor(r/60)+':'+String(r%60).padStart(2,'0'));$('tm').classList.toggle('red',!gold&&r<=10&&state!=='title');}
@@ -786,11 +787,11 @@ $('boxes').onclick=e=>{const b=e.target.closest('button');if(!b)return;initAudio
   const got=rollBox(t);saveMeta();boxDraw();showBox(t,got);};
 function rollBox(t){const out=[];const pickR=()=>{const x=Math.random();return t.g?(x<0.5?1:x<0.85?2:3):(x<0.75?1:x<0.95?2:3);};
   for(let i=0;i<t.cnt;i++){let r=pickR();if(t.g&&i===t.cnt-1&&!out.some(o=>CK[o.k].r>=2))r=Math.random()<0.75?2:3;const pool=CARDS.filter(c=>c.r===r);const c=pool[(Math.random()*pool.length)|0];
-    const nw=!META.cards[c.k];if(nw)META.cards[c.k]={lv:1,n:0};else META.cards[c.k].n++;out.push({k:c.k,nw});}
+    const cnt=r===1?2+((Math.random()*4)|0):r===2?1+((Math.random()*3)|0):1+((Math.random()*2)|0);const nw=!META.cards[c.k];if(nw)META.cards[c.k]={lv:1,n:cnt-1};else META.cards[c.k].n+=cnt;out.push({k:c.k,nw,c:cnt});}
   return out.sort((a,b)=>CK[a.k].r-CK[b.k].r);}
 function showBox(t,got){const bo=$('bo');bo.style.display='flex';$('boT').textContent=t.n+' · 눌러서 열기';$('boC').className='chest';$('boC').style.display='block';$('boC').innerHTML=CHEST(t.g);$('bocs').innerHTML='';$('boOk').style.display='none';
   $('boC').onclick=()=>{$('boC').onclick=null;$('boC').classList.add('open');sfx('boom');setTimeout(()=>{$('boC').style.display='none';$('boT').textContent='획득한 카드';
-    $('bocs').innerHTML=got.map(g=>{const o=META.cards[g.k];return '<div class="bcw hid"><div class="fl">'+cardHTML(CK[g.k],undefined,o.lv,o.lv)+'<div class="bk">?</div></div><u class="'+(g.nw?'nw':'')+'" style="visibility:hidden">'+(g.nw?'NEW!':'+1')+'</u></div>';}).join('');
+    $('bocs').innerHTML=got.map(g=>{const o=META.cards[g.k];return '<div class="bcw hid"><div class="fl">'+cardHTML(CK[g.k],undefined,o.lv,o.lv)+'<div class="bk">?</div></div><u class="'+(g.nw?'nw':'')+'" style="visibility:hidden">'+(g.nw?'NEW!'+(g.c>1?' +'+(g.c-1):''):'+'+g.c)+'</u></div>';}).join('');
     [...$('bocs').children].forEach((el,i)=>setTimeout(()=>{el.classList.remove('hid');el.querySelector('u').style.visibility='visible';sfx('card');},250+i*330));
     setTimeout(()=>$('boOk').style.display='block',300+got.length*330);},420);};}
 $('boOk').onclick=()=>{$('bo').style.display='none';boxDraw();};
